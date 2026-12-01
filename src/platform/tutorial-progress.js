@@ -6,6 +6,7 @@ export const TUTORIAL_EVIDENCE = [
   'study-event',
   'calendar:4',
   'result-read',
+  'guide-dismissed',
 ];
 export async function tutorialStorageKey(owner, runRevision = 0) {
   const bytes = new TextEncoder().encode(`${owner ?? 'local'}:${runRevision}`);

@@ -257,6 +257,7 @@ function installLegacyTask(f) {
   const row = f.store.db.prepare('SELECT state FROM players').get();
   const state = JSON.parse(row.state);
   state.tasks['practice-report'].module = { id: 'pattern_v2', params: {} };
+  state.plan[1] = { activity: 'task', target: 'practice-report' };
   f.store.db.prepare('UPDATE players SET state = ?').run(JSON.stringify(state));
 }
 function fixture({ nextSeed } = {}) {
@@ -538,6 +539,7 @@ test('subject quizzes keep answers private while server grades and persists ever
   const staged = JSON.parse(f.store.db.prepare('SELECT state FROM players').get().state);
   staged.tasks['practice-report'].module = { id: 'subject_quiz_v1', params: { subject: 'math' } };
   staged.tasks['practice-report'].target = 1;
+  staged.plan[1] = { activity: 'task', target: 'practice-report' };
   f.store.db.prepare('UPDATE players SET state=?').run(JSON.stringify(staged));
   current = await f.post(current, { type: 'advance' });
   current = await f.post(current, {

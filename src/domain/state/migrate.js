@@ -342,4 +342,16 @@ export const SAVE_MIGRATIONS = Object.freeze([
       };
     },
   },
+  {
+    id: 'manual-week-planning',
+    apply(next) {
+      if (!next.flags || next.flags.manualPlannerVersion) return next;
+      // Keep the current week and any saved presets intact. New weeks start empty.
+      return {
+        ...next,
+        contentVersion: CONTENT_VERSION,
+        flags: { ...next.flags, manualPlannerVersion: 1 },
+      };
+    },
+  },
 ]);

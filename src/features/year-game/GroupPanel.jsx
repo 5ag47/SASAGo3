@@ -1,6 +1,5 @@
-import { Users } from 'lucide-react';
+import { Check, Users } from 'lucide-react';
 import { GROUPS } from '../../domain/catalog.js';
-import { ChoiceButton } from './ui.jsx';
 
 export function GroupPanel({ state, onRecruit }) {
   return (
@@ -25,22 +24,21 @@ export function GroupPanel({ state, onRecruit }) {
           모집 공고 보기
         </button>
       )}
-      <h3 className="section-label">스터디</h3>
-      {Object.entries(GROUPS).map(([id, group]) => (
-        <ChoiceButton
-          key={id}
-          title={group.name}
-          description={
-            id === 'friends'
-              ? '스트레스 회복 · 수학 증가 없음'
-              : id === 'focused'
-                ? '수학·과학 증가 · 매주 활동 과제'
-                : '스트레스 회복 · 매력 증가'
-          }
-          selected={state.group === id}
-          disabled
-        />
-      ))}
+      <ul className="group-options">
+        {Object.entries(GROUPS).map(([id, group]) => (
+          <li key={id} data-member={state.group === id || undefined}>
+            <div>
+              <h4>{group.name}</h4>
+              <small>{group.description}</small>
+            </div>
+            {state.group === id && (
+              <span>
+                <Check size={18} /> 가입 중
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

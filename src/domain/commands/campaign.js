@@ -1,7 +1,14 @@
 import { requireRule } from '../errors.js';
 import { activityLock } from '../senior-year.js';
 import { activities, courses } from '../catalog.js';
-import { lockedSlots } from '../schedule.js';
+import {
+  allowsDayActivity,
+  allowsNightActivity,
+  isUnassigned,
+  lockedSlots,
+  nightLocked,
+  resolvePlanSlot,
+} from '../schedule.js';
 export const campaignCommands = {
   night_plan: {
     fields: ['type', 'day', 'activity', 'target'],
@@ -11,18 +18,10 @@ export const campaignCommands = {
         'NIGHT_INVALID',
         '요일을 확인해 주세요.',
       );
+      requireRule(!nightLocked(state, c.day), 'NIGHT_LOCKED', '변경할 수 없는 연장 자습입니다.');
       requireRule(
-        !(state.week === 12 && state.courses.includes('general_biology') && c.day >= 4),
-        'NIGHT_LOCKED',
-        '자연 탐사 일정입니다.',
-      );
-      requireRule(
-        !state.weekRun || c.day > state.weekRun.closedDay,
-        'NIGHT_LOCKED',
-        '이미 진행한 연장 자습입니다.',
-      );
-      requireRule(
-        c.activity === 'sleep' || (c.activity === 'study' && state.courses.includes(c.target)),
+        allowsNightActivity(c.activity) &&
+          (c.activity !== 'study' || state.courses.includes(c.target)),
         'NIGHT_INVALID',
         '연장 자습은 과목 공부 또는 잠을 선택하세요.',
       );
@@ -65,25 +64,23 @@ export const campaignCommands = {
       state.plan = state.plan.map((old, i) => {
         if (locked[i]) return old;
         let s = p.plan[i];
-        if (!Object.hasOwn(activities, s.activity) || activityLock(state, s.activity))
+        if (
+          !isUnassigned(s) &&
+          (!Object.hasOwn(activities, s.activity) || activityLock(state, s.activity))
+        )
           s = { activity: 'sleep', target: null };
         if (s.activity === 'study' && !state.courses.includes(s.target))
           s = { activity: 'study', target: state.courses[0] };
         if (s.activity === 'task' && state.tasks[s.target]?.status !== 'active')
           s = { activity: 'sleep', target: null };
-        if (i % 3 === 0 && !['study', 'skip'].includes(s.activity))
-          s = { activity: 'skip', target: null };
-        if (state.weekRun) state.weekRun.plan[i] = { ...s };
+        if (!allowsDayActivity(i, s.activity)) s = { activity: 'skip', target: null };
+        if (state.weekRun) state.weekRun.plan[i] = { ...resolvePlanSlot(s, i) };
         return { ...s };
       });
       state.campaign.nights = state.campaign.nights.map((old, day) => {
-        if (
-          (state.weekRun && day <= state.weekRun.closedDay) ||
-          (state.week === 12 && state.courses.includes('general_biology') && day >= 4)
-        )
-          return old;
+        if (nightLocked(state, day)) return old;
         const s = p.nights[day];
-        return s.activity === 'study' && state.courses.includes(s.target)
+        return isUnassigned(s) || (s.activity === 'study' && state.courses.includes(s.target))
           ? { ...s }
           : { activity: 'sleep', target: null };
       });

@@ -1,13 +1,22 @@
 import { useState } from 'react';
-import { ArrowRight, BookOpen } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen } from 'lucide-react';
 import { availableChapters, chapterProgress, chapterText } from '../../domain/story.js';
+import { characterImage, roomBackground } from '../../assets.js';
 import './story.css';
 
 const actions = { tutorial: '자습 안내', tasks: '할 일 보기', admissions: '알림 확인' };
-export default function StoryPanel({ state, chapter, busy, onProgress, onNavigate, onClose }) {
+export default function StoryPanel({
+  state,
+  chapter,
+  busy,
+  night = false,
+  onProgress,
+  onNavigate,
+  onClose,
+}) {
   const saved = chapterProgress(state, chapter.id);
-  const [replayPage, setReplayPage] = useState(0);
-  const index = saved.read ? replayPage : saved.page;
+  const [reviewPage, setReviewPage] = useState(saved.read ? 0 : null);
+  const index = reviewPage ?? saved.page;
   const page = chapter.pages[index],
     last = index === chapter.pages.length - 1;
   async function finish(target) {
@@ -16,43 +25,54 @@ export default function StoryPanel({ state, chapter, busy, onProgress, onNavigat
     else onClose();
   }
   async function next() {
-    if (saved.read) setReplayPage((page) => page + 1);
-    else await onProgress('next');
+    if (saved.read || index < saved.page) {
+      const target = index + 1;
+      setReviewPage(!saved.read && target === saved.page ? null : target);
+    } else if (await onProgress('next')) {
+      setReviewPage(null);
+    }
   }
   return (
     <section className="story-scene">
-      <div className="story-location">
-        <BookOpen size={16} />
-        <span>{chapter.location}</span>
-        <small>
-          {index + 1} / {chapter.pages.length}
-        </small>
+      <div
+        className="story-illustration"
+        aria-hidden="true"
+        style={{ '--story-bg': `url("${roomBackground(chapter.week, night)}")` }}
+      >
+        <img src={characterImage(state.character)} alt="" />
       </div>
-      <h2>{chapter.title}</h2>
-      <div className="story-dialogue" aria-live="polite" aria-atomic="true">
-        {page.speaker && <b>{page.speaker}</b>}
-        <p>{chapterText(state, page)}</p>
-      </div>
-      <div className="story-actions">
-        {last ? (
-          <>
-            <button className="primary" disabled={busy} onClick={() => finish(chapter.action)}>
-              {actions[chapter.action]} <ArrowRight size={16} />
-            </button>
-            <button className="subtle" disabled={busy} onClick={() => finish()}>
-              게임으로
-            </button>
-          </>
-        ) : (
-          <>
-            <button className="primary" disabled={busy} onClick={next}>
-              다음 <ArrowRight size={16} />
-            </button>
-            <button className="subtle" disabled={busy} onClick={() => finish()}>
-              넘기기
-            </button>
-          </>
-        )}
+      <div className="story-reading">
+        <div className="story-location">
+          <BookOpen size={16} />
+          <span>{chapter.location}</span>
+          <small aria-label={`${chapter.pages.length}장 중 ${index + 1}장`}>
+            {index + 1} / {chapter.pages.length}
+          </small>
+        </div>
+        <h3>{chapter.title}</h3>
+        <div className="story-dialogue" aria-live="polite" aria-atomic="true">
+          {page.speaker && <b>{page.speaker}</b>}
+          <p>{chapterText(state, page)}</p>
+        </div>
+        <div className="story-actions">
+          <button
+            className="subtle"
+            disabled={busy || index === 0}
+            onClick={() => setReviewPage(index - 1)}
+          >
+            <ArrowLeft size={17} /> 이전 대사
+          </button>
+          <button className="subtle story-skip" disabled={busy} onClick={() => finish()}>
+            {last ? '게임으로' : '넘기기'}
+          </button>
+          <button
+            className="primary"
+            disabled={busy}
+            onClick={last ? () => finish(chapter.action) : next}
+          >
+            {last ? actions[chapter.action] : '다음'} <ArrowRight size={17} />
+          </button>
+        </div>
       </div>
     </section>
   );

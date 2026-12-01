@@ -57,6 +57,7 @@ export function baseState(seed = 20261013) {
       schoolRecordVersion: 1,
       seniorYearVersion: 1,
       plannerVersion: 1,
+      manualPlannerVersion: 1,
       scenarioVersion: 1,
     },
     fatigue: 0,

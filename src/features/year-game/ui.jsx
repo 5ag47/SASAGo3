@@ -120,7 +120,7 @@ export function ChoiceButton({ title, description, onClick, selected, disabled, 
       </span>
       <span>
         <b>{title}</b>
-        <small>{description}</small>
+        {description && <small>{description}</small>}
       </span>
     </button>
   );

@@ -23,6 +23,7 @@ import { validDocuments } from '../admission-documents.js';
 import { validRecommendation } from '../recommendation.js';
 import { validCampaign } from '../campaign-state.js';
 import { workIssues, resolutionIssues } from '../scenarios.js';
+import { isUnassigned } from '../schedule.js';
 export function validateState(s) {
   if (!validCampaign(s?.campaign, Object.keys(courses))) return false;
   if (!s || !validDocuments(s.documents) || !validRecommendation(s.recommendation)) return false;
@@ -104,7 +105,7 @@ export function validateState(s) {
     s.plan.some(
       (slot) =>
         !slot ||
-        !Object.hasOwn(activities, slot.activity) ||
+        (!isUnassigned(slot) && !Object.hasOwn(activities, slot.activity)) ||
         !(slot.target === null || typeof slot.target === 'string'),
     )
   )

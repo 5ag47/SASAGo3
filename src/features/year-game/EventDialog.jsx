@@ -1,4 +1,3 @@
-import { Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { events, quizzes } from '../../domain/catalog.js';
 import { choiceOptions } from '../../domain/choices.js';
@@ -36,36 +35,31 @@ export default function EventDialog({ state, busy, onChoose, onDone, eventId }) 
         onDone={onDone}
       />
     );
+  const options = choiceOptions(state, id);
   return (
     <>
-      <span className="event-kicker">
-        <Sparkles size={14} /> 새로운 이야기 · {state.pending.length}개의 소식
-      </span>
       <h3 className="event-title">{event.name}</h3>
       <p className="dialog-lead">
         {publicText(event.kind === 'quiz' ? quizzes[event.quiz].question : event.description)}
       </p>
       <div className="choices">
-        {choiceOptions(state, id).map((option) => (
+        {options.map((option) => (
           <ChoiceButton
             key={option.id}
             title={option.label}
-            description={publicText(option.locked ? option.requirement : option.detail)}
+            description={eventOptionDetail(option, state.money)}
             selected={selection === option.id}
             onClick={() => setSelection(option.id)}
             disabled={busy || option.locked || state.money < (option.cost ?? 0)}
           />
         ))}
       </div>
-      <p className="choice-help">확정 전에는 다른 선택지로 바꿀 수 있어요.</p>
       <button
         className="primary full"
         disabled={
           busy ||
           !selection ||
-          !choiceOptions(state, id).some(
-            (o) => o.id === selection && !o.locked && state.money >= (o.cost ?? 0),
-          )
+          !options.some((o) => o.id === selection && !o.locked && state.money >= (o.cost ?? 0))
         }
         onClick={() => onChoose({ event: id, option: selection })}
       >
@@ -73,4 +67,12 @@ export default function EventDialog({ state, busy, onChoose, onDone, eventId }) 
       </button>
     </>
   );
+}
+
+function eventOptionDetail(option, money) {
+  if (option.locked) return publicText(option.requirement);
+  if (money < (option.cost ?? 0)) return `용돈 부족 · ${option.cost.toLocaleString()}원 필요`;
+  const detail = publicText(option.detail);
+  if (detail && detail !== '선택 결과는 이야기와 다음 일정에 반영됩니다.') return detail;
+  return option.cost ? `${option.cost.toLocaleString()}원` : null;
 }

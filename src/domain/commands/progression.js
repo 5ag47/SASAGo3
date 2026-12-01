@@ -12,7 +12,7 @@ export const progressionCommands = {
       requireRule(
         state.week <= LAST_WEEK,
         'YEAR_FINISHED',
-        '한 해가 끝났어요. 진학실에서 다음 길을 선택하세요.',
+        '한 해가 끝났어요. 입시 결과에서 다음 길을 선택하세요.',
       );
       requireRule(
         command.skipTask === undefined || typeof command.skipTask === 'boolean',

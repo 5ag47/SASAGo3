@@ -1,8 +1,14 @@
 import { buildPreset } from '../auto-plan.js';
 import { activities, courses, ELECTIVES, LAST_WEEK, TUTORIAL_LAST_WEEK } from '../catalog.js';
-import { lockedSlots } from '../week.js';
 import { electiveWindow, changeElective } from '../enrollment.js';
-import { copyDayPlan, copyDayPreview } from '../schedule.js';
+import {
+  allowsDayActivity,
+  copyDayPlan,
+  copyDayPreview,
+  lockedSlots,
+  resolvePlanSlot,
+  UNASSIGNED,
+} from '../schedule.js';
 import { requireRule } from '../errors.js';
 import { activityLock } from '../senior-year.js';
 function markScheduleEdit(state, slots) {
@@ -23,7 +29,8 @@ function syncRunPlan(state) {
   if (!state.weekRun) return;
   const locked = lockedSlots(state);
   for (let index = state.weekRun.cursor; index < 21; index++)
-    if (!locked[index]) state.weekRun.plan[index] = { ...state.plan[index] };
+    if (!locked[index])
+      state.weekRun.plan[index] = { ...resolvePlanSlot(state.plan[index], index) };
 }
 export const planningCommands = {
   plan: {
@@ -40,18 +47,18 @@ export const planningCommands = {
         '변경할 수 없는 시간이에요.',
       );
       requireRule(
-        Object.hasOwn(activities, command.activity),
+        command.activity === UNASSIGNED || Object.hasOwn(activities, command.activity),
         'ACTIVITY_INVALID',
         '활동을 다시 선택해 주세요.',
       );
       requireRule(
-        command.index % 3 !== 0 || ['study', 'skip'].includes(command.activity),
+        allowsDayActivity(command.index, command.activity),
         'MORNING_STUDY_ONLY',
         '아침 자습은 공부 또는 불참여를 선택하세요.',
       );
       const lock = activityLock(state, command.activity);
       requireRule(!lock, 'ACTIVITY_LOCKED', lock);
-      const target = command.target ?? null;
+      const target = command.activity === UNASSIGNED ? null : (command.target ?? null);
       if (command.activity === 'study')
         requireRule(
           state.courses.includes(target),
@@ -133,8 +140,14 @@ export const planningCommands = {
         'PRESET_INVALID',
         '일정 프리셋을 다시 골라 주세요.',
       );
-      state.plan = planPreset(state, command.preset);
-      markScheduleEdit(state, state.plan);
+      const locked = lockedSlots(state);
+      state.plan = planPreset(state, command.preset).map((slot, index) =>
+        locked[index] ? state.plan[index] : slot,
+      );
+      markScheduleEdit(
+        state,
+        state.plan.filter((_, index) => !locked[index]),
+      );
 
       syncRunPlan(state);
       return state;

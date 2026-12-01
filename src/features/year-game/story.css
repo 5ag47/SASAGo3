@@ -1,49 +1,80 @@
 .story-scene {
-  color: var(--sasa-ink);
-  background: var(--sasa-paper);
+  display: grid;
+  grid-template-columns: minmax(245px, 42%) minmax(0, 1fr);
+  gap: 20px;
+  color: var(--ink);
+}
+.story-illustration {
+  display: grid;
+  place-items: end center;
+  min-height: 270px;
+  border: 1px solid #a9bdd7;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--story-bg) 34% center / cover;
+}
+.story-illustration img {
+  display: block;
+  width: 82%;
+  height: 245px;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 4px 4px #16325445);
+}
+.story-reading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 .story-location {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--sasa-muted);
-  font-size: 12px;
+  color: #405b80;
+  font-size: 16px;
 }
 .story-location small {
   margin-left: auto;
 }
-.story-scene h2 {
-  font-size: 23px;
-  font-weight: 500;
-  margin: 22px 0;
+.story-reading h3 {
+  font-size: 26px;
+  color: #183f73;
+  margin: 10px 0;
 }
 .story-dialogue {
-  min-height: 195px;
-  padding: 22px;
-  background: var(--sasa-cream);
-  border: 1px solid var(--sasa-line);
-  border-radius: 7px;
+  flex: 1;
+  min-height: 132px;
+  padding: 15px;
+  background: #fff;
+  border: 1px solid #b6cbe6;
+  border-radius: 9px;
 }
 .story-dialogue > b {
   display: inline-block;
-  font-size: 12px;
+  font-size: 16px;
   padding: 4px 10px;
   border-radius: 4px;
-  background: var(--sasa-navy);
-  color: var(--sasa-paper);
+  background: #e5efff;
+  color: #1f4d87;
 }
-.story-dialogue p {
-  margin: 15px 0 0;
-  font-size: 16px;
-  line-height: 1.9;
+.story-scene .story-dialogue p {
+  margin: 4px 0 0;
+  font-size: 21px;
+  line-height: 1.55;
   word-break: keep-all;
 }
 .story-actions {
   display: flex;
-  gap: 12px;
-  justify-content: flex-end;
-  margin-top: 22px;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
   flex-wrap: wrap;
+}
+.story-actions .primary {
+  margin-left: auto;
+}
+.story-dialogue > b + p {
+  padding-top: 7px;
 }
 .story-library {
   border: 1px solid var(--sasa-line);
@@ -70,23 +101,21 @@
   border-radius: 5px;
 }
 .story-library button b {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 16px;
 }
 .story-library button small {
   margin-left: auto;
-  color: var(--sasa-muted);
-  white-space: nowrap;
+  color: #415c80;
 }
-@media (max-width: 480px) {
-  .story-dialogue {
-    min-height: 215px;
-    padding: 17px;
+@media (max-width: 680px) {
+  .story-scene {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
   }
-  .story-dialogue p {
-    font-size: 15px;
+  .story-illustration {
+    min-height: 146px;
   }
-  .story-scene h2 {
-    font-size: 20px;
+  .story-illustration img {
+    height: 148px;
   }
 }

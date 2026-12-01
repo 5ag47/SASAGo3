@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { characterImage, dayRoom, nightRoom } from '../../assets.js';
+import { characterImage, roomBackground } from '../../assets.js';
 import EventDialog from './EventDialog.jsx';
-export default function EventScene({ state, busy, night, eventId, onChoose, onDone }) {
+export default function EventScene({ state, busy, night, eventId, onChoose, onDone, feedback }) {
   const ref = useRef(null);
   useEffect(() => {
-    ref.current?.showModal();
+    const dialog = ref.current;
+    dialog.showModal();
+    return () => dialog.close();
   }, []);
   return (
     <dialog
@@ -12,10 +14,9 @@ export default function EventScene({ state, busy, night, eventId, onChoose, onDo
       className="event-stage"
       aria-label="새로운 이야기"
       onCancel={(event) => event.preventDefault()}
-      style={{ '--event-bg': `url("${night ? nightRoom : dayRoom}")` }}
+      style={{ '--event-bg': `url("${roomBackground(state.week, night)}")` }}
     >
       <div className="event-scene-art">
-        <span>한 해의 이야기</span>
         <img src={characterImage(state.character)} alt="" />
       </div>
       <section className="event-dialogue">
@@ -28,6 +29,11 @@ export default function EventScene({ state, busy, night, eventId, onChoose, onDo
           onChoose={onChoose}
           onDone={onDone}
         />
+        {feedback && (
+          <p className="event-feedback" role="status">
+            {feedback}
+          </p>
+        )}
       </section>
     </dialog>
   );

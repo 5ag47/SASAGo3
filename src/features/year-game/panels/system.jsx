@@ -45,11 +45,12 @@ export default function SystemPanels(context) {
           </p>
           <ChoiceButton
             title="휴학하기"
+            disabled={busy}
             onClick={async () => {
-              if (await send({ type: 'ending', ending: 'leave' })) close();
+              if (await send({ type: 'ending', ending: 'leave' })) open('admissions');
             }}
           />
-          <button className="subtle full" onClick={close}>
+          <button className="subtle full" disabled={busy} onClick={() => open('settings')}>
             취소
           </button>
         </>

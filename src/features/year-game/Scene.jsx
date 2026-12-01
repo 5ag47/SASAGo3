@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { dialogueLines } from './dialogue.js';
 import { ArrowUpRight, Check, ClipboardList, Heart } from 'lucide-react';
-import { characterImage, dayRoom, nightRoom } from '../../assets.js';
+import { characterImage, roomBackground } from '../../assets.js';
 import { activeTasks } from '../../domain/catalog.js';
 import { Progress, StatList } from './ui.jsx';
 import { STRAIN_STAGES } from '../../domain/senior-year.js';
 
-export default function Scene({ state, night, onOpen, onTask }) {
+export default function Scene({ state, night, onOpen, onTask, inactive = false }) {
   const [dialogue, setDialogue] = useState(0);
   const lines = dialogueLines(state.stats);
   const nextLine = () => setDialogue((value) => value + 1);
@@ -15,8 +15,9 @@ export default function Scene({ state, night, onOpen, onTask }) {
   return (
     <section
       className={`scene ${night ? 'night' : ''}`}
-      style={{ '--room-bg': `url("${night ? nightRoom : dayRoom}")` }}
-      aria-label="나의 기숙사"
+      style={{ '--room-bg': `url("${roomBackground(state.week, night)}")` }}
+      aria-label={state.week === 0 ? '나의 방' : '나의 기숙사'}
+      inert={inactive}
     >
       <div className="scene-left">
         <section className="task-paper">

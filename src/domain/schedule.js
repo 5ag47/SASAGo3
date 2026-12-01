@@ -1,3 +1,24 @@
+export const UNASSIGNED = 'unassigned';
+
+export function emptySlots(length) {
+  return Array.from({ length }, () => ({ activity: UNASSIGNED, target: null }));
+}
+
+export const isUnassigned = (slot) => slot?.activity === UNASSIGNED && slot.target === null;
+
+export function allowsDayActivity(index, activity) {
+  return index % 3 !== 0 || [UNASSIGNED, 'study', 'skip'].includes(activity);
+}
+
+export function allowsNightActivity(activity) {
+  return [UNASSIGNED, 'study', 'sleep'].includes(activity);
+}
+
+export function resolvePlanSlot(slot, index) {
+  if (!isUnassigned(slot)) return slot;
+  return { activity: index < 21 && index % 3 === 0 ? 'skip' : 'sleep', target: null };
+}
+
 export function lockedSlots(state) {
   const locked = {};
   if (state.week === 12 && state.courses.includes('general_biology'))
@@ -26,13 +47,13 @@ export function lockedSlots(state) {
 }
 export function effectivePlan(state) {
   const locked = lockedSlots(state);
-  return state.plan.map((slot, index) => locked[index] ?? slot);
+  return state.plan.map((slot, index) => locked[index] ?? resolvePlanSlot(slot, index));
 }
+export const fieldTripNight = (state, day) =>
+  state.week === 12 && state.courses.includes('general_biology') && day >= 4;
+
 export function nightLocked(state, day) {
-  return (
-    (state.weekRun && day <= state.weekRun.closedDay) ||
-    (state.week === 12 && state.courses.includes('general_biology') && day >= 4)
-  );
+  return Boolean(state.weekRun && day <= state.weekRun.closedDay) || fieldTripNight(state, day);
 }
 export function copyDayPreview(state, sourceDay, days) {
   const locked = lockedSlots(state);

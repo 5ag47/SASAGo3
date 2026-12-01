@@ -1,7 +1,7 @@
 import { characterImage } from '../../assets.js';
 import { useEffect, useState } from 'react';
 import { DAYS, STATS } from '../../domain/catalog.js';
-import { ActivityIcon, activityName, Delta, SESSIONS } from './ui.jsx';
+import { ActivityIcon, activityName, Delta, PUBLIC_STATS, SESSIONS } from './ui.jsx';
 import { publicText } from './public-text.js';
 export default function ActivityReplay({ actions = [], character = 'boy' }) {
   const [index, setIndex] = useState(0),
@@ -19,21 +19,22 @@ export default function ActivityReplay({ actions = [], character = 'boy' }) {
         <img src={characterImage(character)} alt="" />
         <ActivityIcon id={a.activity} size={32} />
       </div>
-      <div>
+      <div className="replay-details">
         <small>
           {DAYS[Math.floor(a.index / 3)]} · {a.night ? '연장 자습' : SESSIONS[a.index % 3]}
         </small>
         <h3>{activityName(a.activity)}</h3>
         <strong className={`activity-outcome ${a.outcome ?? 'success'}`}>
-          {a.outcome === 'failure' ? 'FAIL · 예정 활동 미진행' : 'SUCCESS · 활동 완료'}
+          {a.outcome === 'failure'
+            ? 'FAIL · 예정 활동 미진행'
+            : a.activity === 'skip'
+              ? '아침 자습 미신청'
+              : 'SUCCESS · 활동 완료'}
         </strong>
         {a.note && <small className="activity-note">{publicText(a.note)}</small>}
         <p>
           {Object.entries(a.delta ?? {})
-            .filter(
-              ([k, v]) =>
-                ['hp', 'focus', 'reputation', 'stress', 'math', 'science'].includes(k) && v !== 0,
-            )
+            .filter(([key, value]) => PUBLIC_STATS.includes(key) && value !== 0)
             .map(([k, v]) => (
               <span key={k}>
                 {STATS[k].name} <Delta value={v} stat={k} />{' '}
@@ -41,26 +42,37 @@ export default function ActivityReplay({ actions = [], character = 'boy' }) {
             ))}
         </p>
       </div>
-      <button onClick={() => setPlaying((v) => !v)}>{playing ? '일시정지' : '재생'}</button>
-      <button
-        onClick={() => {
-          setIndex(actions.length - 1);
-          setPlaying(false);
-        }}
-      >
-        넘기기
-      </button>
-      <input
-        type="range"
-        min="0"
-        max={actions.length - 1}
-        value={index}
-        aria-label="활동 기록 시점"
-        onChange={(e) => {
-          setIndex(Number(e.target.value));
-          setPlaying(false);
-        }}
-      />
+      <div className="replay-controls">
+        <input
+          type="range"
+          min="0"
+          max={actions.length - 1}
+          value={index}
+          aria-label="활동 기록 시점"
+          onChange={(event) => {
+            setIndex(Number(event.target.value));
+            setPlaying(false);
+          }}
+        />
+        <button
+          className="subtle"
+          onClick={() => {
+            if (index === actions.length - 1) setIndex(0);
+            setPlaying(!playing || index === actions.length - 1);
+          }}
+        >
+          {playing && index < actions.length - 1 ? '일시정지' : '재생'}
+        </button>
+        <button
+          className="subtle"
+          onClick={() => {
+            setIndex(actions.length - 1);
+            setPlaying(false);
+          }}
+        >
+          넘기기
+        </button>
+      </div>
     </section>
   );
 }

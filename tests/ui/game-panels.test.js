@@ -59,6 +59,9 @@ async function mount(t, url = 'https://game.example') {
   dom.window.HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
   };
+  dom.window.HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
   const root = createRoot(document.getElementById('root'));
   t.after(async () => {
     await act(async () => root.unmount());
@@ -151,7 +154,7 @@ test('settings expose no character selector after a game has started', async (t)
   assert.equal(document.querySelector('[aria-label="캐릭터 선택"]'), null);
   assert.equal(document.querySelectorAll('.avatar-options').length, 0);
 });
-test('story UI resumes a saved page, allows skipping and replays without changing game state', async (t) => {
+test('story UI resumes a saved page and allows going back without changing saved progress', async (t) => {
   const render = await mount(t);
   let state = fresh(),
     calls = 0,
@@ -178,7 +181,13 @@ test('story UI resumes a saved page, allows skipping and replays without changin
   state = JSON.parse(JSON.stringify(state));
   await render(StoryPanel, props());
   assert.match(document.querySelector('.story-location').textContent, /2 \/ 4/);
-  await click(document.querySelector('.story-actions .subtle'));
+  await click(document.querySelector('.story-actions button:first-child'));
+  assert.match(document.querySelector('.story-location').textContent, /1 \/ 4/);
+  assert.equal(state.story[chapter.id].page, 1);
+  await click(document.querySelector('.story-actions .primary'));
+  assert.match(document.querySelector('.story-location').textContent, /2 \/ 4/);
+  assert.equal(calls, 1);
+  await click(document.querySelector('.story-actions .story-skip'));
   assert.equal(closed, 1);
   assert.equal(state.story[chapter.id].read, true);
   const priorCalls = calls;
@@ -268,7 +277,7 @@ test('the authoring editor exposes task group membership and the two playable ex
   );
   assert.ok([...document.querySelectorAll('option')].some((option) => option.value === 'order_v1'));
 });
-test('tutorial guides the actual lobby and planner, and can be reopened', async (t) => {
+test('tutorial only enables the current lobby or planner action and can be skipped and reopened', async (t) => {
   const render = await mount(t),
     state = fresh();
   state.pending = [];
@@ -276,24 +285,36 @@ test('tutorial guides the actual lobby and planner, and can be reopened', async 
   await render(YearGame);
   assert.equal(document.querySelector('dialog'), null);
   assert.match(document.querySelector('.lobby-guide').textContent, /자습 신청/);
-  await click(document.querySelector('.lobby-guide button'));
+  const settings = document.querySelector('[aria-label="설정"]');
+  assert.equal(settings.disabled, true);
+  await click(settings);
+  assert.equal(document.querySelector('dialog'), null);
+  await click(document.querySelector('.lobby-schedule'));
   assert.ok(document.querySelector('.schedule-workspace'));
   assert.match(document.querySelector('.inline-guide').textContent, /오른쪽/);
+  assert.equal(document.querySelector('.schedule-footer .primary').disabled, true);
+  assert.equal(document.querySelector('.preset-trigger').disabled, true);
+  assert.ok([...document.querySelectorAll('.schedule-cell')].every((cell) => cell.disabled));
+  await click(document.querySelector('.palette-items button'));
+  assert.equal(JSON.parse(localStorage.getItem(SAVE_KEY)).plan[1].activity, 'study');
+  assert.match(document.querySelector('.inline-guide').textContent, /한 주 시작/);
+  assert.equal(document.querySelector('.schedule-footer .primary').disabled, false);
   await click(document.querySelector('.inline-guide button'));
-  assert.equal(document.querySelector('dialog'), null);
-  assert.match(document.querySelector('.lobby-guide').textContent, /한 주 시작/);
-  await click(document.querySelector('[aria-label="안내 닫기"]'));
+  await click(document.querySelector('.schedule-done'));
   assert.equal(document.querySelector('.lobby-guide'), null);
   await click(document.querySelector('.guide-reopen'));
-  assert.match(document.querySelector('.lobby-guide').textContent, /1\/5/);
+  assert.match(document.querySelector('.lobby-guide').textContent, /자습 신청/);
 });
 
 test('ordinary play automatically completes scheduled report work without a mini-game', async (t) => {
   const render = await mount(t),
     state = fresh();
   state.pending = [];
+  state.plan[1] = { activity: 'task', target: 'practice-report' };
+  state.plan[2] = { activity: 'task', target: 'practice-report' };
   localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   await render(YearGame);
+  await click(document.querySelector('.lobby-guide button'));
   await click(document.querySelector('.week-start'));
   const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
   assert.equal(saved.week, 1);
@@ -484,10 +505,15 @@ test('lobby shows the character first and opens a complete planner only through 
   assert.ok(document.querySelector('.avatar img'));
   assert.equal(document.querySelector('.schedule-grid'), null);
   assert.doesNotMatch(document.querySelector('.game-menu').textContent, /진로|동아리|진학실/);
+  await click(document.querySelector('.lobby-guide button'));
   await click(document.querySelector('.lobby-schedule'));
   assert.equal(document.querySelectorAll('.schedule-cell').length, 28);
+  assert.equal(document.querySelectorAll('.schedule-cell.unassigned').length, 28);
   assert.equal(document.querySelector('dialog select'), null);
-  await click([...document.querySelectorAll('[role="tab"]')].find((b) => b.textContent === '휴식'));
+  const restTab = [...document.querySelectorAll('.palette-tabs button')].find(
+    (b) => b.textContent === '휴식',
+  );
+  await click(restTab);
   const rest = [...document.querySelectorAll('.palette-items button')].find((b) =>
     b.textContent.includes('휴식'),
   );
@@ -498,6 +524,13 @@ test('lobby shows the character first and opens a complete planner only through 
   const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
   assert.equal(saved.plan[1].activity, 'sleep');
   assert.equal(saved.plan[2].activity, 'sleep');
+  await click(document.querySelector('[aria-label="월요일 아침 빈 칸"]'));
+  assert.equal(restTab.disabled, true);
+  await click(restTab);
+  assert.equal(JSON.parse(localStorage.getItem(SAVE_KEY)).revision, saved.revision);
+  await click(document.querySelector('.palette-items button'));
+  assert.equal(JSON.parse(localStorage.getItem(SAVE_KEY)).plan[0].activity, 'study');
+  assert.match(document.querySelector('.schedule-palette h3').textContent, /화요일 아침/);
   await click(
     [...document.querySelectorAll('.schedule-footer button')].find((b) =>
       b.textContent.includes('신청 완료'),
@@ -511,6 +544,10 @@ test('an important event appears automatically, and selection can change before 
   localStorage.setItem(SAVE_KEY, JSON.stringify(fresh()));
   await render(YearGame);
   assert.ok(document.querySelector('.event-stage'));
+  assert.doesNotMatch(
+    document.querySelector('.event-stage').textContent,
+    /한 해의 이야기|확정 전에는/,
+  );
   const before = JSON.parse(localStorage.getItem(SAVE_KEY));
   await click(document.querySelectorAll('.event-stage .choice-row')[0]);
   await click(document.querySelectorAll('.event-stage .choice-row')[3]);
@@ -565,8 +602,15 @@ test('developer mode applies stats, skips weekly applications and opens actual e
   assert.equal(JSON.parse(localStorage.getItem(DEVELOPER_SAVE_KEY)).week, 1);
   await click(button('자동 진행하고 최종 결과 보기'));
   assert.equal(JSON.parse(localStorage.getItem(DEVELOPER_SAVE_KEY)).week, 41);
-  assert.ok(button('재도전'));
-  await click(button('재도전'));
+  const retry = [...document.querySelectorAll('.ending-options-grid button')].find(
+    (entry) => entry.querySelector('b').textContent === '재도전',
+  );
+  assert.ok(retry);
+  await click(retry);
+  assert.equal(JSON.parse(localStorage.getItem(DEVELOPER_SAVE_KEY)).ending, null);
+  await click(button('결말 확정'));
+  assert.match(document.querySelector('.outcomes-hero h3').textContent, /재도전/);
+  await click(document.querySelector('dialog button[aria-label="닫기"]'));
   assert.match(document.querySelector('.ending-ribbon').textContent, /재도전/);
   assert.equal(localStorage.getItem(SAVE_KEY), normal);
 });

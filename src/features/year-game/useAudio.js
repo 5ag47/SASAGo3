@@ -33,7 +33,7 @@ export default function useAudio() {
   }
   function cue() {
     const ctx = context.current;
-    if (!playing || !ctx || ctx.state !== 'running') return;
+    if (!playing || volume === 0 || !ctx || ctx.state !== 'running') return;
     const note = ctx.createOscillator(),
       gain = ctx.createGain();
     note.frequency.setValueAtTime(660, ctx.currentTime);

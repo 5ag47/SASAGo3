@@ -1,15 +1,11 @@
 import { useState } from 'react';
 import { courses, DAYS } from '../../domain/catalog.js';
+import { nightLocked, UNASSIGNED } from '../../domain/schedule.js';
 export default function CampaignPlanner({ state, day, busy, send }) {
   const [name, setName] = useState('내 주간 계획');
   const c = state.campaign,
     night = c.nights[day];
-  const locked =
-    busy ||
-    state.week > 40 ||
-    Boolean(state.ending) ||
-    (state.weekRun && day <= state.weekRun.closedDay) ||
-    (state.week === 12 && state.courses.includes('general_biology') && day >= 4);
+  const locked = busy || state.week > 40 || Boolean(state.ending) || nightLocked(state, day);
   return (
     <div className="campaign-planner">
       <label>
@@ -17,16 +13,17 @@ export default function CampaignPlanner({ state, day, busy, send }) {
         <select
           aria-label="연장 자습"
           disabled={locked}
-          value={night.activity === 'sleep' ? 'sleep' : night.target}
+          value={night.target ?? night.activity}
           onChange={(e) =>
             send({
               type: 'night_plan',
               day,
-              activity: e.target.value === 'sleep' ? 'sleep' : 'study',
-              target: e.target.value === 'sleep' ? null : e.target.value,
+              activity: courses[e.target.value] ? 'study' : e.target.value,
+              target: courses[e.target.value] ? e.target.value : null,
             })
           }
         >
+          <option value={UNASSIGNED}>빈 칸</option>
           <option value="sleep">잠자기</option>
           {state.courses.map((id) => (
             <option key={id} value={id}>

@@ -6,7 +6,12 @@ const fresh = () =>
   createGame({ name: '복사 테스트', character: 'boy', role: 'steady', major: 'physics' });
 
 test('day copy changes selected days including Sunday with one revision and preserves independent slots', () => {
-  const source = fresh();
+  const source = transition(fresh(), {
+    type: 'plan',
+    index: 1,
+    activity: 'study',
+    target: 'general_physics',
+  });
   const next = transition(source, { type: 'copy_day', sourceDay: 0, days: [1, 6] });
   assert.equal(next.revision, source.revision + 1);
   for (const day of [1, 6])

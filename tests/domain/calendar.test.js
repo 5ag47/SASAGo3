@@ -26,11 +26,25 @@ test('month cells use Gregorian dates, Monday columns, adjoining months and leap
   assert.equal(monthCells(2028, 2).filter((cell) => cell.inMonth).length, 29);
   assert.equal(new Date(feb[0].date + 'T00:00:00Z').getUTCDay(), 1);
 });
-test('a week has daily plans while dates not supplied for school events remain week-wide', () => {
-  const items = calendarEntries(fresh()),
-    plans = items.filter((item) => item.type === 'plan');
-  assert.equal(plans.length, 28);
-  assert.equal(plans.filter((item) => item.date === weekDate(0, 6)).length, 4);
+test('the calendar shows assigned sessions by date and school events without dates by week', () => {
+  const initial = fresh();
+  assert.ok(!calendarEntries(initial).some((item) => item.type === 'plan'));
+  const planned = transition(initial, {
+    type: 'plan',
+    index: 19,
+    activity: 'study',
+    target: 'linear_algebra',
+  });
+  const withNight = transition(planned, {
+    type: 'night_plan',
+    day: 6,
+    activity: 'study',
+    target: 'math_seminar',
+  });
+  const items = calendarEntries(withNight);
+  const plans = items.filter((item) => item.type === 'plan');
+  assert.equal(plans.length, 2);
+  assert.ok(plans.every((item) => item.date === weekDate(0, 6)));
   const exam = items.find((item) => item.id === 'exam:midterm:7');
   assert.equal(exam.date, undefined);
   assert.ok(exam.start && exam.end);

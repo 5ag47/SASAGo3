@@ -12,7 +12,7 @@ import {
   queueStory,
 } from '../../src/domain/campaign.js';
 import { finalCampaignResults, lifeOutcome } from '../../src/domain/campaign-outcomes.js';
-import { lockedSlots } from '../../src/domain/schedule.js';
+import { isUnassigned, lockedSlots } from '../../src/domain/schedule.js';
 import { finishTask, workTask } from '../../src/domain/tasks.js';
 import { assess } from '../../src/domain/academic-grades.js';
 import { TASK_MODULES } from '../../src/domain/task-modules/registry.js';
@@ -60,16 +60,18 @@ test('morning commands reject recovery/tasks; extended study accepts only enroll
       transition(s, { type: 'night_plan', day: 0, activity: 'study', target: 'general_chemistry' }),
     { code: 'NIGHT_INVALID' },
   );
-  assert.ok(s.campaign.nights.every((n) => n.activity === 'sleep'));
+  assert.ok(s.campaign.nights.every(isUnassigned));
 });
 test('night studying records 50% risk and Sunday risk survives into Monday', () => {
   let s = fresh();
+  const before = s.courseMastery.math_seminar;
   s = transition(s, { type: 'night_plan', day: 6, activity: 'study', target: 'math_seminar' });
   s = finishCurrent(s);
   assert.equal(s.campaign.lateRisk, 0.5);
-  const before = s.courseMastery.math_seminar;
-  runNight(s, 6, []);
   assert.ok(s.courseMastery.math_seminar > before);
+  assert.ok(s.campaign.nights.every(isUnassigned));
+  s = transition(s, { type: 'night_plan', day: 6, activity: 'study', target: 'math_seminar' });
+  runNight(s, 6, []);
   assert.equal(s.campaign.lateRisk, 1);
 });
 test('100% lateness skips the next morning and clears the consumed risk', () => {

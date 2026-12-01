@@ -17,7 +17,7 @@ import { expireTasks, workTask } from './tasks.js';
 import { assessmentsOnDay } from './school-calendar.js';
 import { dateOrdinal, weekDate } from './calendar-date.js';
 import { enrollCourses, learnCourse } from './course-progress.js';
-import { effectivePlan } from './schedule.js';
+import { effectivePlan, fieldTripNight, resolvePlanSlot } from './schedule.js';
 import { taskModule, taskGameStatus } from './task-modules/registry.js';
 import { finishTaskAttempt, beginTaskAttempt, attemptLimitReached } from './task-attempts.js';
 import { resolveStudyApplication } from './study-applications.js';
@@ -336,7 +336,7 @@ function executeSlot(state) {
     note,
     before: slotBefore,
     beforeCourses: courseBefore,
-    outcome: id === slot.activity && id !== 'skip' ? 'success' : 'failure',
+    outcome: id === slot.activity ? 'success' : 'failure',
   });
 }
 export function finishRunTask(state, task) {
@@ -516,12 +516,7 @@ export function resolveWeek(source, { automatic = false, until } = {}) {
   state.week++;
   if (state.week <= 40) beginWeek(state);
   else {
-    notice(
-      state,
-      '한 해의 마지막 페이지',
-      '진학실에서 결과를 보고 나의 다음 길을 선택하세요.',
-      'event',
-    );
+    notice(state, '한 해의 마지막 페이지', '입시 결과를 확인하고 다음 길을 선택하세요.', 'event');
     announceChapters(state);
   }
 
@@ -542,10 +537,9 @@ function closeRunDay(state, day) {
   run.nightActions.push({
     index: day * 3 + 2.5,
     night: true,
-    activity:
-      state.week === 12 && state.courses.includes('general_biology') && day >= 4
-        ? 'field_trip'
-        : state.campaign.nights[day].activity,
+    activity: fieldTripNight(state, day)
+      ? 'field_trip'
+      : resolvePlanSlot(state.campaign.nights[day], 21 + day).activity,
     delta: Object.fromEntries(
       Object.keys(STATS).map((key) => [
         key,

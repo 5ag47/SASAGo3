@@ -7,6 +7,7 @@ import { schoolRecord } from '../../src/domain/school-record.js';
 import { CONTENT_VERSION, migrateState, validateState } from '../../src/domain/state.js';
 import { taskModule } from '../../src/domain/task-modules/registry.js';
 import { validateCommand } from '../../server/security.js';
+import { effectivePlan, isUnassigned } from '../../src/domain/schedule.js';
 const profile = { name: '개선판', character: 'girl', role: 'steady', major: 'math' };
 
 test('prior GPA defaults to 4.00 and is validated by the create command in both modes', () => {
@@ -41,20 +42,62 @@ test('normal annual tasks have no mini-games, no extra course tasks, and one aca
   }
 });
 
-test('a new week assigns actual pending tasks, while completed targets are never repeated', () => {
-  const state = createGame(profile);
+test('new weeks stay blank until a preset is applied and the preset ignores completed work', () => {
+  let state = createGame(profile);
+  assert.ok(state.plan.every(isUnassigned));
+  assert.deepEqual(
+    effectivePlan(state)
+      .slice(0, 3)
+      .map((slot) => slot.activity),
+    ['skip', 'sleep', 'sleep'],
+  );
   state.week = 2;
   beginWeek(state);
+  assert.ok(state.plan.every(isUnassigned));
+  state = transition(state, { type: 'preset', preset: 'tasks' });
   assert.ok(state.plan.some((s) => s.activity === 'task' && s.target.startsWith('project-')));
   const completed = state.plan.find((s) => s.activity === 'task').target;
   state.tasks[completed].status = 'completed';
   state.week = 3;
   beginWeek(state);
+  assert.ok(state.plan.every(isUnassigned));
+  state = transition(state, { type: 'preset', preset: 'tasks' });
   assert.ok(!state.plan.some((s) => s.activity === 'task' && s.target === completed));
   assert.ok(state.plan.some((s) => s.activity === 'sleep'));
   assert.throws(() => transition(state, { type: 'plan', index: 1, activity: 'club' }), {
     code: 'ACTIVITY_LOCKED',
   });
+});
+
+test('migration keeps saved plans and presets, and a cleared slot stays empty after a round trip', () => {
+  let state = transition(createGame(profile), {
+    type: 'plan',
+    index: 1,
+    activity: 'study',
+    target: 'linear_algebra',
+  });
+  state = transition(state, {
+    type: 'night_plan',
+    day: 6,
+    activity: 'study',
+    target: 'math_seminar',
+  });
+  state = transition(state, { type: 'save_preset', slot: 0, name: '시험 준비' });
+  state.contentVersion = '2026.11.17-simulator-2';
+  delete state.flags.manualPlannerVersion;
+  const migrated = migrateState(state);
+  assert.equal(migrated.contentVersion, CONTENT_VERSION);
+  assert.deepEqual(migrated.plan, state.plan);
+  assert.deepEqual(migrated.campaign, state.campaign);
+
+  let cleared = transition(migrated, { type: 'plan', index: 1, activity: 'unassigned' });
+  cleared = transition(cleared, { type: 'night_plan', day: 6, activity: 'unassigned' });
+  const restored = migrateState(JSON.parse(JSON.stringify(cleared)));
+  assert.ok(validateState(restored));
+  assert.ok(isUnassigned(restored.plan[1]));
+  assert.ok(isUnassigned(restored.campaign.nights[6]));
+  assert.equal(effectivePlan(restored)[1].activity, 'sleep');
+  assert.deepEqual(transition(restored, { type: 'load_preset', slot: 0 }).plan, state.plan);
 });
 
 test('migration finishes the already paid old task slot once without changing money, GPA or past grades', () => {

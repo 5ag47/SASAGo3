@@ -1,240 +1,359 @@
 import { useState } from 'react';
-import { BookOpen, Check, Moon, Play, WandSparkles } from 'lucide-react';
-import { activeTasks, activities, courses, DAYS, TEACHERS } from '../../domain/catalog.js';
-import { effectivePlan, lockedSlots } from '../../domain/week.js';
-import { nightLocked } from '../../domain/schedule.js';
+import { Bookmark, Check, ChevronUp, LockKeyhole, Play, X } from 'lucide-react';
+import {
+  activeTasks,
+  activities,
+  courses,
+  DAYS,
+  LAST_WEEK,
+  TEACHERS,
+} from '../../domain/catalog.js';
+import {
+  allowsDayActivity,
+  allowsNightActivity,
+  fieldTripNight,
+  isUnassigned,
+  lockedSlots,
+  nightLocked,
+  resolvePlanSlot,
+  UNASSIGNED,
+} from '../../domain/schedule.js';
 import { activityLock } from '../../domain/senior-year.js';
 import { taskEstimate } from '../../domain/task-modules/registry.js';
 import { ActivityIcon, activityName } from './ui.jsx';
 
-export default function Planner({ state, busy, send, onStart, onClose }) {
-  const [selected, setSelected] = useState(1);
-  const [tab, setTab] = useState('task');
-  const [savedName, setSavedName] = useState('나의 시간표');
-  const plan = effectivePlan(state);
+const DAY_SLOTS = DAYS.length * 3;
+const ROWS = ['아침', '1자', '2자', '연장'];
+const TABS = [
+  ['task', '할 일'],
+  ['study', '공부'],
+  ['rest', '휴식'],
+  ['other', '활동'],
+];
+const PRESETS = [
+  ['math', '수학 집중'],
+  ['tasks', '할 일 우선'],
+  ['rest', '회복 우선'],
+];
+const PALETTE_EXCLUSIONS = [
+  'study',
+  'task',
+  'sleep',
+  'exercise',
+  'game',
+  'skip',
+  'club',
+  'field_trip',
+  'teacher',
+];
+const slotGroup = (index) =>
+  index >= DAY_SLOTS ? 'night' : index % 3 === 0 ? 'morning' : 'afternoon';
+
+function PresetMenu({ presets, disabled, send }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('나의 시간표');
+
+  async function apply(command) {
+    if (await send(command)) setOpen(false);
+  }
+
+  return (
+    <div className="planner-presets">
+      <button
+        className="preset-trigger"
+        type="button"
+        disabled={disabled && !open}
+        aria-expanded={open}
+        aria-controls="planner-preset-menu"
+        onClick={() => setOpen(!open)}
+      >
+        <Bookmark size={18} /> 시간표 프리셋 <ChevronUp size={16} />
+      </button>
+      {open && (
+        <section className="preset-menu" id="planner-preset-menu" aria-label="시간표 프리셋">
+          <h3>기본 프리셋</h3>
+          <div className="preset-templates">
+            {PRESETS.map(([preset, label]) => (
+              <button
+                key={preset}
+                disabled={disabled}
+                onClick={() => apply({ type: 'preset', preset })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <h3>내 프리셋</h3>
+          <label className="preset-name">
+            저장할 이름
+            <input value={name} maxLength={16} onChange={(event) => setName(event.target.value)} />
+          </label>
+          <ul>
+            {[0, 1, 2].map((slot) => (
+              <li key={slot}>
+                <span>{presets[slot]?.name ?? `빈 슬롯 ${slot + 1}`}</span>
+                <button
+                  disabled={disabled || !name.trim()}
+                  onClick={() => send({ type: 'save_preset', slot, name })}
+                >
+                  {presets[slot] ? '덮어쓰기' : '저장'}
+                </button>
+                <button
+                  disabled={disabled || !presets[slot]}
+                  onClick={() => apply({ type: 'load_preset', slot })}
+                >
+                  불러오기
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
+
+export default function Planner({
+  state,
+  busy,
+  send,
+  onStart,
+  onClose,
+  guideStep,
+  onPractice,
+  onSkipGuide,
+}) {
   const locked = lockedSlots(state);
-  const tasks = activeTasks(state).filter((t) => t.special !== 'tutorial');
-  const closed = busy || state.week > 40 || Boolean(state.ending);
-  const night = selected >= 21;
-  const day = night ? selected - 21 : Math.floor(selected / 3);
-  const session = night ? '연장' : ['아침', '1자', '2자'][selected % 3];
-  const readOnly = (index) =>
-    closed || (index >= 21 ? nightLocked(state, index - 21) : locked[index]);
-  const available = (index, activity) =>
-    !readOnly(index) &&
-    (index >= 21
-      ? ['study', 'sleep'].includes(activity)
-      : index % 3 !== 0 || ['study', 'skip'].includes(activity));
-  async function place(activity, target = null) {
-    let index = selected;
-    if (!available(index, activity))
-      index = Array.from({ length: 21 }, (_, i) => (selected + i) % 21).find((i) =>
-        available(i, activity),
-      );
-    if (index === undefined) return;
+  const [selected, setSelected] = useState(() => {
+    const afternoon = state.plan.findIndex((_, index) => index % 3 !== 0 && !locked[index]);
+    if (afternoon >= 0) return afternoon;
+    const day = state.plan.findIndex((_, index) => !locked[index]);
+    if (day >= 0) return day;
+    const night = DAYS.findIndex((_, index) => !nightLocked(state, index));
+    return night < 0 ? -1 : DAY_SLOTS + night;
+  });
+  const [tab, setTab] = useState('task');
+  const practicing = guideStep === 'assign';
+  const guidedStart = guideStep === 'start';
+  const group = slotGroup(selected);
+  const night = group === 'night';
+  const day = night ? selected - DAY_SLOTS : Math.floor(selected / 3);
+  const session = night ? ROWS[3] : ROWS[selected % 3];
+  const closed = state.week > LAST_WEEK || Boolean(state.ending);
+
+  function fixed(index) {
+    return index >= DAY_SLOTS
+      ? Boolean(nightLocked(state, index - DAY_SLOTS))
+      : Boolean(locked[index]);
+  }
+
+  function entryAt(index) {
+    if (index < DAY_SLOTS) return locked[index] ?? state.plan[index];
+    const day = index - DAY_SLOTS;
+    const entry = state.campaign.nights[day];
+    if (!fixed(index)) return entry;
+    if (fieldTripNight(state, day)) return { activity: 'field_trip', target: null };
+    return resolvePlanSlot(entry, index);
+  }
+
+  const allowedTab = (key) =>
+    practicing
+      ? key === 'study'
+      : group === 'morning'
+        ? key === 'study'
+        : !night || ['study', 'rest'].includes(key);
+  const activeTab = allowedTab(tab) ? tab : 'study';
+
+  async function place(activity, target = null, moveNext = true) {
+    if (busy || closed || selected < 0 || fixed(selected) || guidedStart) return;
+    if (practicing && activity !== 'study') return;
+    if (night ? !allowsNightActivity(activity) : !allowsDayActivity(selected, activity)) return;
+
     const next = await send(
-      index >= 21
-        ? { type: 'night_plan', day: index - 21, activity, target }
-        : { type: 'plan', index, activity, target },
+      night
+        ? { type: 'night_plan', day, activity, target }
+        : { type: 'plan', index: selected, activity, target },
     );
     if (!next) return;
-    const candidates =
-      index >= 21
-        ? Array.from({ length: 7 }, (_, i) => 21 + ((index - 21 + i + 1) % 7))
-        : Array.from({ length: 21 }, (_, i) => (index + i + 1) % 21);
-    setSelected(candidates.find((i) => available(i, activity)) ?? index);
+    if (practicing) {
+      onPractice();
+      return;
+    }
+    if (!moveNext) return;
+    for (let index = selected + 1; index < DAY_SLOTS + DAYS.length; index++) {
+      if (slotGroup(index) !== group || fixed(index)) continue;
+      setSelected(index);
+      break;
+    }
   }
+
+  const tasks = activeTasks(state).filter((task) => task.special !== 'tutorial');
+  const paletteBlocked = closed || guidedStart || selected < 0 || fixed(selected);
+  const controlsBlocked = closed || busy || practicing || guidedStart;
+  const clearDisabled = paletteBlocked || practicing || isUnassigned(entryAt(selected));
+
+  function paletteButton(activity, label, target, detail) {
+    return (
+      <button
+        key={target ? `${activity}:${target}` : activity}
+        disabled={paletteBlocked}
+        aria-disabled={busy || undefined}
+        onClick={() => place(activity, target)}
+      >
+        <ActivityIcon id={activity} size={20} />
+        <span>
+          {label}
+          {detail && <small>{detail}</small>}
+        </span>
+      </button>
+    );
+  }
+
   return (
-    <section className="schedule-workspace" aria-label="자습 신청 시간표">
-      <div className="schedule-top">
-        <div className="preset-buttons" aria-label="자동 편성 기준">
-          {[
-            ['math', '수학 집중'],
-            ['tasks', '할 일 우선'],
-            ['rest', '회복 우선'],
-          ].map(([preset, label]) => (
-            <button key={preset} disabled={closed} onClick={() => send({ type: 'preset', preset })}>
-              <WandSparkles size={18} />
-              {label}
-            </button>
-          ))}
+    <section className="schedule-workspace" aria-label="자습 신청 시간표" aria-busy={busy}>
+      {guideStep && (
+        <div className="inline-guide">
+          <p>
+            {practicing
+              ? '오른쪽에서 공부할 과목을 눌러 첫 칸에 넣어요.'
+              : '한 주 시작을 눌러 배정한 공부의 결과를 확인해요.'}
+          </p>
+          <button className="subtle" onClick={onSkipGuide}>
+            안내 건너뛰기
+          </button>
         </div>
-        <span>칸 선택 → 오른쪽 버튼으로 배정</span>
-      </div>
+      )}
       <div className="schedule-layout">
-        <div className="schedule-grid" role="group" aria-label="일주일 시간표">
-          <span />
-          {DAYS.map((d) => (
-            <b className="schedule-day" key={d}>
-              {d}
-            </b>
-          ))}
-          {[0, 1, 2, 3].map((row) => (
-            <div className="schedule-row" key={row}>
-              <b className="schedule-time">{['아침', '1자', '2자', '연장'][row]}</b>
-              {DAYS.map((d, dayIndex) => {
-                const index = row === 3 ? 21 + dayIndex : dayIndex * 3 + row;
-                const entry = row === 3 ? state.campaign.nights[dayIndex] : plan[index];
-                const title =
-                  entry.activity === 'study'
-                    ? courses[entry.target]?.short
-                    : entry.activity === 'task'
-                      ? state.tasks[entry.target]?.name
-                      : entry.activity === 'skip'
-                        ? '불참'
+        <div className="schedule-grid-scroll">
+          <div className="schedule-grid" role="group" aria-label="일주일 시간표">
+            <span />
+            {DAYS.map((day) => (
+              <b className="schedule-day" key={day}>
+                {day}
+              </b>
+            ))}
+            {ROWS.map((row, rowIndex) => (
+              <div className="schedule-row" key={row}>
+                <b className="schedule-time">{row}</b>
+                {DAYS.map((label, dayIndex) => {
+                  const index = rowIndex === 3 ? DAY_SLOTS + dayIndex : dayIndex * 3 + rowIndex;
+                  const entry = entryAt(index);
+                  const blank = isUnassigned(entry);
+                  const title = blank
+                    ? '빈 칸'
+                    : entry.activity === 'study'
+                      ? courses[entry.target]?.name
+                      : entry.activity === 'task'
+                        ? state.tasks[entry.target]?.name
                         : activityName(entry.activity);
-                return (
-                  <button
-                    key={d}
-                    className={`schedule-cell ${activities[entry.activity]?.color ?? ''} ${selected === index ? 'selected' : ''}`}
-                    disabled={Boolean(readOnly(index))}
-                    aria-pressed={selected === index}
-                    aria-label={`${d}요일 ${['아침', '1자', '2자', '연장'][row]} ${title}`}
-                    onClick={() => setSelected(index)}
-                  >
-                    <ActivityIcon id={entry.activity} size={21} />
-                    <span>{title}</span>
-                    {readOnly(index) && <small>확정</small>}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+                  const short = entry.activity === 'study' ? courses[entry.target]?.short : title;
+                  const fixedSlot = fixed(index);
+                  return (
+                    <button
+                      key={label}
+                      className={`schedule-cell ${activities[entry.activity]?.color ?? ''} ${blank ? 'unassigned' : ''}`}
+                      disabled={fixedSlot || controlsBlocked}
+                      aria-pressed={selected === index}
+                      data-fixed={fixedSlot || undefined}
+                      aria-label={`${label}요일 ${row} ${title}${fixedSlot ? ' · 변경 불가' : ''}`}
+                      title={title}
+                      onClick={() => setSelected(index)}
+                    >
+                      {fixedSlot ? (
+                        <LockKeyhole size={18} />
+                      ) : (
+                        !blank && <ActivityIcon id={entry.activity} size={20} />
+                      )}
+                      {blank ? (
+                        <span className="empty-slot" aria-hidden="true">
+                          +
+                        </span>
+                      ) : (
+                        <span className="slot-name">{short}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
         </div>
-        <aside className="schedule-palette">
-          <h3>
-            {DAYS[day]}요일 {session} <small>선택 중</small>
-          </h3>
-          <div className="palette-tabs" role="tablist" aria-label="배정할 활동">
-            {[
-              ['task', '할 일'],
-              ['study', '공부'],
-              ['rest', '휴식'],
-              ['other', '활동'],
-            ].map(([id, name]) => (
-              <button role="tab" aria-selected={tab === id} key={id} onClick={() => setTab(id)}>
-                {name}
+        <aside className={`schedule-palette ${practicing ? 'guide-target' : ''}`}>
+          <div className="palette-heading">
+            <h3>{selected < 0 ? '변경할 수 있는 칸 없음' : `${DAYS[day]}요일 ${session}`}</h3>
+            <button
+              disabled={clearDisabled}
+              aria-disabled={busy || undefined}
+              onClick={() => place(UNASSIGNED, null, false)}
+            >
+              <X size={16} /> 비우기
+            </button>
+          </div>
+          <div className="palette-tabs" aria-label="활동 종류" role="group">
+            {TABS.map(([id, label]) => (
+              <button
+                key={id}
+                disabled={!allowedTab(id) || guidedStart}
+                aria-pressed={activeTab === id}
+                onClick={() => setTab(id)}
+              >
+                {label}
               </button>
             ))}
           </div>
           <div className="palette-items">
-            {tab === 'task' && (
-              <>
-                {!tasks.length && <p>지금은 할 일이 없어요.</p>}
-                {tasks.map((task) => (
-                  <button
-                    key={task.id}
-                    disabled={closed || night}
-                    onClick={() => place('task', task.id)}
-                  >
-                    <span>{task.name}</span>
-                    <small>
-                      {taskEstimate(state, task)}칸 ·{' '}
-                      {task.deadline === state.week
-                        ? '이번 주 마감'
-                        : `${task.deadline - state.week}주 남음`}
-                    </small>
-                  </button>
-                ))}
-              </>
-            )}
-            {tab === 'study' &&
-              state.courses.map((id) => (
-                <button key={id} disabled={closed} onClick={() => place('study', id)}>
-                  <BookOpen size={18} />
-                  {courses[id].name}
-                </button>
+            {activeTab === 'task' &&
+              (tasks.length ? (
+                tasks.map((task) =>
+                  paletteButton(
+                    'task',
+                    task.name,
+                    task.id,
+                    `${taskEstimate(state, task)}칸 · ${task.deadline === state.week ? '이번 주 마감' : `${task.deadline - state.week}주 남음`}`,
+                  ),
+                )
+              ) : (
+                <p>진행 중인 할 일이 없어요.</p>
               ))}
-            {tab === 'rest' &&
-              ['sleep', 'exercise', 'game']
-                .filter((id) => !night || id === 'sleep')
-                .map((id) => (
-                  <button key={id} disabled={closed} onClick={() => place(id)}>
-                    <ActivityIcon id={id} />
-                    {activityName(id)}
-                  </button>
-                ))}
-            {tab === 'other' && (
+            {activeTab === 'study' &&
+              state.courses.map((id) => paletteButton('study', courses[id].name, id))}
+            {activeTab === 'rest' &&
+              (night ? ['sleep'] : ['sleep', 'exercise', 'game']).map((id) =>
+                paletteButton(id, night ? '잠자기' : activityName(id)),
+              )}
+            {activeTab === 'other' && (
               <>
                 {Object.entries(activities)
                   .filter(
-                    ([id, a]) =>
-                      ![
-                        'study',
-                        'task',
-                        'sleep',
-                        'exercise',
-                        'game',
-                        'skip',
-                        'club',
-                        'field_trip',
-                        'teacher',
-                      ].includes(id) &&
-                      !activityLock(state, id) &&
-                      a.category !== '고정',
+                    ([id, activity]) =>
+                      !PALETTE_EXCLUSIONS.includes(id) &&
+                      activity.category !== '고정' &&
+                      !activityLock(state, id),
                   )
-                  .map(([id]) => (
-                    <button key={id} disabled={closed || night} onClick={() => place(id)}>
-                      <ActivityIcon id={id} />
-                      {activityName(id)}
-                    </button>
-                  ))}
-                {Object.entries(TEACHERS).map(([id, name]) => (
-                  <button key={id} disabled={closed || night} onClick={() => place('teacher', id)}>
-                    <ActivityIcon id="teacher" />
-                    {name} 상담
-                  </button>
-                ))}
+                  .map(([id, activity]) => paletteButton(id, activity.name))}
+                {Object.entries(TEACHERS).map(([id, label]) =>
+                  paletteButton('teacher', `${label} 상담`, id),
+                )}
               </>
-            )}
-            {!night && selected % 3 === 0 && (
-              <button disabled={closed} onClick={() => place('skip')}>
-                <Moon size={18} />
-                아침 불참
-              </button>
             )}
           </div>
         </aside>
       </div>
       <footer className="schedule-footer">
-        <details className="personal-presets">
-          <summary>시간표 저장·불러오기</summary>
-          <div>
-            <input
-              aria-label="시간표 이름"
-              value={savedName}
-              maxLength={16}
-              onChange={(e) => setSavedName(e.target.value)}
-            />
-            <button
-              disabled={closed || !savedName.trim()}
-              onClick={() =>
-                send({
-                  type: 'save_preset',
-                  slot: Math.min(2, Object.keys(state.campaign.presets).length),
-                  name: savedName,
-                })
-              }
-            >
-              저장
-            </button>
-            {Object.entries(state.campaign.presets).map(([index, preset]) => (
-              <button
-                key={index}
-                disabled={closed}
-                onClick={() => send({ type: 'load_preset', slot: Number(index) })}
-              >
-                {preset.name}
-              </button>
-            ))}
-          </div>
-        </details>
-        <button onClick={onClose}>
-          <Check size={18} />
-          신청 완료
+        <PresetMenu presets={state.campaign.presets} disabled={controlsBlocked} send={send} />
+        <button
+          className="schedule-done"
+          disabled={practicing || guidedStart || busy}
+          onClick={onClose}
+        >
+          <Check size={18} /> 신청 완료
         </button>
-        <button className="primary" disabled={closed} onClick={onStart}>
-          <Play size={18} fill="currentColor" />한 주 시작
+        <button
+          className={`primary ${guidedStart ? 'guide-target' : ''}`}
+          disabled={closed || busy || practicing}
+          onClick={onStart}
+        >
+          <Play size={17} fill="currentColor" /> {state.weekRun ? '이어서 진행' : '한 주 시작'}
         </button>
       </footer>
     </section>

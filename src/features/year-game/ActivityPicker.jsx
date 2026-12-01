@@ -10,11 +10,13 @@ import {
 } from '../../domain/catalog.js';
 import { activityPreview } from '../../domain/activity-preview.js';
 import { activityLock } from '../../domain/senior-year.js';
+import { resolvePlanSlot } from '../../domain/schedule.js';
 import { ActivityIcon, activityName, SESSIONS } from './ui.jsx';
 
 export default function ActivityPicker({ state, index, busy, onApply }) {
-  const [activity, setActivity] = useState(state.plan[index].activity);
-  const [target, setTarget] = useState(state.plan[index].target);
+  const selected = resolvePlanSlot(state.plan[index], index);
+  const [activity, setActivity] = useState(selected.activity);
+  const [target, setTarget] = useState(selected.target);
   const [category, setCategory] = useState('전체');
   const morning = index % 3 === 0;
   const tasks = activeTasks(state).filter((task) => task.special !== 'tutorial');

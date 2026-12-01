@@ -3,11 +3,17 @@ import assert from 'node:assert/strict';
 import { createGame, transition } from '../../src/domain/engine.js';
 import { minigameSummary, scheduleChanges } from '../../src/platform/command-log.js';
 test('diagnostics retain changed schedule slots and mini-game progress without player identifiers', () => {
-  const source = createGame({
+  const initial = createGame({
     name: '비공개 이름',
     character: 'boy',
     role: 'steady',
     major: 'math',
+  });
+  const source = transition(initial, {
+    type: 'plan',
+    index: 1,
+    activity: 'study',
+    target: 'linear_algebra',
   });
   const next = transition(source, { type: 'copy_day', sourceDay: 0, days: [6] });
   const changes = scheduleChanges(source, next);

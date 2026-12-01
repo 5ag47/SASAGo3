@@ -2,7 +2,7 @@ import { calendar, calendarTiming, weekDate } from './calendar-date.js';
 import { events, courses } from './catalog.js';
 import { courseSet } from './enrollment.js';
 import { ASSESSMENT_SCHEDULE, CLEANING_WEEKS } from './school-calendar.js';
-import { effectivePlan } from './schedule.js';
+import { fieldTripNight, isUnassigned, lockedSlots } from './schedule.js';
 const timed = (source, name, type, week, day = null, detail = '') => {
   const time = calendarTiming(source, week, day);
   return {
@@ -97,21 +97,28 @@ export const CALENDAR_PROVIDERS = Object.freeze({
   nights: (state) =>
     state.week > 40 || state.ending
       ? []
-      : state.campaign.nights.map((slot, day) => ({
-          id: `night:${state.week}:${day}`,
-          name: '연장 자습',
-          type: 'plan',
-          date: weekDate(state.week, day),
-          activity:
-            state.week === 12 && state.courses.includes('general_biology') && day >= 4
-              ? 'field_trip'
-              : slot.activity,
-          detail: slot.activity === 'study' ? courses[slot.target]?.name : '',
-        })),
-  plan: (state) =>
-    state.week > 40 || state.ending
-      ? []
-      : effectivePlan(state).map((slot, index) => ({
+      : state.campaign.nights.flatMap((slot, day) => {
+          const trip = fieldTripNight(state, day);
+          if (!trip && isUnassigned(slot)) return [];
+          return [
+            {
+              id: `night:${state.week}:${day}`,
+              name: '연장 자습',
+              type: 'plan',
+              date: weekDate(state.week, day),
+              activity: trip ? 'field_trip' : slot.activity,
+              detail: !trip && slot.activity === 'study' ? courses[slot.target]?.name : '',
+            },
+          ];
+        }),
+  plan: (state) => {
+    if (state.week > 40 || state.ending) return [];
+    const fixed = lockedSlots(state);
+    return state.plan.flatMap((entry, index) => {
+      const slot = fixed[index] ?? entry;
+      if (isUnassigned(slot)) return [];
+      return [
+        {
           id: `plan:${state.week}:${index}`,
           name: ['아침 자습', '1자', '2자'][index % 3],
           type: 'plan',
@@ -124,7 +131,10 @@ export const CALENDAR_PROVIDERS = Object.freeze({
               : slot.activity === 'task'
                 ? state.tasks[slot.target]?.name
                 : '',
-        })),
+        },
+      ];
+    });
+  },
 });
 export function calendarEntries(state, definitions = calendar) {
   const entries = Object.values(CALENDAR_PROVIDERS).flatMap((provide) => provide(state));

@@ -1,7 +1,7 @@
 import ActivityReplay from './ActivityReplay.jsx';
 import { useEffect, useState } from 'react';
 import { ArrowRight, Check, ChevronDown, Clock, Sparkles } from 'lucide-react';
-import { courses, DAYS, events, period, STATS } from '../../domain/catalog.js';
+import { DAYS, STATS } from '../../domain/catalog.js';
 import { Delta, Empty, activityName, SESSIONS, PUBLIC_STATS } from './ui.jsx';
 import './academic.css';
 import { StoryLibrary } from './StoryPanel.jsx';
@@ -145,58 +145,5 @@ export function RecordsPanel({ state, onRead, onStory }) {
         </>
       )}
     </>
-  );
-}
-export function NoticesPanel({ state, onReview, onTask, onStory }) {
-  const notices = state.notices.filter(
-    (n) =>
-      n.week === state.week &&
-      (n.kind !== 'choice' || !state.pending.some((id) => events[id]?.name === n.title)),
-  );
-  return (
-    <div className="notices-list">
-      {notices.length
-        ? notices.map((n) => (
-            <article key={n.id}>
-              <small>
-                {period(n.week).label} ·{' '}
-                {n.kind === 'choice'
-                  ? '선택 이벤트'
-                  : n.kind === 'event'
-                    ? '결과'
-                    : n.kind === 'rumor'
-                      ? '소문'
-                      : '안내'}
-              </small>
-              <h3>{n.title}</h3>
-              <p>{publicText(n.text)}</p>
-              {n.chapter && onStory && (
-                <button className="subtle" onClick={() => onStory(n.chapter)}>
-                  이야기 읽기
-                </button>
-              )}
-              {n.task && state.tasks[n.task] && onTask && (
-                <button className="subtle" onClick={() => onTask(n.task)}>
-                  할 일 보기
-                </button>
-              )}
-              {onReview &&
-                n.title === '실전 면접 기록' &&
-                state.minigames.interview?.phase === 'finished' && (
-                  <button className="subtle" onClick={() => onReview('interview_day')}>
-                    답변 돌아보기
-                  </button>
-                )}
-              {onReview &&
-                n.title === '기숙사 고스톱 결과' &&
-                state.minigames.cards?.phase === 'finished' && (
-                  <button className="subtle" onClick={() => onReview('dorm_cards')}>
-                    판 결과 보기
-                  </button>
-                )}
-            </article>
-          ))
-        : !state.pending.length && <Empty>알림이 없습니다.</Empty>}
-    </div>
   );
 }

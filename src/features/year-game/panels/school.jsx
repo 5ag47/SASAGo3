@@ -56,11 +56,8 @@ export default function SchoolPanels(context) {
         <OutcomesPanel
           state={state}
           busy={busy}
-          onDirection={(direction) => send({ type: 'admission_direction', direction })}
-          onSchedule={() => ui.open('schedule')}
-          onEnding={async (ending) => {
-            if (await send({ type: 'ending', ending })) close();
-          }}
+          onReport={() => ui.open('yearReport')}
+          onEnding={(ending) => send({ type: 'ending', ending })}
         />
       )}
     </>

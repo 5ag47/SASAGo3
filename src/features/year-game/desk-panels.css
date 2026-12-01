@@ -1,0 +1,393 @@
+.settings-panel,
+.notice-center,
+.outcomes {
+  display: grid;
+  gap: 14px;
+}
+.settings-card,
+.notice-card,
+.admissions-results-list > li {
+  padding: 14px 16px;
+  border-radius: 11px;
+  border: 1px solid #bbcee6;
+  background: #fff;
+}
+.settings-card h3,
+.settings-section-heading h3 {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: #194578;
+  font-size: 19px;
+}
+.settings-form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.profile-settings label {
+  display: block;
+  margin-bottom: 6px;
+}
+.settings-form-row button {
+  min-height: 42px;
+}
+.settings-section-heading,
+.settings-volume,
+.notice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.settings-volume {
+  margin-top: 8px;
+  color: #344f72;
+}
+.settings-volume output {
+  font-variant-numeric: tabular-nums;
+}
+.sound-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 105px;
+  min-height: 42px;
+  padding: 5px 8px;
+  border-color: #a4b9d5;
+  background: #f0f5fd;
+  color: #345171;
+  border-radius: 10px;
+  font-size: 15px;
+}
+.switch-track {
+  position: relative;
+  flex: 0 0 44px;
+  height: 23px;
+  border: 1px solid #728baa;
+  border-radius: 999px;
+  background: #869bb5;
+}
+.switch-track::before {
+  content: '';
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  top: 2px;
+  left: 2px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s ease;
+}
+.sound-switch[aria-checked='true'] .switch-track {
+  background: #2456ac;
+  border-color: #184687;
+}
+.sound-switch[aria-checked='true'] .switch-track::before {
+  transform: translateX(21px);
+}
+.save-settings > p {
+  margin-top: 5px;
+  color: #425b7b;
+}
+.settings-actions {
+  display: grid;
+  gap: 6px;
+  margin-top: 11px;
+}
+.settings-actions button,
+.settings-mode-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 12px;
+  min-height: 45px;
+  text-align: left;
+  color: #234a7b;
+  border: 1px solid #bacde7;
+  border-radius: 8px;
+  background: #f4f8fe;
+  font-size: 17px;
+}
+.settings-actions button b,
+.settings-actions button small {
+  display: block;
+}
+.settings-actions button small {
+  color: #49617f;
+  margin-top: 2px;
+  font-weight: 400;
+}
+.settings-mode-link {
+  background: #e7f0ff;
+}
+.settings-mode-link:hover {
+  background: #d9e9ff;
+}
+.settings-progress {
+  padding-block: 11px;
+}
+.settings-progress summary {
+  min-height: 29px;
+  cursor: pointer;
+  color: #294970;
+}
+.settings-progress[open] summary {
+  margin-bottom: 12px;
+}
+.settings-reset {
+  padding-top: 10px;
+}
+.settings-reset h3 {
+  color: #7d302c;
+}
+.settings-reset p {
+  margin: 6px 0 10px;
+  color: #51466a;
+}
+.settings-reset .danger {
+  padding: 7px 14px;
+  color: #fff;
+  border-color: #7e302c;
+  background: #983e35;
+}
+.settings-reset .danger:hover:not(:disabled) {
+  background: #802e28;
+}
+.notice-header h3 {
+  font-size: 18px;
+  color: #385679;
+}
+.pending-notices {
+  padding: 12px;
+  border: 1px solid #a7c3eb;
+  border-radius: 11px;
+  background: #e7f1ff;
+}
+.pending-notices h4,
+.notice-card-heading h4,
+.admission-result-heading h4 {
+  margin: 0;
+  font-size: 18px;
+}
+.pending-notices h4 {
+  margin: 0 0 8px 3px;
+  color: #254b7d;
+}
+.pending-notices ul,
+.notice-feed,
+.admissions-results-list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pending-notices button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  text-align: left;
+  background: #fff;
+  color: #1f457a;
+}
+.pending-notices button small {
+  color: #405d81;
+}
+.notice-card {
+  display: grid;
+  grid-template-columns: 37px minmax(0, 1fr);
+  gap: 11px;
+}
+.notice-icon {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  aspect-ratio: 1;
+  border-radius: 9px;
+  background: #ebf3ff;
+  color: #28558a;
+}
+.notice-card[data-kind='task'] .notice-icon {
+  background: #efe8fc;
+  color: #59447f;
+}
+.notice-card[data-kind='event'] .notice-icon {
+  background: #e5f3e9;
+  color: #266147;
+}
+.notice-card-heading,
+.admission-result-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 7px 10px;
+  flex-wrap: wrap;
+}
+.notice-card-heading > span,
+.admission-status {
+  padding: 3px 7px;
+  border-radius: 5px;
+  color: #3b5778;
+  background: #edf3fc;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.notice-card p,
+.admissions-results-list p {
+  margin: 5px 0 0;
+  color: #405775;
+}
+.game-modal .notice-link {
+  margin-top: 9px;
+  min-height: 36px;
+}
+.notice-empty {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  padding: 33px 14px;
+  color: #405775;
+  background: #edf4fd;
+  border: 1px dashed #a9bedb;
+  border-radius: 10px;
+}
+.outcomes-hero {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  background: linear-gradient(115deg, #d2e6fc, #eff5ff);
+  border: 1px solid #a1bfe8;
+  border-radius: 13px;
+  padding: 16px 20px;
+}
+.outcomes-hero > img {
+  width: 100%;
+  height: 152px;
+  object-fit: contain;
+}
+.outcomes-hero span {
+  color: #3c5679;
+  font-size: 16px;
+}
+.outcomes-hero h3 {
+  margin: 4px 0;
+  font-size: clamp(24px, 3vw, 32px);
+  color: #173e78;
+}
+.outcomes-hero p {
+  margin: 5px 0;
+}
+.outcomes-hero button {
+  margin-top: 7px;
+}
+.outcomes-school {
+  color: #265593;
+}
+.ending-options {
+  padding: 15px 16px;
+  border: 1px solid #bbcee6;
+  border-radius: 11px;
+  background: #edf4fd;
+}
+.ending-options > h3,
+.admissions-results-section > h3 {
+  margin: 0 0 10px;
+  font-size: 21px;
+  color: #194578;
+}
+.ending-options-grid,
+.admissions-results-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 9px;
+}
+.ending-options-grid button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #a0b8da;
+  color: #204c85;
+  text-align: left;
+}
+.ending-options-grid button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px #2456ac;
+  background: #deebff;
+  border-color: #2456ac;
+}
+.ending-options-grid b,
+.ending-options-grid small {
+  display: block;
+}
+.ending-options-grid b {
+  font-size: 18px;
+}
+.ending-options-grid small {
+  color: #465e7e;
+  font-weight: 400;
+}
+.ending-options > .primary {
+  display: flex;
+  margin: 12px 0 0 auto;
+}
+.ending-choice-detail {
+  padding-top: 8px;
+  color: #3e5678;
+}
+.admissions-results-list > li {
+  min-width: 0;
+}
+.admission-result-heading h4 {
+  overflow-wrap: anywhere;
+}
+.admission-result-heading small {
+  display: block;
+  color: #426186;
+  margin-top: 3px;
+}
+.admission-status[data-status='합격'] {
+  color: #1b593d;
+  background: #dcf0e5;
+}
+.admission-status[data-status='불합격'] {
+  color: #7f302e;
+  background: #f8e7e6;
+}
+.admission-score {
+  display: inline-block;
+  margin-top: 6px;
+  color: #294e7f;
+}
+.admissions-empty {
+  color: #3f5778;
+}
+@media (max-width: 620px) {
+  .outcomes-hero {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px;
+  }
+  .outcomes-hero > img {
+    height: 116px;
+  }
+  .pending-notices button {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .pending-notices button small {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .pending-notices button svg:last-child {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}

@@ -1,6 +1,6 @@
 import { activities, courses, DAYS } from '../../../domain/catalog.js';
 import { effectivePlan, lockedSlots } from '../../../domain/week.js';
-import { nightLocked } from '../../../domain/schedule.js';
+import { nightLocked, UNASSIGNED } from '../../../domain/schedule.js';
 import WeekReviewPanel from '../WeekReviewPanel.jsx';
 import { tutorialOpen } from '../tutorial.js';
 import DayCopy from '../DayCopy.jsx';
@@ -69,20 +69,17 @@ export default function PlanningPanels(context) {
                       Boolean(state.ending) ||
                       Boolean(nightLocked(state, d))
                     }
-                    value={
-                      state.campaign.nights[d].activity === 'sleep'
-                        ? 'sleep'
-                        : state.campaign.nights[d].target
-                    }
+                    value={state.campaign.nights[d].target ?? state.campaign.nights[d].activity}
                     onChange={(e) =>
                       send({
                         type: 'night_plan',
                         day: d,
-                        activity: e.target.value === 'sleep' ? 'sleep' : 'study',
-                        target: e.target.value === 'sleep' ? null : e.target.value,
+                        activity: courses[e.target.value] ? 'study' : e.target.value,
+                        target: courses[e.target.value] ? e.target.value : null,
                       })
                     }
                   >
+                    <option value={UNASSIGNED}>빈 칸</option>
                     <option value="sleep">잠자기</option>
                     {state.courses.map((id) => (
                       <option key={id} value={id}>

@@ -1,21 +1,25 @@
 import { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
-export default function Modal({ title, children, onClose, wide = false }) {
+export default function Modal({ title, children, onClose, wide = false, variant, feedback }) {
   const ref = useRef(null);
   const titleId = useId();
 
   useEffect(() => {
     const previous = document.activeElement;
-    ref.current.showModal();
-    return () => { previous?.focus(); };
+    const dialog = ref.current;
+    dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close?.();
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
+    };
   }, []);
 
   return (
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      className={`modal ${wide ? 'wide' : ''}`}
+      className={`modal ${wide ? 'wide' : ''} ${variant ? `game-modal game-modal--${variant}` : ''}`}
       onCancel={e => { e.preventDefault(); onClose(); }}
       onClick={e => { if (e.target === ref.current) onClose(); }}
     >
@@ -24,8 +28,11 @@ export default function Modal({ title, children, onClose, wide = false }) {
           <h2 id={titleId}>{title}</h2>
           <button className="icon-button" onClick={onClose} aria-label="닫기"><X size={21} /></button>
         </header>
-        {children}
+        <div className="modal-body" tabIndex={variant ? 0 : undefined}>
+          {children}
+        </div>
       </div>
+      {feedback && <div className="modal-feedback" role="status">{feedback}</div>}
     </dialog>
   );
 }

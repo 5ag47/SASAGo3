@@ -1,8 +1,9 @@
 import activities from '../../data/activities.json' with { type: 'json' };
 import departments from '../../data/departments.json' with { type: 'json' };
+import { emptySlots, isUnassigned } from './schedule.js';
 export { departments };
 export const emptyCampaign = () => ({
-  nights: Array.from({ length: 7 }, () => ({ activity: 'sleep', target: null })),
+  nights: emptySlots(7),
   playerId: 'SASA-LOCAL',
   lateRisk: 0,
   relationship: 'single',
@@ -28,7 +29,8 @@ export function validCampaign(c, courseIds) {
     c.nights.every(
       (s) =>
         s &&
-        ((s.activity === 'sleep' && s.target === null) ||
+        (isUnassigned(s) ||
+          (s.activity === 'sleep' && s.target === null) ||
           (s.activity === 'study' && courseIds.includes(s.target))),
     ) &&
     Number.isFinite(c.lateRisk) &&
@@ -78,13 +80,15 @@ export function validCampaign(c, courseIds) {
         p.plan.every(
           (s) =>
             s &&
-            Object.hasOwn(activities, s.activity) &&
-            (s.target === null || (typeof s.target === 'string' && s.target.length < 100)),
+            (isUnassigned(s) ||
+              (Object.hasOwn(activities, s.activity) &&
+                (s.target === null || (typeof s.target === 'string' && s.target.length < 100)))),
         ) &&
         p.nights.every(
           (s) =>
             s &&
-            ((s.activity === 'sleep' && s.target === null) ||
+            (isUnassigned(s) ||
+              (s.activity === 'sleep' && s.target === null) ||
               (s.activity === 'study' && typeof s.target === 'string' && s.target.length < 100)),
         ),
     ),

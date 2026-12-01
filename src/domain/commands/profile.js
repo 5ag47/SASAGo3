@@ -1,5 +1,5 @@
 import { CHARACTERS, courses, ELECTIVES, MAJORS, roles } from '../catalog.js';
-import { baseState, balancedPlan } from '../state.js';
+import { baseState } from '../state.js';
 import { applyEffects } from '../random.js';
 import { beginWeek } from '../events.js';
 import { enrollCourses } from '../course-progress.js';
@@ -50,7 +50,6 @@ export function createGame(profile, seed = 20261013) {
   state.campaign.priorGpa = Math.round(priorGpa * 100) / 100;
   enrollCourses(state);
   beginWeek(state);
-  state.plan = balancedPlan(state);
   return state;
 }
 export const profileCommands = {

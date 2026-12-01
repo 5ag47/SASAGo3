@@ -1,0 +1,575 @@
+/* The title and close button stay put while the content scrolls. */
+:root:has(.game-modal[open], .event-stage[open]) {
+  overflow: hidden;
+}
+.game-modal {
+  --dialog-padding: 24px;
+  --sasa-ink: #182f4b;
+  --sasa-navy: #2456ac;
+  --sasa-muted: #466183;
+  --sasa-cream: #edf4fd;
+  --sasa-line: #bdd0e8;
+  width: min(660px, calc(100vw - 40px));
+  max-height: calc(100dvh - 32px);
+  border: 2px solid #5578a4;
+  border-radius: 16px;
+  background: #f6f9fd;
+  color: var(--ink);
+  box-shadow: 0 20px 80px #10233b50;
+  overflow: hidden;
+}
+.game-modal[open] {
+  display: flex;
+}
+.game-modal.wide {
+  width: min(1000px, calc(100vw - 40px));
+}
+.game-modal--planner.wide {
+  width: min(1220px, calc(100vw - 40px));
+}
+.game-modal--story {
+  width: min(930px, calc(100vw - 40px));
+}
+.game-modal--result.wide {
+  width: min(820px, calc(100vw - 40px));
+}
+.game-modal--developer {
+  width: min(730px, calc(100vw - 40px));
+}
+.game-modal::backdrop {
+  background: #102139aa;
+  backdrop-filter: blur(3px);
+}
+.narrative-overlay .game-modal::backdrop {
+  background: #0d1926ce;
+}
+.game-modal .modal-inner {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+}
+.game-modal .modal-heading {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 12px var(--dialog-padding);
+  border-bottom: 1px solid #c7d7ea;
+  background: #edf4fd;
+}
+.game-modal .modal-heading h2 {
+  color: #183e74;
+  font-size: 25px;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.game-modal .modal-heading .icon-button {
+  flex: 0 0 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  color: #24446b;
+  background: #f8fbff;
+  border: 1px solid #aabed8;
+  border-radius: 9px;
+}
+.game-modal .modal-heading .icon-button:hover {
+  background: #deebfc;
+}
+.game-modal .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 20px var(--dialog-padding) 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: #90a8c5 #edf3fb;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.game-modal p,
+.game-modal label {
+  font-size: 17px;
+  line-height: 1.55;
+}
+.game-modal small {
+  font-size: 15px;
+  line-height: 1.45;
+}
+.game-modal :is(h3, h4) {
+  line-height: 1.3;
+}
+.game-modal :is(.muted, .dialog-lead, .event-kicker, .section-label) {
+  color: #3d5575;
+}
+.game-modal .section-label {
+  font-size: 18px;
+}
+.game-modal
+  :is(input:not([type='range'], [type='checkbox'], [type='radio'], [type='file']), select) {
+  min-width: 0;
+  min-height: 42px;
+  color: var(--ink);
+  border: 1px solid #9bb1cf;
+  border-radius: 8px;
+  background: #fff;
+  padding: 7px 12px;
+}
+.game-modal input[type='range'] {
+  accent-color: #2456ac;
+  cursor: pointer;
+}
+.game-modal :is(button, a, summary):focus-visible,
+.event-stage :is(button, a):focus-visible {
+  outline: 2px solid #2456ac;
+  outline-offset: 2px;
+}
+.game-modal .subtle {
+  padding: 8px 14px;
+  font-size: 16px;
+  color: #1b477e;
+  border: 1px solid #afc3df;
+  background: #f3f7ff;
+  border-radius: 9px;
+}
+.game-modal .subtle:hover:not(:disabled) {
+  background: #e1edff;
+}
+.modal-feedback {
+  position: absolute;
+  z-index: 3;
+  inset: auto 16px 12px;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin-inline: auto;
+  padding: 9px 15px;
+  border-radius: 9px;
+  background: #213d61;
+  color: #fff;
+  box-shadow: 0 3px 10px #142e5344;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.game-modal .empty-state {
+  color: #465c7a;
+  background: #edf3fb;
+  border: 1px dashed #a9bdd7;
+  border-radius: 10px;
+}
+:is(.game-modal, .event-stage) .choices {
+  gap: 8px;
+}
+:is(.game-modal, .event-stage) .choice-row {
+  border: 1px solid #aebfd7;
+  background: #fff;
+  color: var(--ink);
+  margin-bottom: 0;
+}
+:is(.game-modal, .event-stage) .choice-row > span:last-child {
+  min-width: 0;
+}
+:is(.game-modal, .event-stage) .choice-row b {
+  font-size: 18px;
+  color: var(--ink);
+}
+:is(.game-modal, .event-stage) .choice-row small {
+  font-size: 15px;
+  color: #405a7a;
+}
+:is(.game-modal, .event-stage) .choice-mark {
+  color: #2456ac;
+  background: #e9f2ff;
+  border-color: #bad0ef;
+}
+:is(.game-modal, .event-stage) .choice-row:is([aria-pressed='true'], :hover:not(:disabled)) {
+  border-color: #3467ac;
+  background: #e6f0ff;
+  box-shadow: inset 0 0 0 1px #3467ac;
+}
+.event-dialogue {
+  padding: clamp(14px, 2.8dvh, 24px) clamp(15px, 2.4vw, 30px);
+  max-height: 70dvh;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.event-dialogue .dialog-lead {
+  color: #3a506d;
+}
+.event-dialogue > .primary {
+  margin-top: 14px;
+}
+.event-dialogue .choice-row span:empty {
+  display: none;
+}
+.v2-game .ending-ribbon {
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: min(520px, calc(100vw - 48px));
+  max-width: calc(100vw - 48px);
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+}
+.v2-game .ending-ribbon button {
+  padding: 8px 14px;
+  background: #fff;
+  color: #214b83;
+}
+.guide-target,
+.game-modal .guide-target {
+  outline: 3px solid #ffcc6b;
+  outline-offset: 3px;
+}
+.v2-game .lobby-guide {
+  justify-content: space-between;
+  align-items: center;
+}
+.v2-game .lobby-guide button {
+  border-color: #bb9441;
+  color: #694914;
+}
+.game-modal :is(.filter-tabs, .records-list) button {
+  font-size: 16px;
+  color: #234a7b;
+}
+.game-modal .filter-tabs > button {
+  border: 1px solid #aac2e4;
+  background: #edf4ff;
+}
+.game-modal .filter-tabs > button.selected {
+  background: #2456ac;
+  color: #fff;
+}
+.game-modal .filter-tabs span {
+  font-size: 14px;
+  color: inherit;
+}
+.game-modal .task-board {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+}
+.game-modal .task-detail {
+  min-width: 0;
+  background: #fff;
+  border-color: #b8cde5;
+}
+.game-modal .task-detail.expired {
+  opacity: 1;
+  background: #eff4fa;
+}
+.game-modal .task-detail h3 {
+  font-size: 20px;
+}
+.game-modal .task-detail :is(p, small, footer, .task-deadline) {
+  color: #405a7a;
+}
+.game-modal .task-detail .task-deadline.urgent {
+  color: #8d3c39;
+}
+.game-modal .task-detail :is(footer, div:first-child) {
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 15px;
+}
+.game-modal .task-detail footer button {
+  padding: 6px 10px;
+  color: #2456ac;
+  font-size: 16px;
+  background: #edf4ff;
+}
+.game-modal .task-detail p {
+  min-height: 0;
+}
+.game-modal .stat-list {
+  gap: 11px;
+}
+.game-modal :is(.stat-line, .teacher-line) {
+  grid-template-columns: minmax(100px, 24%) minmax(0, 1fr) 48px;
+  font-size: 17px;
+  gap: 10px;
+  color: #273e5d;
+}
+.game-modal :is(.stat-line, .teacher-line) > b {
+  color: #203f66;
+  font: inherit;
+  text-align: right;
+}
+.game-modal .progress-track {
+  height: 10px;
+  background: #d9e5f3;
+}
+.game-modal .grade-summary {
+  background: #e5effd;
+  border-color: #b3cbe8;
+  padding: 15px 18px;
+}
+.game-modal .grade-summary :is(span, b, small) {
+  color: #214b83;
+  font-family: inherit;
+}
+.game-modal .grade-summary > span {
+  font-size: 18px;
+}
+.game-modal .course-table > div {
+  grid-template-columns: minmax(0, 1fr) 62px 48px;
+  gap: 9px;
+  font-size: 17px;
+  border-color: #d1deee;
+}
+.game-modal .course-table :is(.table-head, small) {
+  color: #456182;
+  font-size: 15px;
+}
+.game-modal .course-table .table-head {
+  background: #e7f0fc;
+}
+.game-modal--courses .filter-tabs {
+  margin-top: 12px;
+}
+.game-modal .course-mark-details {
+  background: #edf4fd;
+  color: #3c5576;
+  border-color: #c6d7ec;
+}
+.game-modal .course-mark-details summary {
+  font-size: 17px;
+}
+.game-modal .calendar-grid {
+  border-color: #b9cde6;
+}
+.game-modal .calendar-grid > b {
+  background: #e7f0fc;
+  color: #2d547f;
+  font-size: 16px;
+}
+.game-modal .calendar-grid > button {
+  color: #203e62;
+  border-color: #c2d2e8;
+  border-radius: 0;
+}
+.game-modal .calendar-grid > button > span {
+  font-family: inherit;
+  font-size: 16px;
+}
+.game-modal .calendar-grid small {
+  font-size: 13px;
+  color: #27446c;
+}
+.game-modal .calendar-grid > button[data-other-month='true'] {
+  color: #5b7090;
+}
+.game-modal .calendar-heading .subtle {
+  margin-left: 4px;
+}
+.game-modal .calendar-day-detail {
+  margin-top: 14px;
+}
+.game-modal .calendar-day-detail article b {
+  color: #1f4069;
+  font-size: 17px;
+}
+@media (min-width: 870px) {
+  .academic-calendar {
+    --calendar-row: clamp(53px, 10dvh, 76px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(235px, 31%);
+    gap: 14px;
+  }
+  .game-modal .calendar-heading {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .game-modal .calendar-grid {
+    grid-template-rows: 32px repeat(6, var(--calendar-row));
+  }
+  .game-modal .calendar-grid > button {
+    min-height: 0;
+    padding: 5px;
+  }
+  .game-modal .calendar-day-detail {
+    min-width: 0;
+    max-height: calc(32px + 6 * var(--calendar-row));
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #b9cde6;
+    border-radius: 9px;
+    background: #fff;
+    overflow: auto;
+    scrollbar-gutter: stable;
+  }
+}
+.game-modal .group-intro {
+  color: #245386;
+  background: #e5effd;
+  padding: 16px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.game-modal .group-intro h3 {
+  color: inherit;
+  font-size: 20px;
+}
+.group-options {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.group-options > li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #b6cce6;
+  background: #fff;
+  padding: 12px 14px;
+  border-radius: 9px;
+}
+.group-options > li[data-member] {
+  background: #e5effd;
+  border-color: #88adda;
+}
+.group-options h4 {
+  margin: 0 0 3px;
+  font-size: 18px;
+}
+.group-options :is(small, span) {
+  color: #405d80;
+}
+.game-modal .shop-wallet {
+  background: #e5effd;
+  color: #244c7b;
+  margin-bottom: 10px;
+}
+.game-modal .shop-wallet :is(span, b) {
+  font: inherit;
+}
+.game-modal .shop-wallet b {
+  font-size: 24px;
+}
+.game-modal .shop-list > article {
+  border-color: #d2dfef;
+  gap: 10px;
+  padding: 13px 0;
+}
+.game-modal .shop-list h3 {
+  font-size: 19px;
+}
+.game-modal .shop-list small {
+  color: #405b7d;
+}
+.game-modal .shop-list article > button {
+  padding: 7px 10px;
+  color: #2456ac;
+  background: #edf4ff;
+  font-size: 15px;
+  gap: 3px;
+}
+.game-modal .shop-list button > span {
+  font-size: 17px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.game-modal .records-list > button {
+  padding: 10px 12px;
+  border: 1px solid #bfd1e7;
+  background: #fff;
+  margin-bottom: 7px;
+}
+.game-modal .records-list b {
+  font-size: 17px;
+  color: #1f4069;
+}
+.game-modal .records-list small {
+  color: #49617f;
+}
+.game-modal .record-week,
+.game-modal .record-week small {
+  font-family: inherit;
+  color: #375988;
+}
+.game-modal :is(.result-money, .result-messages) {
+  color: #2f4d70;
+}
+.game-modal .result-money {
+  background: #e6f0fd;
+  font-size: 16px;
+}
+.game-modal .result-messages > p {
+  color: #384e6c;
+}
+.game-modal .stat-change-table {
+  border-collapse: collapse;
+  background: #fff;
+}
+.game-modal .stat-change-table :is(th, td) {
+  font-family: inherit;
+  font-size: 17px;
+  color: #2f4d70;
+}
+.game-modal .stat-change-table th {
+  background: #e5effd;
+}
+.game-modal :is(.action-log summary, .action-log b, .action-log span, .action-log small) {
+  color: #3e5778;
+  font-size: 15px;
+}
+.game-modal .week-run-panel {
+  display: grid;
+  gap: 10px;
+}
+.game-modal .week-run-panel .event-kicker {
+  margin: 0;
+}
+.game-modal .activity-replay {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  background: #edf4ff;
+  border-color: #bfd2eb;
+}
+.replay-details {
+  min-height: 124px;
+  min-width: 0;
+  color: #223f65;
+}
+.replay-details .activity-note {
+  display: block;
+  color: #415d7e;
+}
+.replay-details > p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.replay-controls {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+}
+.game-modal .year-report-summary > div {
+  border-color: #b6cce7;
+  background: #eaf2fe;
+}
+.game-modal .year-report h4 {
+  color: #254b7a;
+  font-size: 18px;
+}
+.game-modal .year-report :is(li, td, th, span) {
+  font-size: 16px;
+  color: #3b5576;
+}
+.game-modal .developer-actions button {
+  white-space: normal;
+}
+@media (max-width: 760px), (max-height: 660px) {
+  .game-modal {
+    --dialog-padding: 16px;
+  }
+  .game-modal .modal-body {
+    padding-block: 14px 18px;
+  }
+}

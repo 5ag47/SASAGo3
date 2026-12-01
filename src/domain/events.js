@@ -12,20 +12,14 @@ import { courseSet, addUrbanProject } from './enrollment.js';
 import { notice } from './notifications.js';
 import { announceChapters } from './story.js';
 import { calendarTiming } from './calendar-date.js';
-import { activityLock } from './senior-year.js';
 import { deliverClassmateNews } from './classmates.js';
 import { effectMap, scenarioScore } from './scenarios.js';
-import { buildPreset } from './auto-plan.js';
+import { emptySlots } from './schedule.js';
 export { notice } from './notifications.js';
 export function beginWeek(state) {
   announceChapters(state);
   if (state.week === 25) {
     state.courses = secondSemesterCourses(state.major, state.electives);
-    state.campaign.nights = state.campaign.nights.map((s) =>
-      s.activity === 'study' && !state.courses.includes(s.target)
-        ? { activity: 'sleep', target: null }
-        : s,
-    );
     enrollCourses(state);
     notice(state, '2학기 시작', '5월에 신청한 2학기 과목으로 시작합니다. 1학기 성적은 보존됩니다.');
   }
@@ -48,16 +42,8 @@ export function beginWeek(state) {
       penalty: { reputation: -3 },
     });
   }
-  // Old targets may no longer be actionable after a deadline or a major change.
-  state.plan = state.plan.map((slot) => {
-    if (slot.activity === 'study' && !state.courses.includes(slot.target))
-      return { ...slot, target: state.courses[0] };
-    if (slot.activity === 'task' && state.tasks[slot.target]?.status !== 'active')
-      return { activity: 'sleep', target: null };
-    if (activityLock(state, slot.activity)) return { activity: 'sleep', target: null };
-    return slot;
-  });
-  state.plan = buildPreset(state);
+  state.plan = emptySlots(21);
+  state.campaign.nights = emptySlots(7);
 }
 
 export function dispatchDayEvents(state, day, phase = 'start', definitions = events) {

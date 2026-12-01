@@ -6,6 +6,8 @@ import { EXTENSION_TIME, gameClockPosition, SESSION_TIMES, validTime } from './g
 import { syncCondition } from './state/condition.js';
 import { CONTENT_VERSION, validateState } from './state.js';
 import { resolveWeek } from './week.js';
+import { buildPreset } from './auto-plan.js';
+import { isUnassigned } from './schedule.js';
 
 export const DEVELOPER_ACTIONS = [
   'developer_skip_week',
@@ -41,6 +43,12 @@ function replayFromStart(state) {
   return replay;
 }
 
+function advanceTestWeek(state, until) {
+  if (!state.weekRun && state.plan.every(isUnassigned) && state.campaign.nights.every(isUnassigned))
+    state = { ...state, plan: buildPreset(state) };
+  return resolveWeek(state, { automatic: true, until });
+}
+
 function advanceTo(state, at, replay) {
   requireRule(
     typeof at === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(at),
@@ -64,7 +72,7 @@ function advanceTo(state, at, replay) {
     '이미 지난 일시는 처음부터 다시 진행해 확인하세요.',
   );
 
-  while (state.week < target.week) state = resolveWeek(state, { automatic: true });
+  while (state.week < target.week) state = advanceTestWeek(state);
   const slots = SESSION_TIMES.filter((session) => session <= time).length;
   if (state.week <= LAST_WEEK && (state.weekRun || target.day > 0 || slots > 0)) {
     const until = {
@@ -72,7 +80,7 @@ function advanceTo(state, at, replay) {
       cursor: target.day * SESSION_TIMES.length + slots,
       afterNight: time >= EXTENSION_TIME,
     };
-    state = resolveWeek(state, { automatic: true, until });
+    state = advanceTestWeek(state, until);
   }
   setClock(state, time);
   return state;
@@ -87,7 +95,7 @@ function applyDeveloperAction(state, command) {
         'YEAR_FINISHED',
         '진행할 주간 일정이 없어요.',
       );
-      return resolveWeek(state, { automatic: true });
+      return advanceTestWeek(state);
     case 'developer_advance':
       return advanceTo(state, command.at, command.replay);
     case 'developer_clock':
