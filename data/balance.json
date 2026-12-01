@@ -17,7 +17,7 @@
     "longProjectSlots": 2
   },
   "exams": {
-    "base": 52,
+    "base": 64,
     "abilityWeight": 0.5,
     "hardChance": 0.1,
     "hardPenalty": -12,
@@ -53,7 +53,7 @@
     "regularGrade": 2
   },
   "weekly": {
-    "healthCost": 6,
+    "healthCost": 4,
     "focusCost": 0,
     "baseStress": 7,
     "workStress": 0.45,

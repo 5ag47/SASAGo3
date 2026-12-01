@@ -43,11 +43,18 @@ test('new games have four documented presets including biology diversity and inf
   assert.equal(fresh('math', 1).campaign.priorGpa, 4);
   assert.equal(fresh('math', 5678).campaign.priorGpa, 4);
 });
-test('morning commands reject recovery/tasks; extended study accepts only enrolled subjects', () => {
+test('morning commands accept desk work but reject recovery; extended study accepts only enrolled subjects', () => {
   const s = fresh();
   assert.throws(() => transition(s, { type: 'plan', index: 0, activity: 'game' }), {
     code: 'MORNING_STUDY_ONLY',
   });
+  const task = Object.values(s.tasks).find(
+    (t) => t.status === 'active' && t.special !== 'tutorial',
+  );
+  assert.equal(
+    transition(s, { type: 'plan', index: 0, activity: 'task', target: task.id }).plan[0].activity,
+    'task',
+  );
   assert.equal(
     transition(s, { type: 'plan', index: 0, activity: 'skip' }).plan[0].activity,
     'skip',

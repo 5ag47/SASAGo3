@@ -143,17 +143,14 @@ test('recovery restores health and reduces stress but weekly baseline is still l
   assert.ok(after.stats.stress < state.stats.stress);
   assert.ok(after.history[0].messages.some((m) => m.includes('정규수업·생활 부담')));
 });
-test('a new week refreshes the automatic plan without reassigning completed tasks', () => {
+test('a new week clears the plan so finished tasks are never carried over', () => {
   const state = fill(ready(), 'task', 'practice-report');
   const after = resolveWeek(state);
   assert.equal(after.tasks['practice-report'].status, 'completed');
   assert.equal(after.tasks.thesis.status, 'active');
-  assert.ok(
-    after.plan.every(
-      (slot) => slot.activity !== 'task' || after.tasks[slot.target]?.status === 'active',
-    ),
-  );
-  assert.ok(after.plan.some((slot) => slot.activity === 'study'));
+  assert.ok(!after.plan.some((slot) => slot.activity === 'task'));
+  const filled = transition(after, { type: 'preset', preset: 'math' });
+  assert.ok(filled.plan.some((slot) => slot.activity === 'study'));
 });
 test('workload adds stress and a fatigue debuff applies to the following week', () => {
   const state = fill(ready(), 'study', 'linear_algebra');

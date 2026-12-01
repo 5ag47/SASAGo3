@@ -3,7 +3,7 @@ import { BookOpen, Check, LayoutTemplate, Moon, Play, Star } from 'lucide-react'
 import { activeTasks, activities, courses, DAYS, TEACHERS } from '../../domain/catalog.js';
 import { effectivePlan, lockedSlots } from '../../domain/week.js';
 import { nightLocked } from '../../domain/schedule.js';
-import { activityLock } from '../../domain/senior-year.js';
+import { activityLock, MORNING_ACTIVITIES } from '../../domain/senior-year.js';
 import { taskEstimate } from '../../domain/task-modules/registry.js';
 import { ActivityIcon, activityName } from './ui.jsx';
 
@@ -40,7 +40,7 @@ export default function Planner({ state, busy, send, onStart, onClose }) {
     !readOnly(index) &&
     (index >= 21
       ? ['study', 'sleep'].includes(activity)
-      : index % 3 !== 0 || ['study', 'skip'].includes(activity));
+      : index % 3 !== 0 || MORNING_ACTIVITIES.includes(activity));
   async function place(activity, target = null) {
     let index = selected;
     if (!available(index, activity))

@@ -443,6 +443,9 @@ test('lobby character and bubble both change dialogue without changing game stat
     state = fresh(),
     before = structuredClone(state);
   await render(Scene, { state, night: false, onOpen() {}, onTask() {} });
+  // The bubble is hidden until the character is tapped.
+  assert.equal(document.querySelector('.lobby-speech'), null);
+  await click(document.querySelector('.avatar'));
   const first = document.querySelector('.lobby-speech').textContent;
   await click(document.querySelector('.avatar'));
   assert.notEqual(document.querySelector('.lobby-speech').textContent, first);

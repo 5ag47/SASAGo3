@@ -4,7 +4,7 @@ import { lockedSlots } from '../week.js';
 import { electiveWindow, changeElective } from '../enrollment.js';
 import { copyDayPlan, copyDayPreview } from '../schedule.js';
 import { requireRule } from '../errors.js';
-import { activityLock } from '../senior-year.js';
+import { activityLock, MORNING_ACTIVITIES } from '../senior-year.js';
 function markScheduleEdit(state, slots) {
   state.flags.editedSchedule = true;
   // Practice evidence counts for the whole tutorial window, not only the winter week.
@@ -45,9 +45,9 @@ export const planningCommands = {
         '활동을 다시 선택해 주세요.',
       );
       requireRule(
-        command.index % 3 !== 0 || ['study', 'skip'].includes(command.activity),
+        command.index % 3 !== 0 || MORNING_ACTIVITIES.includes(command.activity),
         'MORNING_STUDY_ONLY',
-        '아침 자습은 공부 또는 불참여를 선택하세요.',
+        '아침 자습에는 공부·할 일·불참만 넣을 수 있어요.',
       );
       const lock = activityLock(state, command.activity);
       requireRule(!lock, 'ACTIVITY_LOCKED', lock);

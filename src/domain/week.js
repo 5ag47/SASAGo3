@@ -152,7 +152,7 @@ function executeSlot(state) {
   if (index % 3 === 0) {
     const late = state.campaign.lateRisk > 0 && random(state) < state.campaign.lateRisk;
     state.campaign.lateRisk = 0;
-    if (late && id === 'study') {
+    if (late && id !== 'skip') {
       id = 'skip';
       applyEffects(state, { reputation: -2, stress: 3 });
       messages.push(

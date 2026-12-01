@@ -15,6 +15,8 @@ export function buildPreset(state, preset = 'balanced') {
       ? { ...locked[index] }
       : { activity: index % 3 === 0 ? 'skip' : 'sleep', target: null },
   );
+  // Each week starts empty (2026-12 feedback): only school-fixed slots, the rest free.
+  if (preset === 'empty') return plan;
   if (preset === 'rest') {
     // Recovery deliberately leaves room for sleep rather than seven late game nights.
     for (const [index, activity] of [

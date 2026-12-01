@@ -57,7 +57,7 @@ export function beginWeek(state) {
     if (activityLock(state, slot.activity)) return { activity: 'sleep', target: null };
     return slot;
   });
-  state.plan = buildPreset(state);
+  state.plan = buildPreset(state, 'empty');
 }
 
 export function dispatchDayEvents(state, day, phase = 'start', definitions = events) {

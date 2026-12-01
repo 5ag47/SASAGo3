@@ -157,7 +157,7 @@ export function NoticesPanel({ state, onReview, onTask, onStory }) {
     <div className="notices-list">
       {notices.length
         ? notices.map((n) => (
-            <article key={n.id}>
+            <article key={n.id} className={`kind-${n.kind ?? 'info'}`}>
               <small>
                 {period(n.week).label} ·{' '}
                 {n.kind === 'choice'

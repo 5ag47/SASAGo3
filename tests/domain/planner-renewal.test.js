@@ -41,15 +41,16 @@ test('normal annual tasks have no mini-games, no extra course tasks, and one aca
   }
 });
 
-test('a new week assigns actual pending tasks, while completed targets are never repeated', () => {
-  const state = createGame(profile);
+test('a new week starts empty, and the task preset assigns only pending tasks', () => {
+  let state = createGame(profile);
   state.week = 2;
   beginWeek(state);
+  assert.ok(!state.plan.some((s) => ['task', 'study'].includes(s.activity)));
+  state = transition(state, { type: 'preset', preset: 'tasks' });
   assert.ok(state.plan.some((s) => s.activity === 'task' && s.target.startsWith('project-')));
   const completed = state.plan.find((s) => s.activity === 'task').target;
   state.tasks[completed].status = 'completed';
-  state.week = 3;
-  beginWeek(state);
+  state = transition(state, { type: 'preset', preset: 'tasks' });
   assert.ok(!state.plan.some((s) => s.activity === 'task' && s.target === completed));
   assert.ok(state.plan.some((s) => s.activity === 'sleep'));
   assert.throws(() => transition(state, { type: 'plan', index: 1, activity: 'club' }), {

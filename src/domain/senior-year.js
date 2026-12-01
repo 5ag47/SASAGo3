@@ -10,6 +10,17 @@ export const STRAIN_STAGES = Object.freeze([
 ]);
 export const MAX_STRAIN = STRAIN_STAGES.length - 1;
 export const RECOVERY_ACTIVITIES = Object.freeze(['sleep', 'exercise', 'game', 'out']);
+// Morning self-study holds any desk work (2026-12 feedback); rest still means skipping it.
+export const MORNING_ACTIVITIES = Object.freeze([
+  'study',
+  'skip',
+  'task',
+  'study_group',
+  'interview',
+  'csat_study',
+  'research',
+  'essay',
+]);
 export const WORK_ACTIVITIES = Object.freeze([
   'study',
   'task',

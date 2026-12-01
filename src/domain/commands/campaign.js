@@ -1,5 +1,5 @@
 import { requireRule } from '../errors.js';
-import { activityLock } from '../senior-year.js';
+import { activityLock, MORNING_ACTIVITIES } from '../senior-year.js';
 import { activities, courses } from '../catalog.js';
 import { lockedSlots } from '../schedule.js';
 export const campaignCommands = {
@@ -71,7 +71,7 @@ export const campaignCommands = {
           s = { activity: 'study', target: state.courses[0] };
         if (s.activity === 'task' && state.tasks[s.target]?.status !== 'active')
           s = { activity: 'sleep', target: null };
-        if (i % 3 === 0 && !['study', 'skip'].includes(s.activity))
+        if (i % 3 === 0 && !MORNING_ACTIVITIES.includes(s.activity))
           s = { activity: 'skip', target: null };
         if (state.weekRun) state.weekRun.plan[i] = { ...s };
         return { ...s };

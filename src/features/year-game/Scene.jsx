@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { dialogueLines } from './dialogue.js';
+import { useEffect, useState } from 'react';
+import { dialogueLines, lineAt } from './dialogue.js';
 import { ArrowUpRight, Check, ClipboardList, Heart } from 'lucide-react';
 import { characterImage, dayRoom, nightRoom } from '../../assets.js';
 import { activeTasks } from '../../domain/catalog.js';
@@ -8,8 +8,18 @@ import { STRAIN_STAGES } from '../../domain/senior-year.js';
 
 export default function Scene({ state, night, onOpen, onTask }) {
   const [dialogue, setDialogue] = useState(0);
-  const lines = dialogueLines(state.stats);
-  const nextLine = () => setDialogue((value) => value + 1);
+  // The bubble only appears for a few seconds after a tap instead of staying all day.
+  const [talking, setTalking] = useState(false);
+  const lines = dialogueLines(state, night);
+  const nextLine = () => {
+    if (talking) setDialogue((value) => value + 1);
+    setTalking(true);
+  };
+  useEffect(() => {
+    if (!talking) return;
+    const timer = setTimeout(() => setTalking(false), 4500);
+    return () => clearTimeout(timer);
+  }, [talking, dialogue]);
   const tasks = activeTasks(state).sort((a, b) => a.deadline - b.deadline);
   const completed = Object.values(state.tasks).filter((t) => t.status === 'completed');
   return (
@@ -95,10 +105,22 @@ export default function Scene({ state, night, onOpen, onTask }) {
         </section>
       </div>
       <div className="scene-character">
-        <button className="lobby-speech" onClick={nextLine} aria-label="다른 혼잣말 듣기">
-          <span aria-live="polite">{lines[dialogue % lines.length]}</span>
-        </button>
-        <button className="avatar" onClick={nextLine} aria-label={state.name + '의 혼잣말 듣기'}>
+        {talking && (
+          <button
+            key={dialogue}
+            className="lobby-speech"
+            onClick={nextLine}
+            aria-label="다른 혼잣말 듣기"
+          >
+            <span aria-live="polite">{lineAt(lines, dialogue)}</span>
+          </button>
+        )}
+        <button
+          key={`avatar-${dialogue}-${talking}`}
+          className={`avatar ${talking ? 'talking' : ''}`}
+          onClick={nextLine}
+          aria-label={state.name + '의 혼잣말 듣기'}
+        >
           <img
             src={characterImage(state.character)}
             alt={`${state.name} 캐릭터`}
