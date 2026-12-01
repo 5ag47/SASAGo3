@@ -1,5 +1,5 @@
 import './hannah.css';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Bell,
   CalendarDays,
@@ -26,7 +26,7 @@ import Setup from './Setup.jsx';
 import Scene from './Scene.jsx';
 import Planner from './Planner.jsx';
 import SettingsPanel from './SettingsPanel.jsx';
-import EventScene from './EventScene.jsx';
+import EventScene, { StoryScene } from './EventScene.jsx';
 import { GamePanel, panelDefinition, NAV } from './panels/index.jsx';
 
 export default function YearGame() {
@@ -38,20 +38,43 @@ export default function YearGame() {
   const night = game.developer ? testHour < 7 || testHour >= 19 : clock.night;
   const tutorial = useTutorial(state, game.user);
   const [modal, setModal] = useState(null);
-  const [guide, setGuide] = useState(0);
-  const [guideHidden, setGuideHidden] = useState(false);
-  const [guideRequested, setGuideRequested] = useState(false);
-  const close = () => setModal(null);
+  // First-week coach: each step advances when the player actually does it, never through
+  // a "next" button. `undefined` means "not decided yet": a fresh game starts the coach.
+  const [coachStep, setCoachStep] = useState(undefined);
+  const coach =
+    coachStep !== undefined
+      ? coachStep
+      : state.created && state.week === 0 && !state.history.length && !state.weekRun
+        ? 'open'
+        : null;
+  useCoachTarget(modal ? null : coach === 'open' ? '.lobby-schedule' : null);
+  useCoachTarget(
+    modal?.type !== 'planner'
+      ? null
+      : coach === 'fill'
+        ? '.preset-buttons'
+        : coach === 'start'
+          ? '.schedule-footer .primary'
+          : null,
+  );
+  const close = () => {
+    if (coach === 'result' && modal?.type === 'result') setCoachStep(null);
+    setModal(null);
+  };
   function open(type) {
     if (['schedule', 'slot', 'planner'].includes(type)) type = 'planner';
     if (type === 'tutorial') {
-      setGuide(0);
-      setGuideHidden(false);
-      setGuideRequested(true);
-      return close();
+      setCoachStep('open');
+      return setModal(null);
     }
+    if (type === 'planner' && coach === 'open') setCoachStep('fill');
     tutorial.observe(type);
     setModal({ type });
+  }
+  async function plannerSend(command) {
+    const next = await send(command);
+    if (next && coach === 'fill') setCoachStep('start');
+    return next;
   }
   const p = period(state.week);
   const gameDay = Math.min(6, Math.floor((state.weekRun?.cursor ?? 0) / 3));
@@ -64,6 +87,7 @@ export default function YearGame() {
   }
   async function advance(skipTask = false) {
     const next = await send({ type: 'advance', ...(skipTask === true ? { skipTask: true } : {}) });
+    if (next && ['open', 'fill', 'start'].includes(coach)) setCoachStep('result');
     if (next) {
       audio.cue();
       showRun(next);
@@ -73,8 +97,7 @@ export default function YearGame() {
     const next = await send({ type: 'create', profile });
     if (next) {
       tutorial.reset();
-      setGuide(0);
-      setGuideHidden(false);
+      setCoachStep(undefined);
       setModal({ type: 'story', chapterId: availableChapters(next)[0].id });
     }
   }
@@ -130,13 +153,6 @@ export default function YearGame() {
     !reviewingGame
       ? state.pending[0]
       : null;
-  const hints = [
-    ['자습 신청에서 이번 주를 준비해요.', 'planner'],
-    ['오른쪽 할 일·과목 버튼을 누르면 선택한 칸에 들어가요.', 'planner'],
-    ['한 주 시작을 누르면 일정에 따라 하루씩 진행돼요.', null],
-    ['활동 뒤 +, − 숫자로 능력치 변화를 확인하세요.', 'stats'],
-    ['건강과 스트레스를 살피며 입시까지 한 해를 보내세요.', null],
-  ];
   if (!state.created || (game.mode === 'server' && !game.user))
     return (
       <>
@@ -250,23 +266,8 @@ export default function YearGame() {
                 </span>
               </button>
             </aside>
-            {(state.week <= 2 || guideRequested) && !guideHidden && !modal && !newEvent && (
-              <div className="lobby-guide" role="status">
-                <b>첫 주 연습 {guide + 1}/5</b>
-                <span>{hints[guide][0]}</span>
-                <button
-                  onClick={() => {
-                    if (hints[guide][1]) open(hints[guide][1]);
-                    if (guide < 4) setGuide(guide + 1);
-                    else setGuideHidden(true);
-                  }}
-                >
-                  {guide === 4 ? '완료' : '다음'}
-                </button>
-                <button aria-label="안내 닫기" onClick={() => setGuideHidden(true)}>
-                  ×
-                </button>
-              </div>
+            {coach && COACH[coach].lobby && !modal && !newEvent && (
+              <CoachNote step={coach} onSkip={() => setCoachStep(null)} />
             )}
           </div>
           <footer className="game-menu">
@@ -306,8 +307,19 @@ export default function YearGame() {
           onDone={close}
         />
       )}
-      {modal && !newEvent && (
-        <div className={['story', 'events'].includes(modal.type) ? 'narrative-overlay' : ''}>
+      {modal?.type === 'story' && !newEvent && (
+        <StoryScene
+          state={state}
+          busy={busy}
+          night={night}
+          chapterId={modal.chapterId}
+          onProgress={(action) => send({ type: 'story', chapter: modal.chapterId, action })}
+          onNavigate={open}
+          onClose={close}
+        />
+      )}
+      {modal && modal.type !== 'story' && !newEvent && (
+        <div className={modal.type === 'events' ? 'narrative-overlay' : ''}>
           <Modal
             title={modal.type === 'planner' ? '자습 신청' : panelDefinition(modal.type).title}
             onClose={close}
@@ -315,52 +327,87 @@ export default function YearGame() {
           >
             {modal.type === 'planner' ? (
               <>
-                {!guideHidden && guide === 1 && (
-                  <div className="inline-guide" role="status">
-                    {hints[1][0]}
-                    <button
-                      onClick={() => {
-                        setGuide(2);
-                        close();
-                      }}
-                    >
-                      다음
-                    </button>
-                  </div>
+                {['fill', 'start'].includes(coach) && (
+                  <CoachNote step={coach} onSkip={() => setCoachStep(null)} />
                 )}
-                <Planner state={state} busy={busy} send={send} onStart={start} onClose={close} />
+                <Planner
+                  state={state}
+                  busy={busy}
+                  send={plannerSend}
+                  onStart={start}
+                  onClose={close}
+                />
               </>
             ) : (
-              <GamePanel
-                context={{
-                  state,
-                  modal,
-                  game,
-                  audio,
-                  tutorial,
-                  ui: {
-                    copyDay,
-                    slot,
-                    assign,
-                    choose,
-                    close,
-                    advance,
-                    open,
-                    openEvent,
-                    continueWeek,
-                    lesson: (lesson) => {
-                      tutorial.visit(lesson.id);
-                      close();
+              <>
+                {modal.type === 'result' && coach === 'result' && (
+                  <CoachNote step="result" onSkip={() => setCoachStep(null)} />
+                )}
+                <GamePanel
+                  context={{
+                    state,
+                    modal,
+                    game,
+                    audio,
+                    tutorial,
+                    ui: {
+                      copyDay,
+                      slot,
+                      assign,
+                      choose,
+                      close,
+                      advance,
+                      open,
+                      openEvent,
+                      continueWeek,
+                      lesson: (lesson) => {
+                        tutorial.visit(lesson.id);
+                        close();
+                      },
+                      setModal,
+                      finishDeveloperAdvance,
                     },
-                    setModal,
-                    finishDeveloperAdvance,
-                  },
-                }}
-              />
+                  }}
+                />
+              </>
             )}
           </Modal>
         </div>
       )}
     </div>
   );
+}
+
+const COACH = {
+  open: { n: 1, lobby: true, text: '오른쪽 위 자습 신청을 눌러 이번 주 시간표를 열어 보세요.' },
+  fill: { n: 2, text: '프리셋을 누르면 한 번에 채워져요. 칸을 고르고 오른쪽 과목을 눌러도 돼요.' },
+  start: { n: 3, text: '다 됐으면 한 주 시작을 눌러 보세요.' },
+  result: { n: 4, text: '+, − 숫자가 이번 주 능력치 변화예요. 이제 자유롭게 한 해를 보내세요!' },
+};
+function CoachNote({ step, onSkip }) {
+  return (
+    <div className={`coach-note ${COACH[step].lobby ? 'lobby' : ''}`} role="status">
+      <b>첫 주 {COACH[step].n}/4</b>
+      <span>{COACH[step].text}</span>
+      <button onClick={onSkip}>{step === 'result' ? '확인' : '안내 끄기'}</button>
+    </div>
+  );
+}
+// Outlines the element the coach is pointing at. Clicking anything else is harmless:
+// the coach just waits until the player does the step.
+function useCoachTarget(selector) {
+  useEffect(() => {
+    if (!selector) return;
+    let node = null;
+    const mark = () => {
+      node?.classList.remove('coach-target');
+      node = document.querySelector(selector);
+      node?.classList.add('coach-target');
+    };
+    const timer = setTimeout(mark, 0);
+    return () => {
+      clearTimeout(timer);
+      node?.classList.remove('coach-target');
+    };
+  }, [selector]);
 }

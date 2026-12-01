@@ -26,7 +26,7 @@ const { default: TaskGamePanel } = await vite.ssrLoadModule(
   '/src/features/year-game/TaskGamePanel.jsx',
 );
 const { default: TaskEditor } = await vite.ssrLoadModule('/tools/task-editor/TaskEditor.jsx');
-const { default: StoryPanel } = await vite.ssrLoadModule('/src/features/year-game/StoryPanel.jsx');
+const { StoryScene } = await vite.ssrLoadModule('/src/features/year-game/EventScene.jsx');
 const { default: Scene } = await vite.ssrLoadModule('/src/features/year-game/Scene.jsx');
 const { CoursesPanel } = await vite.ssrLoadModule('/src/features/year-game/CoursesPanel.jsx');
 const { default: Setup } = await vite.ssrLoadModule('/src/features/year-game/Setup.jsx');
@@ -159,7 +159,7 @@ test('story UI resumes a saved page, allows skipping and replays without changin
   const chapter = availableChapters(state)[0];
   const props = () => ({
     state,
-    chapter,
+    chapterId: chapter.id,
     onProgress(action) {
       calls++;
       state = transition(state, { type: 'story', chapter: chapter.id, action });
@@ -170,22 +170,38 @@ test('story UI resumes a saved page, allows skipping and replays without changin
     },
     onNavigate() {},
   });
-  await render(StoryPanel, { ...props(), busy: true });
-  assert.equal(document.querySelector('.story-actions .primary').disabled, true);
-  await render(StoryPanel, props());
-  await click(document.querySelector('.story-actions .primary'));
+  const button = (label) =>
+    [...document.querySelectorAll('.story-actions button')].find((b) =>
+      b.textContent.includes(label),
+    );
+  const location = () => document.querySelector('.story-location').textContent;
+  await render(StoryScene, { ...props(), busy: true });
+  assert.equal(button('다음').disabled, true);
+  assert.ok(document.querySelector('.event-stage .event-scene-art img'));
+  await render(StoryScene, props());
+  assert.equal(button('이전').disabled, true);
+  await click(button('다음'));
+  await render(StoryScene, props());
+  assert.match(location(), /2 \/ 4/);
+  // Going back is local: it shows the earlier page without sending a command.
+  const beforeBack = calls;
+  await click(button('이전'));
+  assert.match(location(), /1 \/ 4/);
+  await click(button('다음'));
+  assert.match(location(), /2 \/ 4/);
+  assert.equal(calls, beforeBack);
   await render(null);
   state = JSON.parse(JSON.stringify(state));
-  await render(StoryPanel, props());
-  assert.match(document.querySelector('.story-location').textContent, /2 \/ 4/);
-  await click(document.querySelector('.story-actions .subtle'));
+  await render(StoryScene, props());
+  assert.match(location(), /2 \/ 4/);
+  await click(button('넘기기'));
   assert.equal(closed, 1);
   assert.equal(state.story[chapter.id].read, true);
   const priorCalls = calls;
   await render(null);
-  await render(StoryPanel, props());
-  assert.match(document.querySelector('.story-location').textContent, /1 \/ 4/);
-  await click(document.querySelector('.story-actions .primary'));
+  await render(StoryScene, props());
+  assert.match(location(), /1 \/ 4/);
+  await click(button('다음'));
   assert.equal(calls, priorCalls);
 });
 test('pattern task UI responds immediately, resumes and confirms completion at planned time', async (t) => {
@@ -268,24 +284,32 @@ test('the authoring editor exposes task group membership and the two playable ex
   );
   assert.ok([...document.querySelectorAll('option')].some((option) => option.value === 'order_v1'));
 });
-test('tutorial guides the actual lobby and planner, and can be reopened', async (t) => {
+test('first-week coach advances only when the player does each step, and can be reopened', async (t) => {
   const render = await mount(t),
     state = fresh();
   state.pending = [];
   localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   await render(YearGame);
+  const note = () => document.querySelector('.coach-note')?.textContent ?? '';
   assert.equal(document.querySelector('dialog'), null);
-  assert.match(document.querySelector('.lobby-guide').textContent, /자습 신청/);
-  await click(document.querySelector('.lobby-guide button'));
+  assert.match(note(), /1\/4.*자습 신청/);
+  // Opening another menu is harmless: the coach waits.
+  await click(document.querySelector('.game-menu nav button'));
+  assert.equal(document.body.textContent.includes('문제가 생겼어요'), false);
+  await click(document.querySelector('.modal [aria-label="닫기"]'));
+  assert.match(note(), /1\/4/);
+  await click(document.querySelector('.lobby-schedule'));
   assert.ok(document.querySelector('.schedule-workspace'));
-  assert.match(document.querySelector('.inline-guide').textContent, /오른쪽/);
-  await click(document.querySelector('.inline-guide button'));
-  assert.equal(document.querySelector('dialog'), null);
-  assert.match(document.querySelector('.lobby-guide').textContent, /한 주 시작/);
-  await click(document.querySelector('[aria-label="안내 닫기"]'));
-  assert.equal(document.querySelector('.lobby-guide'), null);
+  assert.match(note(), /2\/4.*프리셋/);
+  await click(document.querySelector('.preset-buttons button'));
+  assert.match(note(), /3\/4.*한 주 시작/);
+  await click(
+    [...document.querySelectorAll('.coach-note button')].find((b) => b.textContent === '안내 끄기'),
+  );
+  assert.equal(document.querySelector('.coach-note'), null);
+  await click(document.querySelector('.schedule-footer button'));
   await click(document.querySelector('.guide-reopen'));
-  assert.match(document.querySelector('.lobby-guide').textContent, /1\/5/);
+  assert.match(note(), /1\/4/);
 });
 
 test('ordinary play automatically completes scheduled report work without a mini-game', async (t) => {
@@ -518,6 +542,25 @@ test('an important event appears automatically, and selection can change before 
   assert.deepEqual(JSON.parse(localStorage.getItem(SAVE_KEY)).choices, before.choices);
   await click(document.querySelector('.event-stage .primary'));
   assert.equal(JSON.parse(localStorage.getItem(SAVE_KEY)).choices.winter_study, 'solo');
+});
+
+test('an event with a single possible answer is answered with one click', async (t) => {
+  const render = await mount(t);
+  let state = fresh();
+  state.pending = ['story_initial_test'];
+  const chosen = [];
+  await render(EventDialog, {
+    state,
+    busy: false,
+    onChoose: (command) => chosen.push(command),
+    onDone() {},
+  });
+  assert.equal(document.querySelectorAll('.choice-row').length, 0);
+  await click(document.querySelector('.primary'));
+  assert.deepEqual(
+    chosen.map((c) => c.event),
+    ['story_initial_test'],
+  );
 });
 
 test('latest settings omit the visible ID, local lock screen and music controls', async (t) => {

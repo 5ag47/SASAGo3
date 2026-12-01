@@ -1,13 +1,11 @@
 import { ChevronRight } from 'lucide-react';
 import { choiceDeadline, events } from '../../../domain/catalog.js';
-import { availableChapters } from '../../../domain/story.js';
-import StoryPanel from '../StoryPanel.jsx';
 import EventDialog from '../EventDialog.jsx';
 import { NoticesPanel, RecordsPanel, WeekResult } from '../RecordPanels.jsx';
 import { tutorialOpen, TUTORIAL_UNTIL } from '../tutorial.js';
 export default function NarrativePanels(context) {
   const { state, modal, tutorial, ui } = context;
-  const { busy, send } = context.game;
+  const { busy } = context.game;
   const { choose, close, open, openEvent, continueWeek, setModal } = ui;
   return (
     <>
@@ -28,18 +26,6 @@ export default function NarrativePanels(context) {
           onStory={(chapterId) => setModal({ type: 'story', chapterId })}
         />
       )}
-      {modal.type === 'story' &&
-        availableChapters(state).some((chapter) => chapter.id === modal.chapterId) && (
-          <StoryPanel
-            key={modal.chapterId}
-            state={state}
-            chapter={availableChapters(state).find((chapter) => chapter.id === modal.chapterId)}
-            busy={busy}
-            onProgress={(action) => send({ type: 'story', chapter: modal.chapterId, action })}
-            onNavigate={open}
-            onClose={close}
-          />
-        )}
       {modal.type === 'notices' && (
         <>
           {state.week >= 37 && (

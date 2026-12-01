@@ -408,36 +408,63 @@ button.primary:hover:not(:disabled) {
   background: transparent;
   border: 0;
 }
-.lobby-guide {
+.coach-note {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  background: #fff3cd;
+  border: 3px solid #d39a1f;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px #233e6333;
+  font-size: 19px;
+  font-weight: 600;
+  color: #3d2a05;
+}
+.coach-note.lobby {
   position: absolute;
   top: 18px;
   left: 310px;
   right: 250px;
   z-index: 4;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 16px;
-  background: #fff9df;
-  border: 2px solid #c69b43;
-  box-shadow: 0 4px 12px #233e6322;
-  border-radius: 12px;
-  font-size: 16px;
+  margin: 0;
 }
-.lobby-guide b {
+.coach-note b {
   white-space: nowrap;
-  font-size: 14px;
-  color: #8a5b14;
+  font-size: 15px;
+  color: #fff;
+  background: #c4800f;
+  border-radius: 999px;
+  padding: 4px 12px;
 }
-.lobby-guide span {
+.coach-note span {
   flex: 1;
 }
-.lobby-guide button {
+.coach-note button {
   flex-shrink: 0;
-  min-height: 34px;
-  padding: 4px 10px;
+  min-height: 36px;
+  padding: 4px 12px;
   background: #fff;
   font-size: 15px;
+}
+.coach-target {
+  position: relative;
+  z-index: 5;
+  outline: 4px solid #f0a81c !important;
+  outline-offset: 4px;
+  animation: coach-pulse 1.1s ease-in-out infinite;
+}
+@keyframes coach-pulse {
+  50% {
+    outline-color: #ffe08a;
+    outline-offset: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coach-target {
+    animation: none;
+  }
 }
 .ending-ribbon {
   position: fixed;
@@ -724,6 +751,7 @@ button.primary:hover:not(:disabled) {
   border: 0;
   margin: 0;
   padding: 0;
+  overflow: hidden;
   color: white;
   background:
     linear-gradient(0deg, #10213bc9, #10213b11 70%),
@@ -734,21 +762,10 @@ button.primary:hover:not(:disabled) {
 }
 .event-scene-art {
   position: absolute;
-  inset: 6% 0 24%;
+  inset: 3% 0 38%;
   display: flex;
   align-items: center;
   justify-content: center;
-}
-.event-scene-art > span {
-  position: absolute;
-  top: 16px;
-  left: 5%;
-  font-weight: 700;
-  color: white;
-  background: #173e80;
-  border: 1px solid #b1caee;
-  border-radius: 7px;
-  padding: 10px 20px;
 }
 .event-scene-art img {
   height: 100%;
@@ -760,7 +777,7 @@ button.primary:hover:not(:disabled) {
   bottom: 4%;
   left: 8%;
   right: 8%;
-  max-height: 68%;
+  max-height: 56%;
   overflow-y: auto;
   background: #f8faff;
   color: #18344f;

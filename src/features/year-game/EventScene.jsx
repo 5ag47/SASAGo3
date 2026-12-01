@@ -1,7 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { characterImage, dayRoom, nightRoom } from '../../assets.js';
+import { availableChapters } from '../../domain/story.js';
 import EventDialog from './EventDialog.jsx';
-export default function EventScene({ state, busy, night, eventId, onChoose, onDone }) {
+import StoryPanel, { playerSpeaks, useStoryPage } from './StoryPanel.jsx';
+
+// Full-screen visual-novel stage: room background, the player's character large in the
+// middle and a dialogue box at the bottom. Events and school stories share it.
+function NarrativeStage({ state, night, label, dim, children }) {
   const ref = useRef(null);
   useEffect(() => {
     ref.current?.showModal();
@@ -10,25 +15,63 @@ export default function EventScene({ state, busy, night, eventId, onChoose, onDo
     <dialog
       ref={ref}
       className="event-stage"
-      aria-label="새로운 이야기"
+      aria-label={label}
       onCancel={(event) => event.preventDefault()}
       style={{ '--event-bg': `url("${night ? nightRoom : dayRoom}")` }}
     >
-      <div className="event-scene-art">
-        <span>한 해의 이야기</span>
+      <div className={`event-scene-art ${dim ? 'listening' : ''}`}>
         <img src={characterImage(state.character)} alt="" />
       </div>
-      <section className="event-dialogue">
-        <span className="speaker-name">{state.name}</span>
-        <EventDialog
-          key={eventId}
-          state={state}
-          busy={busy}
-          eventId={eventId}
-          onChoose={onChoose}
-          onDone={onDone}
-        />
-      </section>
+      <section className="event-dialogue">{children}</section>
     </dialog>
+  );
+}
+
+export default function EventScene({ state, busy, night, eventId, onChoose, onDone }) {
+  return (
+    <NarrativeStage state={state} night={night} label="새로운 이야기">
+      <span className="speaker-name">{state.name}</span>
+      <EventDialog
+        key={eventId}
+        state={state}
+        busy={busy}
+        eventId={eventId}
+        onChoose={onChoose}
+        onDone={onDone}
+      />
+    </NarrativeStage>
+  );
+}
+
+export function StoryScene({ state, busy, night, chapterId, onProgress, onNavigate, onClose }) {
+  const chapter = availableChapters(state).find((item) => item.id === chapterId);
+  if (!chapter) return null;
+  return (
+    <StoryStage
+      key={chapterId}
+      {...{ state, busy, night, chapter, onProgress, onNavigate, onClose }}
+    />
+  );
+}
+
+function StoryStage({ state, busy, night, chapter, onProgress, onNavigate, onClose }) {
+  const story = useStoryPage(state, chapter);
+  return (
+    <NarrativeStage
+      state={state}
+      night={night}
+      label={chapter.title}
+      dim={!playerSpeaks(story.page)}
+    >
+      <StoryPanel
+        state={state}
+        chapter={chapter}
+        story={story}
+        busy={busy}
+        onProgress={onProgress}
+        onNavigate={onNavigate}
+        onClose={onClose}
+      />
+    </NarrativeStage>
   );
 }
