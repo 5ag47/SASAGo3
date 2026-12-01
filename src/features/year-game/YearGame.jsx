@@ -13,10 +13,11 @@ import {
 } from 'lucide-react';
 import Modal from '../../components/Modal.jsx';
 import { dayRoom, nightRoom } from '../../assets.js';
-import { DAYS, period } from '../../domain/catalog.js';
+import { choiceDeadline, DAYS, period } from '../../domain/catalog.js';
 import { ENDINGS } from '../../domain/engine.js';
-import { availableChapters, chapterProgress } from '../../domain/story.js';
+import { availableChapters, chapterProgress, currentChapters } from '../../domain/story.js';
 import { weekDate } from '../../domain/calendar-date.js';
+import { winterDate, winterIndex, winterLabel } from '../../domain/winter.js';
 import { developerTime } from '../../domain/game-time.js';
 import useGame from './useGame.js';
 import useAudio from './useAudio.js';
@@ -26,7 +27,7 @@ import Setup from './Setup.jsx';
 import Scene from './Scene.jsx';
 import Planner from './Planner.jsx';
 import SettingsPanel from './SettingsPanel.jsx';
-import EventScene, { StoryScene } from './EventScene.jsx';
+import EventScene, { AftermathScene, StoryScene } from './EventScene.jsx';
 import { GamePanel, panelDefinition, NAV } from './panels/index.jsx';
 
 export default function YearGame() {
@@ -44,9 +45,18 @@ export default function YearGame() {
   const coach =
     coachStep !== undefined
       ? coachStep
-      : state.created && state.week === 0 && !state.history.length && !state.weekRun
+      : state.created &&
+          state.week === 0 &&
+          winterIndex(state) === 0 &&
+          !state.history.length &&
+          !state.weekRun
         ? 'open'
         : null;
+  // What happened right after a choice, shown as a short scene before play resumes.
+  const [aftermath, setAftermath] = useState(null);
+  // At most one choice pops up by itself per week, so choices do not come back to back.
+  // Others wait in 알림; one that is due this week still shows.
+  const [autoShown, setAutoShown] = useState({});
   useCoachTarget(modal ? null : coach === 'open' ? '.lobby-schedule' : null);
   useCoachTarget(
     modal?.type !== 'planner'
@@ -76,9 +86,15 @@ export default function YearGame() {
     if (next && coach === 'fill') setCoachStep('start');
     return next;
   }
-  const p = period(state.week);
+  const winter = state.week === 0;
+  const weekKey = `${state.week}-${winterIndex(state)}`;
+  const weekLabel = winter ? winterLabel(winterIndex(state)) : period(state.week).label;
   const gameDay = Math.min(6, Math.floor((state.weekRun?.cursor ?? 0) / 3));
-  const gameDate = weekDate(state.week, gameDay).slice(5).replace('-', '.');
+  const gameDate = (
+    winter ? winterDate(winterIndex(state), gameDay) : weekDate(state.week, gameDay)
+  )
+    .slice(5)
+    .replace('-', '.');
   function showRun(next) {
     if (!next.weekRun) open('result');
     else if (['task', 'task_result'].includes(next.weekRun.waiting?.kind))
@@ -102,13 +118,12 @@ export default function YearGame() {
     }
   }
   function continueWeek() {
-    const chapter = availableChapters(state).find(
-      (c) => c.week === state.week && !chapterProgress(state, c.id).read,
-    );
+    const chapter = currentChapters(state).find((c) => !chapterProgress(state, c.id).read);
     if (chapter) setModal({ type: 'story', chapterId: chapter.id });
     else close();
   }
   async function choose(command) {
+    const seen = new Set(state.notices.map((n) => n.id));
     const next = await send({ type: 'choose', ...command });
     if (!next) return;
     audio.cue();
@@ -116,8 +131,20 @@ export default function YearGame() {
       (command.event === 'dorm_cards' && next.minigames.cards) ||
       (command.event === 'interview_day' && next.minigames.interview)
     )
-      setModal({ type: 'events', eventId: command.event });
-    else if (!next.pending.includes(command.event)) next.weekRun ? open('running') : close();
+      return setModal({ type: 'events', eventId: command.event });
+    if (next.pending.includes(command.event)) return;
+    // Real outcomes only; "선택 · …" entries just log which option was picked.
+    const results = next.notices.filter(
+      (n) => !seen.has(n.id) && n.kind === 'event' && !n.text.startsWith('선택 · '),
+    );
+    if (results.length) setAftermath({ lines: results, resume: Boolean(next.weekRun) });
+    else if (next.weekRun) open('running');
+    else close();
+  }
+  function finishAftermath() {
+    const resume = aftermath?.resume;
+    setAftermath(null);
+    resume ? open('running') : close();
   }
   const openEvent = (eventId) => setModal({ type: 'events', eventId });
   const assign = () => open('planner');
@@ -149,14 +176,21 @@ export default function YearGame() {
   // The winter practice week is for learning to plan; the study-group recruitment waits
   // until March (it stays answerable from 알림, and its deadline is week 4).
   const deferred = (id) => state.week === 0 && id === 'winter_study';
-  const firstEvent = state.pending.find((id) => !deferred(id));
+  const spaced = (id) =>
+    !autoShown[weekKey] || autoShown[weekKey] === id || choiceDeadline(id) <= state.week;
+  const firstEvent = state.pending.find((id) => !deferred(id) && spaced(id));
   const newEvent =
     !game.developer &&
+    !aftermath &&
     firstEvent &&
     (!modal || ['running', 'events'].includes(modal.type)) &&
     !reviewingGame
       ? firstEvent
       : null;
+  useEffect(() => {
+    if (newEvent && !autoShown[weekKey])
+      setAutoShown((shown) => ({ ...shown, [weekKey]: newEvent }));
+  }, [newEvent, weekKey, autoShown]);
   if (!state.created || (game.mode === 'server' && !game.user))
     return (
       <>
@@ -198,7 +232,7 @@ export default function YearGame() {
           <header className="window-toolbar">
             <div className="player-heading">
               <strong>{state.name}</strong>
-              <span>{p.label}</span>
+              <span>{weekLabel}</span>
               <b>
                 {gameDate} {DAYS[gameDay]}
               </b>
@@ -300,6 +334,14 @@ export default function YearGame() {
           <span>{state.ending.school}</span>
           <button onClick={() => open('yearReport')}>결산 보기</button>
         </section>
+      )}
+      {aftermath && (
+        <AftermathScene
+          state={state}
+          night={night}
+          lines={aftermath.lines}
+          onDone={finishAftermath}
+        />
       )}
       {newEvent && (
         <EventScene

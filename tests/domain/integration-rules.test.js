@@ -10,10 +10,10 @@ import { activityPreview } from '../../src/domain/activity-preview.js';
 import { weekForecast } from '../../src/domain/week-forecast.js';
 import { beginWeek } from '../../src/domain/events.js';
 import { events } from '../../src/domain/catalog.js';
-import { runPlannedWeek } from '../helpers/task-games.js';
+import { lastWinter, runPlannedWeek } from '../helpers/task-games.js';
 
 const fresh = () =>
-  createGame({ name: '통합 확인', character: 'girl', role: 'steady', major: 'math' });
+  lastWinter(createGame({ name: '통합 확인', character: 'girl', role: 'steady', major: 'math' }));
 test('concentration immediately follows health minus stress and cannot be raised independently', () => {
   const state = fresh();
   assert.equal(state.stats.focus, state.stats.hp - state.stats.stress);

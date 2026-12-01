@@ -3,7 +3,13 @@ import { ArrowLeft, ArrowRight, BookOpen } from 'lucide-react';
 import { availableChapters, chapterProgress, chapterText } from '../../domain/story.js';
 import './story.css';
 
-const actions = { tutorial: '자습 신청 열기', tasks: '할 일 보기', admissions: '알림 확인' };
+const actions = {
+  tutorial: '자습 신청 열기',
+  tasks: '할 일 보기',
+  admissions: '알림 확인',
+  shop: '매점 가기',
+  continue: '계속',
+};
 const PLAYER_LINES = ['', '나'];
 export const playerSpeaks = (page) => PLAYER_LINES.includes(page?.speaker ?? '');
 
@@ -30,7 +36,7 @@ export default function StoryPanel({
   const last = index === chapter.pages.length - 1;
   async function finish(target) {
     if (!saved.read && !(await onProgress('skip'))) return;
-    if (target) onNavigate(target === 'admissions' ? 'notices' : target);
+    if (target && target !== 'continue') onNavigate(target === 'admissions' ? 'notices' : target);
     else onClose();
   }
   async function next() {
@@ -73,9 +79,11 @@ export default function StoryPanel({
         </button>
         {last ? (
           <>
-            <button className="subtle" disabled={busy} onClick={() => finish()}>
-              닫기
-            </button>
+            {chapter.action !== 'continue' && (
+              <button className="subtle" disabled={busy} onClick={() => finish()}>
+                닫기
+              </button>
+            )}
             <button className="primary" disabled={busy} onClick={() => finish(chapter.action)}>
               {actions[chapter.action]} <ArrowRight size={16} />
             </button>

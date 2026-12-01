@@ -8,6 +8,7 @@ import { createGame, transition } from '../../src/domain/engine.js';
 import { beginWeek } from '../../src/domain/events.js';
 import { DEVELOPER_SAVE_KEY } from '../../src/platform/local-save.js';
 import { SAVE_KEY } from '../../src/domain/state.js';
+import { lastWinter } from '../helpers/task-games.js';
 
 const vite = await createServer({
   configFile: false,
@@ -315,7 +316,7 @@ test('first-week coach advances only when the player does each step, and can be 
 
 test('ordinary play automatically completes scheduled report work without a mini-game', async (t) => {
   const render = await mount(t),
-    state = transition(fresh(), { type: 'preset', preset: 'balanced' });
+    state = transition(lastWinter(fresh()), { type: 'preset', preset: 'balanced' });
   state.pending = [];
   // This test is about task work; the Sunday placement test is covered separately.
   state.flags.eventDeliveries = { ...state.flags.eventDeliveries, story_initial_test: true };
@@ -558,6 +559,25 @@ test('the study recruitment waits out the practice week, then plays a story line
   assert.equal(JSON.parse(localStorage.getItem(SAVE_KEY)).choices.winter_study, 'solo');
 });
 
+test('only one choice pops up by itself each week, and its outcome plays as a scene', async (t) => {
+  const render = await mount(t);
+  const state = { ...lastWinter(fresh()), week: 1, pending: ['winter_study', 'academy_offer'] };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  await render(YearGame);
+  await click(document.querySelector('.event-stage .event-intro'));
+  const solo = [...document.querySelectorAll('.event-stage .choice-row')].find((b) =>
+    b.textContent.includes('혼자'),
+  );
+  await click(solo);
+  await click(document.querySelector('.event-stage .primary'));
+  // The study answer has a result line; reading it returns to the lobby.
+  while (document.querySelector('.event-stage .event-intro'))
+    await click(document.querySelector('.event-stage .event-intro'));
+  assert.equal(document.querySelector('.event-stage'), null);
+  const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+  assert.ok(saved.pending.includes('academy_offer'));
+});
+
 test('an event with a single possible answer is answered with one click', async (t) => {
   const render = await mount(t);
   let state = fresh();
@@ -606,7 +626,7 @@ test('developer mode applies stats, skips weekly applications and opens actual e
   const render = await mount(t, 'https://game.example/?developer=1');
   const normal = JSON.stringify(fresh());
   localStorage.setItem(SAVE_KEY, normal);
-  localStorage.setItem(DEVELOPER_SAVE_KEY, JSON.stringify(fresh()));
+  localStorage.setItem(DEVELOPER_SAVE_KEY, JSON.stringify(lastWinter(fresh())));
   await render(YearGame);
   await click(document.querySelector('[aria-label="개발자 모드"]'));
   const panel = document.querySelector('.developer-panel');

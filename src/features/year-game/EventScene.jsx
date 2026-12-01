@@ -76,6 +76,29 @@ function EventFlow({ state, busy, eventId, onChoose, onDone }) {
   );
 }
 
+// The outcome of a choice, read like the next lines of the scene.
+export function AftermathScene({ state, night, lines, onDone }) {
+  const [index, setIndex] = useState(0);
+  const line = lines[index];
+  const last = index === lines.length - 1;
+  return (
+    <NarrativeStage state={state} night={night} label="선택의 결과">
+      <button
+        type="button"
+        className="event-intro"
+        onClick={() => (last ? onDone() : setIndex(index + 1))}
+      >
+        <span className="speaker-name">{line.title}</span>
+        <p>{publicText(line.text)}</p>
+        <span className="story-more" aria-hidden="true">
+          ▼
+        </span>
+        <span className="sr-only">{last ? '계속' : '다음'}</span>
+      </button>
+    </NarrativeStage>
+  );
+}
+
 export function StoryScene({ state, busy, night, chapterId, onProgress, onNavigate, onClose }) {
   const chapter = availableChapters(state).find((item) => item.id === chapterId);
   if (!chapter) return null;

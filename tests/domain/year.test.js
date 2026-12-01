@@ -8,9 +8,10 @@ import { choiceOptions, INTERVIEW_QUESTIONS } from '../../src/domain/choices.js'
 import { beginWeek } from '../../src/domain/events.js';
 import { courseGrades, gpa, assess } from '../../src/domain/grades.js';
 import { effectivePlan } from '../../src/domain/week.js';
-import { solveActiveTaskGames } from '../helpers/task-games.js';
+import { lastWinter, solveActiveTaskGames } from '../helpers/task-games.js';
+import { WINTER_WEEKS } from '../../src/domain/winter.js';
 const profile = { name: '테스트', character: 'boy', role: 'steady', major: 'math' };
-const fresh = (seed = 123) => createGame(profile, seed);
+const fresh = (seed = 123) => lastWinter(createGame(profile, seed));
 function ready(state = fresh()) {
   return solveActiveTaskGames(
     transition(state, { type: 'choose', event: 'winter_study', option: 'friends' }),
@@ -309,7 +310,8 @@ test('all five majors can complete the full year with valid, bounded states', ()
       state = resolveWeek(state);
       assert.ok(validateState(state));
     }
-    assert.equal(state.history.length, 41);
+    // Every school week plus each winter sub-week of week 0.
+    assert.equal(state.history.length, 40 + WINTER_WEEKS);
     assert.equal(
       state.admissions.length,
       Object.values(events).filter((event) => ['admission', 'creative'].includes(event.kind))

@@ -93,7 +93,8 @@ export function RecordsPanel({ state, onRead, onStory }) {
         <Empty>아직 진행 기록이 없습니다.</Empty>
       </>
     );
-  const entry = state.history.find((h) => h.week === selected);
+  // Winter has several entries for week 0, so records are picked by position.
+  const entry = selected === null ? null : state.history[selected];
   return (
     <>
       {entry ? (
@@ -115,10 +116,10 @@ export function RecordsPanel({ state, onRead, onStory }) {
             내가 보낸 {state.history.length}주의 기록. 한 주를 눌러 활동별 결과와 이유를 확인하세요.
           </p>
           <div className="records-list">
-            {[...state.history].reverse().map((h) => (
-              <button key={h.week} onClick={() => setSelected(h.week)}>
+            {[...state.history.entries()].reverse().map(([position, h]) => (
+              <button key={position} onClick={() => setSelected(position)}>
                 <span className="record-week">
-                  {String(h.week + 1).padStart(2, '0')}
+                  {String(position + 1).padStart(2, '0')}
                   <small>WEEK</small>
                 </span>
                 <span>

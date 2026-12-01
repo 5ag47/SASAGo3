@@ -176,7 +176,8 @@ export function validateState(s) {
     );
   if (
     !Array.isArray(s.history) ||
-    s.history.length > 41 ||
+    // 41 school weeks plus up to 7 extra winter sub-weeks of week 0.
+    s.history.length > 48 ||
     s.history.some(
       (h) =>
         !h ||

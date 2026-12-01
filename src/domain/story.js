@@ -8,7 +8,7 @@ const conditions = {
   essayComplete: (state) => state.tasks.essay?.status === 'completed',
   anyAdmission: (state) => state.admissions.some((result) => result.accepted),
 };
-export const STORY_ACTIONS = ['tutorial', 'tasks', 'admissions'];
+export const STORY_ACTIONS = ['tutorial', 'tasks', 'admissions', 'shop', 'continue'];
 export function chapterIssues(records) {
   const issues = [];
   for (const [id, chapter] of Object.entries(records)) {
@@ -59,8 +59,7 @@ export function availableChapters(state) {
 export const currentChapters = (state) =>
   availableChapters(state).filter(
     (chapter) =>
-      chapter.week === state.week &&
-      (state.week !== 0 || subWeek(chapter) === winterIndex(state)),
+      chapter.week === state.week && (state.week !== 0 || subWeek(chapter) === winterIndex(state)),
   );
 export function chapterProgress(state, id) {
   return state.story?.[id] ?? { page: 0, read: false };

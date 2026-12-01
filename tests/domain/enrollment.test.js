@@ -7,9 +7,11 @@ import { beginWeek } from '../../src/domain/events.js';
 import { runPlannedWeek as resolveWeek } from '../helpers/task-games.js';
 import { choiceOptions, INTERVIEW_QUESTIONS } from '../../src/domain/choices.js';
 import { solveActiveTaskGames } from '../helpers/task-games.js';
+import { WINTER_WEEKS } from '../../src/domain/winter.js';
 const profile = { name: '선택과목', character: 'girl', role: 'steady', major: 'information' };
 test('an information student with the urban elective can complete every school week', () => {
   let state = createGame({ ...profile, electives: ['urban_planning'] });
+  // Plays the whole year, winter sub-weeks included.
   while (state.week <= 40) {
     for (const event of [...state.pending]) {
       if (event === 'interview_day')
@@ -32,7 +34,7 @@ test('an information student with the urban elective can complete every school w
     Object.values(state.tasks).filter((task) => task.course === 'urban_planning').length,
     0,
   );
-  assert.equal(state.history.length, 41);
+  assert.equal(state.history.length, 40 + WINTER_WEEKS);
 });
 test('information includes AI project and the urban course stays optional', () => {
   const state = createGame(profile);

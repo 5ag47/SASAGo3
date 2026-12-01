@@ -6,6 +6,7 @@ import { createGame, transition } from '../../src/domain/engine.js';
 import { developerTime } from '../../src/domain/game-time.js';
 import { SAVE_KEY } from '../../src/domain/state.js';
 import { commitLocal, DEVELOPER_SAVE_KEY, loadLocal } from '../../src/platform/local-save.js';
+import { lastWinter } from '../helpers/task-games.js';
 
 const profile = { name: '테스트', character: 'boy', role: 'steady', major: 'math' };
 function testGame(state = createGame(profile)) {
@@ -69,7 +70,7 @@ test('automatic progress stops at the chosen slots, runs night activities once a
 });
 
 test('skipping applications resumes a task without credit and can run a full year to real results', () => {
-  const fresh = createGame(profile);
+  const fresh = lastWinter(createGame(profile));
   fresh.tasks['practice-report'].module = { id: 'pattern_v2', params: {} };
   const planned = transition(fresh, {
     type: 'plan',
