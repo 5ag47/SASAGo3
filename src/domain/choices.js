@@ -21,13 +21,6 @@ import { ADMISSION_DIRECTIONS } from './school-record.js';
 import { refreshDocuments } from './admission-documents.js';
 import { startRecommendation } from './recommendation.js';
 import { createCardGame, playCardGame, cardOptions, cardScore } from './card-game.js';
-import {
-  answerPoints,
-  INTERVIEW_LENGTH,
-  INTERVIEW_QUESTIONS,
-  interviewScore,
-  interviewSpec,
-} from './interview.js';
 import { submitStudyApplication } from './study-applications.js';
 export { INTERVIEW_QUESTIONS, INTERVIEW_LENGTH } from './interview.js';
 
@@ -92,7 +85,7 @@ export function choiceOptions(state, id) {
       }),
   }));
 }
-export function applyChoice(state, id, selected, answers) {
+export function applyChoice(state, id, selected) {
   const event = events[id];
   if (applyCampaignChoice(state, id, selected)) return;
   if (id === 'dorm_cards' && selected !== 'watch') {
@@ -126,32 +119,6 @@ export function applyChoice(state, id, selected, answers) {
       state,
       `${event.name} · ${correct ? '정답' : '오답'}`,
       `정답: ${quiz.options[answer]}. ${quiz.explanation}`,
-      'event',
-    );
-  } else if (event.kind === 'interview') {
-    // Questions are fixed from the record when the interview starts, so a reload cannot reshuffle them.
-    const game = state.minigames.interview ?? {
-      answers: [],
-      phase: 'active',
-      score: null,
-      questions: interviewSpec(state),
-    };
-    game.answers.push(...answers);
-    state.minigames.interview = game;
-    if (game.answers.length < INTERVIEW_LENGTH) return;
-    const good = game.questions
-      ? game.answers.filter((answer, i) => answerPoints(game.questions[i], answer) >= 0.8).length
-      : game.answers.filter((answer, i) => answer === INTERVIEW_QUESTIONS[i].correct).length;
-    state.interviewScore = game.questions
-      ? interviewScore(game.questions, game.answers, state.stats.speech)
-      : Math.round((good / 3) * 70 + state.stats.speech * 0.3);
-    game.phase = 'finished';
-    game.score = state.interviewScore;
-    applyEffects(state, { speech: good * 2, stress: good >= 2 ? -8 : 5 });
-    notice(
-      state,
-      '실전 면접 기록',
-      `${good}/3개 질문에서 좋은 답변 · 면접 점수 ${state.interviewScore}점`,
       'event',
     );
   } else if (event.kind === 'study') {
@@ -207,8 +174,7 @@ export function applyChoice(state, id, selected, answers) {
       });
     notice(state, event.name, `선택 · ${option.label}`, 'event');
   }
-  state.choices[id] =
-    event.kind === 'interview' ? [...state.minigames.interview.answers] : selected;
+  state.choices[id] = selected;
   state.pending = state.pending.filter((key) => key !== id);
   refreshDocuments(state);
 }

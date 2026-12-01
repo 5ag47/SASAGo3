@@ -1,5 +1,7 @@
 import { transition } from '../../src/domain/engine.js';
+import { pendingInterview } from '../../src/domain/minigames.js';
 import { taskModule } from '../../src/domain/task-modules/registry.js';
+import { nextInterviewOption } from './interview.js';
 function subsetFor(cards, target) {
   for (let mask = 1; mask < 1 << cards.length; mask++) {
     const pick = cards.filter((_, index) => mask & (1 << index));
@@ -67,10 +69,16 @@ export function runPlannedWeek(source) {
         event: `story_quiz_crisis_${week}`,
         option: 'honest',
       });
-    state =
-      state.weekRun?.waiting?.kind === 'task'
-        ? solveTaskGame(state, state.weekRun.waiting.task)
-        : transition(state, { type: 'advance' });
+    const interview = pendingInterview(state);
+    if (state.weekRun?.waiting?.kind === 'task')
+      state = solveTaskGame(state, state.weekRun.waiting.task);
+    else if (interview)
+      state = transition(state, {
+        type: 'choose',
+        event: interview,
+        option: nextInterviewOption(state, interview),
+      });
+    else state = transition(state, { type: 'advance' });
   } while (state.week === week);
   return state;
 }

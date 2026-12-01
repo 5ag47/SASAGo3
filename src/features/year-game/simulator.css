@@ -585,14 +585,21 @@ button.primary:hover:not(:disabled) {
   padding: 24px 32px;
   max-height: calc(100dvh - 48px);
   overflow: auto;
-  border: 2px solid #486f9f;
-  background: #f8faff;
+  border: 2px solid var(--sasa-navy);
+  background: var(--sasa-paper);
   box-shadow: 0 12px 50px #17345944;
 }
 .setup-card .logo {
   font-size: 34px;
   font-family: var(--sasa-font);
   margin: 0 0 14px;
+}
+.setup-card .logo span,
+.setup-card .step-indicator .active {
+  color: var(--sasa-accent);
+}
+.setup-card .step-indicator .done {
+  color: var(--sasa-sage);
 }
 .setup-card h2 {
   font-size: 25px;
@@ -605,9 +612,18 @@ button.primary:hover:not(:disabled) {
   padding: 15px;
   border: 1px solid #9db2cf;
   background: white;
+  color: var(--sasa-ink);
 }
 .setup-card .role-grid button span {
   font-size: 18px;
+}
+.setup-card .role-grid + .stat-list {
+  margin-block-start: clamp(22px, 3vh, 32px);
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--sasa-line);
+}
+.setup-card .role-grid + .stat-list .stat-line {
+  grid-template-columns: minmax(max-content, 5em) minmax(0, 1fr) 2.5em;
 }
 .setup-card .role-grid button small {
   font-size: 14px;
@@ -619,16 +635,17 @@ button.primary:hover:not(:disabled) {
 }
 .setup-card .major-grid button {
   padding: 16px 12px;
-  min-height: 82px;
+  min-height: 64px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  background: white;
+  background: var(--sasa-paper);
+  color: var(--sasa-ink);
 }
-.setup-card .major-grid b {
-  font-size: 24px;
-  color: #3469b5;
+.setup-card .major-grid button span {
+  font-family: inherit;
+  font-size: 18px;
 }
 .setup-card fieldset {
   padding: 0;
@@ -641,13 +658,20 @@ button.primary:hover:not(:disabled) {
   font-size: 18px;
 }
 .setup-card button.selected {
-  border: 2px solid #285cae;
-  background: #dfeaff;
-  color: #173e80;
+  border: 2px solid var(--sasa-accent);
+  background: var(--sasa-accent);
+  color: white;
+}
+.setup-card button.selected:hover:not(:disabled) {
+  background: var(--sasa-accent-hover);
+}
+.setup-card :is(.role-grid, .major-grid, .elective-cards) button span,
+.setup-card .role-grid button small {
+  color: inherit;
 }
 .setup-card .course-preview {
   padding: 15px 18px;
-  background: #e9eff8;
+  background: var(--sasa-cream);
   margin: 16px 0;
   border-radius: 10px;
 }
@@ -666,17 +690,21 @@ button.primary:hover:not(:disabled) {
 }
 .elective-cards button {
   position: relative;
-  padding: 17px;
+  padding: 17px 40px 17px 17px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 7px;
   background: white;
   text-align: left;
+  color: var(--sasa-ink);
 }
 .elective-cards button span {
   font-weight: 400;
   font-size: 15px;
+}
+.elective-cards button:first-of-type {
+  grid-column: 1 / -1;
 }
 .elective-cards button svg {
   position: absolute;
@@ -776,12 +804,14 @@ button.primary:hover:not(:disabled) {
 .setup-card .stat-line span {
   font-size: 15px;
 }
+.setup-card .stat-line > span {
+  color: var(--sasa-muted);
+}
 .setup-card .setup-submit button {
   font-size: 18px;
 }
-.setup-card .role-grid button small,
 .step-indicator {
-  color: #4d627b;
+  color: var(--sasa-muted);
 }
 .v2-game .scene {
   grid-template-rows: minmax(0, 1fr);

@@ -2,7 +2,6 @@ import { buildPreset } from '../auto-plan.js';
 import { activities, courses, ELECTIVES, LAST_WEEK, TUTORIAL_LAST_WEEK } from '../catalog.js';
 import { electiveWindow, changeElective } from '../enrollment.js';
 import {
-  allowsDayActivity,
   copyDayPlan,
   copyDayPreview,
   lockedSlots,
@@ -50,11 +49,6 @@ export const planningCommands = {
         command.activity === UNASSIGNED || Object.hasOwn(activities, command.activity),
         'ACTIVITY_INVALID',
         '활동을 다시 선택해 주세요.',
-      );
-      requireRule(
-        allowsDayActivity(command.index, command.activity),
-        'MORNING_STUDY_ONLY',
-        '아침 자습은 공부 또는 불참여를 선택하세요.',
       );
       const lock = activityLock(state, command.activity);
       requireRule(!lock, 'ACTIVITY_LOCKED', lock);

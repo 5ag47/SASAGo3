@@ -8,6 +8,7 @@ import { createGame, transition } from '../../src/domain/engine.js';
 import { beginWeek } from '../../src/domain/events.js';
 import { DEVELOPER_SAVE_KEY } from '../../src/platform/local-save.js';
 import { SAVE_KEY } from '../../src/domain/state.js';
+import { finishInterview } from '../helpers/interview.js';
 
 const vite = await createServer({
   configFile: false,
@@ -44,7 +45,7 @@ function fresh() {
   return createGame({ name: '화면 테스트', character: 'boy', role: 'steady', major: 'math' });
 }
 async function mount(t, url = 'https://game.example') {
-  const dom = new JSDOM('<div id="root"></div>', { url });
+  const dom = new JSDOM('<div id="root"></div>', { url, pretendToBeVisual: true });
   const previous = Object.getOwnPropertyDescriptors(globalThis);
   for (const name of [
     'window',
@@ -295,10 +296,19 @@ test('tutorial only enables the current lobby or planner action and can be skipp
   assert.equal(document.querySelector('.schedule-footer .primary').disabled, true);
   assert.equal(document.querySelector('.preset-trigger').disabled, true);
   assert.ok([...document.querySelectorAll('.schedule-cell')].every((cell) => cell.disabled));
+  assert.ok([...document.querySelectorAll('.palette-tabs button')].every((tab) => tab.disabled));
+  const close = document.querySelector('dialog [aria-label="닫기"]');
+  assert.equal(close.disabled, true);
+  await click(close);
+  await click(document.querySelector('.avatar'));
+  assert.ok(document.querySelector('.schedule-workspace'));
   await click(document.querySelector('.palette-items button'));
   assert.equal(JSON.parse(localStorage.getItem(SAVE_KEY)).plan[1].activity, 'study');
   assert.match(document.querySelector('.inline-guide').textContent, /한 주 시작/);
   assert.equal(document.querySelector('.schedule-footer .primary').disabled, false);
+  assert.ok(
+    [...document.querySelectorAll('.palette-items button')].every((button) => button.disabled),
+  );
   await click(document.querySelector('.inline-guide button'));
   await click(document.querySelector('.schedule-done'));
   assert.equal(document.querySelector('.lobby-guide'), null);
@@ -339,17 +349,23 @@ test('interview UI resumes the next unanswered question after remount and displa
     },
   });
   await render(EventDialog, props());
+  await click(document.querySelector('.interview-action'));
+  assert.deepEqual(answers[0], { event: 'interview_day', option: 'enter' });
+  await render(EventDialog, props());
   await click(document.querySelectorAll('.choice-row')[1]);
-  assert.deepEqual(answers[0], { event: 'interview_day', option: 'answer:1' });
+  assert.deepEqual(answers[1], { event: 'interview_day', option: 'answer:1' });
   await render(null);
   state = JSON.parse(JSON.stringify(state));
   await render(EventDialog, props());
-  assert.match(document.body.textContent, /질문 2 \/ 3/);
+  assert.match(document.body.textContent, /대화 2 \/ 3/);
   await click(document.querySelectorAll('.choice-row')[2]);
   await render(EventDialog, props());
   await click(document.querySelectorAll('.choice-row')[0]);
   await render(EventDialog, props());
-  assert.equal(document.querySelectorAll('.interview-review li').length, 3);
+  assert.match(document.body.textContent, /문제 1 \/ 3/);
+  state = finishInterview(state);
+  await render(EventDialog, props());
+  assert.equal(document.querySelectorAll('.interview-review li').length, 6);
   assert.equal(document.querySelectorAll('.choice-row').length, 0);
   assert.match(document.body.textContent, /내 답변/);
 });
@@ -419,19 +435,37 @@ test('the complete game keeps the interview result open and supports closing and
     await click(document.querySelector('button[aria-label="알림"]'));
     await click(document.querySelector('.pending-notices button'));
   };
-  await openInterview();
+  assert.ok(document.querySelector('.interview-stage[open]'));
+  await click(document.querySelector('.interview-action'));
   await click(document.querySelectorAll('dialog .choice-row')[1]);
-  assert.match(document.querySelector('dialog').textContent, /질문 2 \/ 3/);
+  assert.match(document.querySelector('dialog').textContent, /대화 2 \/ 3/);
+  await click(document.querySelector('dialog button[aria-label="닫기"]'));
+  await click(document.querySelector('.week-start'));
+  const paused = JSON.parse(localStorage.getItem(SAVE_KEY));
+  assert.equal(paused.week, state.week);
+  assert.equal(paused.weekRun.cursor, 0);
+  assert.equal(paused.weekRun.waiting.event, 'interview_day');
+  assert.match(document.querySelector('dialog').textContent, /대화 2 \/ 3/);
   await click(document.querySelector('dialog button[aria-label="닫기"]'));
   await openInterview();
-  assert.match(document.querySelector('dialog').textContent, /질문 2 \/ 3/);
+  assert.match(document.querySelector('dialog').textContent, /대화 2 \/ 3/);
   await click(document.querySelectorAll('dialog .choice-row')[2]);
   await click(document.querySelectorAll('dialog .choice-row')[0]);
-  assert.equal(document.querySelectorAll('dialog .interview-review li').length, 3);
+  for (let i = 0; i < 3; i++) await click(document.querySelector('dialog .choice-row'));
+  for (let i = 0; i < 3; i++) {
+    const aim = document.querySelector('.interview-aim .interview-action');
+    await click(aim);
+    assert.equal(aim.textContent.trim(), '화살 발사');
+    await act(async () => {
+      aim.click();
+      await new Promise((resolve) => setTimeout(resolve, 210));
+    });
+  }
+  assert.equal(document.querySelectorAll('dialog .interview-review li').length, 6);
   const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
   assert.equal(saved.minigames.interview.phase, 'finished');
   assert.ok(!saved.pending.includes('interview_day'));
-  await click(document.querySelector('dialog .interview-game > button'));
+  await click(document.querySelector('dialog .interview-dialogue .interview-action'));
   assert.equal(document.querySelector('dialog'), null);
 });
 
@@ -527,10 +561,16 @@ test('lobby shows the character first and opens a complete planner only through 
   assert.equal(saved.plan[1].activity, 'sleep');
   assert.equal(saved.plan[2].activity, 'sleep');
   assert.equal(saved.campaign.nights[0].activity, 'sleep');
-  await click(document.querySelector('[aria-label="월요일 아침 빈 칸"]'));
-  assert.equal(restTab.disabled, true);
+  const morning = document.querySelector('[aria-label="월요일 아침 빈 칸"]');
+  await click(morning);
+  assert.equal(restTab.disabled, false);
   await click(restTab);
-  assert.equal(JSON.parse(localStorage.getItem(SAVE_KEY)).revision, saved.revision);
+  await click(document.querySelector('.palette-items button'));
+  assert.equal(JSON.parse(localStorage.getItem(SAVE_KEY)).plan[0].activity, 'sleep');
+  await click(morning);
+  await click(
+    [...document.querySelectorAll('.palette-tabs button')].find((b) => b.textContent === '공부'),
+  );
   await click(document.querySelector('.palette-items button'));
   assert.equal(JSON.parse(localStorage.getItem(SAVE_KEY)).plan[0].activity, 'study');
   assert.match(document.querySelector('.schedule-palette h3').textContent, /월요일 1자/);
@@ -560,6 +600,32 @@ test('an important event appears automatically, and selection can change before 
   assert.equal(JSON.parse(localStorage.getItem(SAVE_KEY)).choices.winter_study, 'solo');
 });
 
+test('graduation work is available only as a task in the morning planner', async (t) => {
+  const render = await mount(t);
+  const state = fresh();
+  state.week = 1;
+  beginWeek(state);
+  state.pending = [];
+  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  await render(YearGame);
+  await click(document.querySelector('.lobby-schedule'));
+  await click(document.querySelector('[aria-label="월요일 아침 빈 칸"]'));
+  const tabs = [...document.querySelectorAll('.palette-tabs button')];
+  await click(tabs.find((tab) => tab.textContent === '활동'));
+  assert.doesNotMatch(
+    document.querySelector('.palette-items').textContent,
+    /졸업논문|자소서 쓰기|방 청소/,
+  );
+  await click(tabs.find((tab) => tab.textContent === '할 일'));
+  const thesis = [...document.querySelectorAll('.palette-items button')].find((button) =>
+    button.textContent.includes('졸업논문'),
+  );
+  assert.ok(thesis);
+  await click(thesis);
+  const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+  assert.deepEqual(saved.plan[0], { activity: 'task', target: 'thesis' });
+});
+
 test('latest settings omit the visible ID, local lock screen and music controls', async (t) => {
   const render = await mount(t);
   await render(SettingsPanel, {
@@ -574,8 +640,7 @@ test('finishing an interview does not suppress the next automatic story scene', 
   let state = fresh();
   state.week = 36;
   state.pending = ['interview_day'];
-  for (let i = 0; i < 3; i++)
-    state = transition(state, { type: 'choose', event: 'interview_day', option: 'answer:0' });
+  state = finishInterview(state);
   assert.equal(state.minigames.interview.phase, 'finished');
   state.week = 38;
   state.pending = ['dorm_cards'];
@@ -615,5 +680,11 @@ test('developer mode applies stats, skips weekly applications and opens actual e
   assert.match(document.querySelector('.outcomes-hero h3').textContent, /재도전/);
   await click(document.querySelector('dialog button[aria-label="닫기"]'));
   assert.match(document.querySelector('.ending-ribbon').textContent, /재도전/);
+  await click(document.querySelector('[aria-label="개발자 모드"]'));
+  await click(button('면접 테스트'));
+  const interview = JSON.parse(localStorage.getItem(DEVELOPER_SAVE_KEY));
+  assert.equal(interview.week, 33);
+  assert.ok(interview.pending.includes('interview_day'));
+  assert.match(document.querySelector('.interview-stage').textContent, /면접 시작/);
   assert.equal(localStorage.getItem(SAVE_KEY), normal);
 });

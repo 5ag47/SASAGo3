@@ -324,6 +324,7 @@ export function validateState(s) {
         typeof n.text !== 'string' ||
         (n.task !== undefined && (typeof n.task !== 'string' || n.task.length > 100)) ||
         (n.chapter !== undefined && !Object.hasOwn(chapters, n.chapter)) ||
+        (n.event !== undefined && !Object.hasOwn(events, n.event)) ||
         typeof n.kind !== 'string',
     )
   )

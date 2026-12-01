@@ -2746,25 +2746,8 @@
   "story_interview_kaist": {
     "week": 33,
     "name": "카이스트 면접",
-    "description": "제시문을 읽고 풀이를 설명한다. 앞선 면접 기록과 이번 답변을 함께 평가한다.",
-    "kind": "choice",
-    "options": [
-      {
-        "id": "explain",
-        "label": "근거를 짚으며 풀이를 설명한다",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다."
-      },
-      {
-        "id": "rush",
-        "label": "답만 빠르게 말한다",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다."
-      },
-      {
-        "id": "ask",
-        "label": "가정을 확인하고 다시 정리한다",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다."
-      }
-    ],
+    "description": "교수와 대화하고 전공 제시문과 집중력 시험을 차례로 봅니다.",
+    "kind": "interview",
     "when": {
       "flag": "hannah_first_round_kaist",
       "equals": true
@@ -2773,25 +2756,8 @@
   "story_interview_snu": {
     "week": 35,
     "name": "서울대 면접",
-    "description": "제시문을 읽고 풀이를 설명한다. 앞선 면접 기록과 이번 답변을 함께 평가한다.",
-    "kind": "choice",
-    "options": [
-      {
-        "id": "explain",
-        "label": "근거를 짚으며 풀이를 설명한다",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다."
-      },
-      {
-        "id": "rush",
-        "label": "답만 빠르게 말한다",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다."
-      },
-      {
-        "id": "ask",
-        "label": "가정을 확인하고 다시 정리한다",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다."
-      }
-    ],
+    "description": "교수와 대화하고 전공 제시문과 집중력 시험을 차례로 봅니다.",
+    "kind": "interview",
     "when": {
       "flag": "hannah_first_round_snu",
       "equals": true
@@ -2800,25 +2766,8 @@
   "story_interview_postech": {
     "week": 36,
     "name": "포스텍 면접",
-    "description": "제시문을 읽고 풀이를 설명한다. 앞선 면접 기록과 이번 답변을 함께 평가한다.",
-    "kind": "choice",
-    "options": [
-      {
-        "id": "explain",
-        "label": "근거를 짚으며 풀이를 설명한다",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다."
-      },
-      {
-        "id": "rush",
-        "label": "답만 빠르게 말한다",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다."
-      },
-      {
-        "id": "ask",
-        "label": "가정을 확인하고 다시 정리한다",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다."
-      }
-    ]
+    "description": "교수와 대화하고 전공 제시문과 집중력 시험을 차례로 봅니다.",
+    "kind": "interview"
   },
   "story_contest_ai": {
     "week": 20,

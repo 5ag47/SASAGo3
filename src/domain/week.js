@@ -12,7 +12,7 @@ import {
 import { applyEffects, clamp, random } from './random.js';
 import { assess } from './grades.js';
 import { beginWeek, notice, dispatchDayEvents } from './events.js';
-import { abandonMinigame } from './minigames.js';
+import { abandonMinigame, pendingInterview } from './minigames.js';
 import { expireTasks, workTask } from './tasks.js';
 import { assessmentsOnDay } from './school-calendar.js';
 import { dateOrdinal, weekDate } from './calendar-date.js';
@@ -375,8 +375,22 @@ export function skipRunTask(state) {
   run.waiting = null;
   return true;
 }
-function pauseForNotice(run, automatic) {
-  if (automatic) run.alerts.length = 0;
+function eventAlert(event) {
+  return { kind: 'notice', title: events[event].name, text: events[event].description, event };
+}
+
+function pauseForNotice(state, automatic) {
+  const run = state.weekRun;
+  if (automatic) {
+    run.alerts.length = 0;
+    return false;
+  }
+  const interview = pendingInterview(state);
+  if (interview) {
+    run.alerts = run.alerts.filter((alert) => alert.event !== interview);
+    run.waiting = eventAlert(interview);
+    return true;
+  }
   if (!run.alerts.length) return false;
   run.waiting = run.alerts.shift();
   return true;
@@ -391,17 +405,17 @@ export function resolveWeek(source, { automatic = false, until } = {}) {
     skipRunTask(state);
   }
   run.waiting = null;
-  if (pauseForNotice(run, automatic)) return state;
+  if (pauseForNotice(state, automatic)) return state;
   while (run.cursor < 21) {
     const day = Math.floor(run.cursor / 3);
     if (day !== run.lastDay) {
       if (run.lastDay >= 0) {
         if (run.lastDay === until?.day && !until.afterNight) return state;
         closeRunDay(state, run.lastDay);
-        if (pauseForNotice(run, automatic)) return state;
+        if (pauseForNotice(state, automatic)) return state;
       }
       if (until && day > until.day) {
-        pauseForNotice(run, automatic);
+        pauseForNotice(state, automatic);
         return state;
       }
       run.lastDay = day;
@@ -412,14 +426,9 @@ export function resolveWeek(source, { automatic = false, until } = {}) {
       const letter = resolveRecommendation(state, dateOrdinal(weekDate(state.week, day)));
       if (letter) run.alerts.push(letter);
       for (const event of state.pending.filter((id) => !beforePending.has(id)))
-        run.alerts.push({
-          kind: 'notice',
-          title: events[event].name,
-          text: events[event].description,
-          event,
-        });
+        run.alerts.push(eventAlert(event));
       // New tasks appear in the planner without interrupting the activity replay.
-      if (pauseForNotice(run, automatic)) return state;
+      if (pauseForNotice(state, automatic)) return state;
     }
     if (until && run.cursor >= until.cursor) return state;
     executeSlot(state);
@@ -430,7 +439,7 @@ export function resolveWeek(source, { automatic = false, until } = {}) {
   }
   if (until && !until.afterNight) return state;
   closeRunDay(state, 6);
-  if (pauseForNotice(run, automatic) || until) return state;
+  if (pauseForNotice(state, automatic) || until) return state;
   const { messages, actions, plan, workCount, before, beforeCourses, moneyBefore } = run;
   const load = weeklyLoad(run.week, workCount);
   applyEffects(state, { stress: load.stress, hp: load.hp, math: -balance.weekly.mathDecay });
@@ -551,12 +560,7 @@ function closeRunDay(state, day) {
   const beforePending = new Set(state.pending);
   dispatchDayEvents(state, day, 'end');
   for (const event of state.pending.filter((id) => !beforePending.has(id)))
-    run.alerts.push({
-      kind: 'notice',
-      title: events[event].name,
-      text: events[event].description,
-      event,
-    });
+    run.alerts.push(eventAlert(event));
   for (const exam of assessmentsOnDay(state.week, day)) {
     if (
       exam.kind === 'quiz' &&

@@ -12,6 +12,13 @@ import {
   interviewSpec,
 } from '../../src/domain/interview.js';
 import { migrateState, validateState } from '../../src/domain/state.js';
+import { developerTransition } from '../../src/domain/developer.js';
+import { finishInterview } from '../helpers/interview.js';
+import {
+  AIM_LIMIT_MS,
+  timingDifficulty,
+  writtenQuestions,
+} from '../../src/domain/interview-challenge.js';
 
 const choose = (state, event, option) => transition(state, { type: 'choose', event, option });
 function atEvent(id, seed = 42) {
@@ -46,15 +53,21 @@ test('each interview answer persists through reload and is not overwritten by a 
     { code: 'ANSWERS_INVALID' },
   );
   const second = choose(restored, 'interview_day', `answer:${best[1]}`);
-  const final = choose(second, 'interview_day', `answer:${best[2]}`);
+  const dialogue = choose(second, 'interview_day', `answer:${best[2]}`);
+  assert.equal(dialogue.minigames.interview.phase, 'active');
+  assert.equal(dialogue.interviewScore, 0);
+  const final = finishInterview(dialogue);
   assert.deepEqual(final.minigames.interview.answers, best);
   assert.equal(final.minigames.interview.phase, 'finished');
   assert.equal(
     final.minigames.interview.score,
-    interviewScore(first.minigames.interview.questions, best, source.stats.speech),
+    Math.round(
+      interviewScore(first.minigames.interview.questions, best, source.stats.speech) * 0.3 + 70,
+    ),
   );
   assert.ok(final.stats.speech > source.stats.speech);
   assert.ok(final.stats.speech < source.stats.speech + 6);
+  assert.equal(final.stats.math, source.stats.math + 6);
   assert.equal(final.notices.filter((n) => n.title === '실전 면접 기록').length, 1);
   assert.ok(!final.pending.includes('interview_day'));
   assert.throws(() => choose(final, 'interview_day', 'answer:0'), { code: 'EVENT_INVALID' });
@@ -65,12 +78,64 @@ test('interview rejects malformed answers and retains an unanswered question', (
   for (const option of ['answer:3', 'answer:-1', 'answer:1abc', 'answer:01', null])
     assert.throws(() => choose(state, 'interview_day', option), { code: 'ANSWERS_INVALID' });
   assert.equal(state.minigames.interview, null);
-  const legacy = transition(state, {
+  const dialogue = transition(state, {
     type: 'choose',
     event: 'interview_day',
     answers: INTERVIEW_QUESTIONS.map((q) => q.correct),
   });
-  assert.equal(legacy.minigames.interview.phase, 'finished');
+  assert.equal(dialogue.minigames.interview.phase, 'active');
+  assert.equal(dialogue.minigames.interview.challenge.responses.length, 0);
+});
+
+test('the scheduled interview pauses manual progression until it is finished or deliberately skipped', () => {
+  const state = atEvent('interview_day');
+  const paused = transition(state, { type: 'advance' });
+  assert.equal(paused.week, state.week);
+  assert.equal(paused.weekRun.waiting.event, 'interview_day');
+  assert.equal(paused.weekRun.cursor, 0);
+  const repeated = transition(paused, { type: 'advance' });
+  assert.deepEqual(repeated.weekRun, paused.weekRun);
+  assert.equal(repeated.money, paused.money);
+
+  const skipped = choose(paused, 'interview_day', 'skip');
+  assert.equal(skipped.choices.interview_day, 'skipped');
+  assert.equal(skipped.weekRun.waiting, null);
+  assert.equal(skipped.interviewScore, state.interviewScore);
+  assert.equal(transition(skipped, { type: 'advance' }).week, state.week + 1);
+
+  const finished = finishInterview(paused);
+  assert.equal(finished.minigames.interview.phase, 'finished');
+  assert.equal(finished.weekRun.waiting, null);
+  assert.equal(transition(finished, { type: 'advance' }).week, state.week + 1);
+});
+
+test('school interview difficulty follows the written score and misses award no stat gain', () => {
+  const event = 'story_interview_kaist';
+  const source = atEvent('interview_day');
+  source.major = 'chemistry';
+  source.pending = [event];
+  let state = choose(source, event, 'enter');
+  for (let i = 0; i < 3; i++) state = choose(state, event, 'answer:0');
+  const challenge = state.minigames.admissionInterviews[event].challenge;
+  const easy = structuredClone(challenge);
+  const written = writtenQuestions(challenge);
+  easy.responses = written.map((question) => question.correct);
+  for (const question of written)
+    state = choose(state, event, 'quiz:' + ((question.correct + 1) % 4));
+  const started = state.minigames.admissionInterviews[event].challenge;
+  assert.equal(started.subject, 'science');
+  assert.ok(timingDifficulty(started).period < timingDifficulty(easy).period);
+  assert.ok(timingDifficulty(started).radius < timingDifficulty(easy).radius);
+  assert.throws(() => choose(state, event, 'shot:1:300'), { code: 'INTERVIEW_SHOT' });
+  assert.throws(() => choose(state, event, 'shot:0:9999'), { code: 'INTERVIEW_SHOT' });
+  for (let round = 0; round < 3; round++)
+    state = choose(state, event, 'shot:' + round + ':' + AIM_LIMIT_MS);
+  const result = state.minigames.admissionInterviews[event];
+  assert.equal(result.phase, 'finished');
+  assert.equal(result.challenge.gain, 0);
+  assert.equal(state.stats.science, source.stats.science);
+  assert.equal(state.flags[event + '_score'], result.score);
+  assert.equal(state.interviewScore, 0);
 });
 
 test('cards reserve one slot once, preserve chosen cards across reload, and reject cards outside the hand', () => {
@@ -134,7 +199,10 @@ test('unfinished mini-games expire at their deadline without blocking week progr
   ]) {
     let state = choose(atEvent(id), id, option);
     state.week = choiceDeadline(id);
-    state = transition(state, { type: 'advance' });
+    state =
+      key === 'interview'
+        ? developerTransition(state, { type: 'developer_skip_week' })
+        : transition(state, { type: 'advance' });
     assert.equal(state.choices[id], 'skipped');
     assert.equal(state.minigames[key].phase, 'abandoned');
     assert.ok(!state.pending.includes(id));
@@ -147,13 +215,17 @@ test('old saves gain empty mini-game state without changing progress and malform
   const old = atEvent('dorm_cards');
   delete old.minigames;
   const migrated = migrateState(old);
-  assert.deepEqual(migrated.minigames, { cards: null, interview: null });
+  assert.deepEqual(migrated.minigames, { cards: null, interview: null, admissionInterviews: {} });
   assert.ok(validateState(migrated));
   assert.equal(old.minigames, undefined);
   const started = choose(migrated, 'dorm_cards', 'play');
   const bad = structuredClone(started);
   bad.minigames.cards.hand[1] = bad.minigames.cards.hand[0];
   assert.equal(validateState(bad), false);
-  bad.minigames = { cards: null, interview: { answers: [5], phase: 'active', score: null } };
+  bad.minigames = {
+    cards: null,
+    interview: { answers: [5], phase: 'active', score: null },
+    admissionInterviews: {},
+  };
   assert.equal(validateState(bad), false);
 });

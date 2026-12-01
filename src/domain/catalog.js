@@ -66,13 +66,13 @@ export const MAJORS = {
     courses: ['linear_algebra', 'cs_project', 'algorithms', 'physics_seminar', 'ai_project'],
   },
 };
-export const ELECTIVES = ['urban_planning'];
-export const REQUIRED = [
+export const ELECTIVES = [
   'tech_english',
   'visual_communication',
-  'math_seminar',
-  'foreign_language',
+  'urban_planning',
+  'physical_education',
 ];
+export const REQUIRED = ['math_seminar', 'foreign_language'];
 export const STATS = {
   hp: { name: '건강', color: '#8aa789' },
   focus: { name: '집중력', color: '#80a8ba' },

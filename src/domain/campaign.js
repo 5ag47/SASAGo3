@@ -262,18 +262,6 @@ export function campaignChoiceEffects(state, id, option) {
       '상대의 거절 의사를 무시해 신고를 받았습니다. 관계가 끝났습니다.',
       'event',
     );
-  if (id.startsWith('story_interview_')) {
-    const score = Math.round(
-      Math.min(
-        100,
-        state.interviewScore * 0.5 +
-          state.stats.speech * 0.3 +
-          (option.id === 'explain' ? 20 : option.id === 'ask' ? 16 : 5),
-      ),
-    );
-    state.flags[id + '_score'] = score;
-    notice(state, events[id].name + ' 결과', `면접 ${score}점. 최종 결과에 반영됩니다.`, 'event');
-  }
 }
 export function closeCampaignWeek(state, messages) {
   const c = state.campaign;

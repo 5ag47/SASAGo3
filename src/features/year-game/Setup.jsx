@@ -31,6 +31,14 @@ export default function Setup({
   });
   const preview = createGame({ ...profile, name: profile.name.trim() || '사사' }, seed);
   const change = (key, value) => setProfile((previous) => ({ ...previous, [key]: value }));
+  function toggleElective(id) {
+    setProfile((previous) => ({
+      ...previous,
+      electives: previous.electives.includes(id)
+        ? previous.electives.filter((course) => course !== id)
+        : [...previous.electives, id],
+    }));
+  }
   return (
     <main className="setup-page integrated-setup" style={{ '--setup-bg': `url("${dayRoom}")` }}>
       <section className="setup-card">
@@ -134,9 +142,7 @@ export default function Setup({
                           aria-pressed={profile.major === id}
                           onClick={() => change('major', id)}
                         >
-                          <b>{major.icon}</b>
                           <span>{id === 'math' ? '수학·물리' : major.name}</span>
-                          {profile.major === id && <Check size={18} />}
                         </button>
                       ))}
                   </div>
@@ -164,7 +170,7 @@ export default function Setup({
                       key={id}
                       className={profile.electives.includes(id) ? 'selected' : ''}
                       aria-pressed={profile.electives.includes(id)}
-                      onClick={() => change('electives', [id])}
+                      onClick={() => toggleElective(id)}
                     >
                       <b>{courses[id].name}</b>
                       <span>{courses[id].credits}학점 · 별도 과제 없음</span>

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, transition } from '../../src/domain/engine.js';
-import { validateState } from '../../src/domain/state.js';
+import { migrateState, validateState } from '../../src/domain/state.js';
 import {
   answerPoints,
   bestInterviewAnswers,
@@ -60,10 +60,14 @@ test('a story the record does not support costs points', () => {
   assert.ok(answerPoints(spec[2], 1) >= 0.8);
 });
 
-test('questions are fixed when the interview starts and the score follows the record', () => {
+test('legacy in-progress records keep their questions and scoring through migration', () => {
   let state = atInterview();
-  state = transition(state, { type: 'choose', event: 'interview_day', option: 'answer:0' });
-  const frozen = structuredClone(state.minigames.interview.questions);
+  const frozen = interviewSpec(state);
+  state.minigames.interview = { answers: [0], phase: 'active', score: null, questions: frozen };
+  delete state.minigames.admissionInterviews;
+  state.contentVersion = '2026.12.01-simulator-3';
+  state = migrateState(state);
+  assert.deepEqual(state.minigames.admissionInterviews, {});
   state.tasks.done.result.quality = 10;
   state.choices.chat_incident = 'help';
   state = transition(state, { type: 'choose', event: 'interview_day', option: 'answer:1' });

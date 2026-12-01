@@ -9,6 +9,7 @@ import { beginWeek } from '../../src/domain/events.js';
 import { availableChapters } from '../../src/domain/story.js';
 import { applyServerUpdate } from '../../src/platform/server-updates.js';
 import { validateState } from '../../src/domain/state.js';
+import { nextInterviewOption } from '../../tools/simulation/interview.js';
 
 const origin = 'https://game.example';
 const secret = 'test-only-secret-do-not-use-in-production-1234567890';
@@ -150,7 +151,17 @@ test('the server commits each interview answer once and keeps pending progress o
   const stale = await f.post(created, { ...command, option: 'answer:0' });
   assert.equal(stale.response.status, 409);
   const second = await f.post(reloaded, { ...command, option: 'answer:2' });
-  const final = await f.post(second, { ...command, option: 'answer:0' });
+  let final = await f.post(second, { ...command, option: 'answer:0' });
+  assert.equal(final.state.minigames.interview.phase, 'active');
+  for (let i = 0; i < 6; i++) {
+    const action = nextInterviewOption(final.state, command.event);
+    if (i === 3) {
+      const injected = await f.post(final, { ...command, option: action, score: 100 });
+      assert.equal(injected.code, 'COMMAND_SHAPE');
+    }
+    final = await f.post(final, { ...command, option: action });
+    assert.equal(final.response.status, 200);
+  }
   assert.equal(final.state.minigames.interview.phase, 'finished');
   assert.deepEqual(final.state.minigames.interview.answers, [1, 2, 0]);
   assert.equal((await f.get()).state.interviewScore, final.state.interviewScore);

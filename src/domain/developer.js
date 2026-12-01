@@ -1,5 +1,5 @@
-import { dateWeek, weekDate } from './calendar-date.js';
-import { LAST_WEEK, STATS } from './catalog.js';
+import { calendarTiming, dateWeek, weekDate } from './calendar-date.js';
+import { events, LAST_WEEK, STATS } from './catalog.js';
 import { createGame } from './commands/profile.js';
 import { requireRule } from './errors.js';
 import { EXTENSION_TIME, gameClockPosition, SESSION_TIMES, validTime } from './game-time.js';
@@ -16,6 +16,9 @@ export const DEVELOPER_ACTIONS = [
   'developer_clock',
 ];
 export const DEVELOPER_LAST_DATE = weekDate(LAST_WEEK + 1);
+const interview = events.interview_day;
+const interviewTiming = calendarTiming('event:interview_day', interview.week, interview.day ?? 0);
+export const DEVELOPER_INTERVIEW_AT = `${weekDate(interviewTiming.week, interviewTiming.day)}T${interview.phase === 'end' ? EXTENSION_TIME : '00:00'}`;
 export const EDITABLE_STATS = {
   ...Object.fromEntries(
     Object.entries(STATS)

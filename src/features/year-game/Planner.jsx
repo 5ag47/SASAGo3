@@ -9,7 +9,6 @@ import {
   TEACHERS,
 } from '../../domain/catalog.js';
 import {
-  allowsDayActivity,
   allowsNightActivity,
   fieldTripNight,
   isUnassigned,
@@ -40,6 +39,9 @@ const PRESETS = [
 const PALETTE_EXCLUSIONS = [
   'study',
   'task',
+  'research',
+  'essay',
+  'clean',
   'sleep',
   'exercise',
   'game',
@@ -48,9 +50,6 @@ const PALETTE_EXCLUSIONS = [
   'field_trip',
   'teacher',
 ];
-const slotGroup = (index) =>
-  index >= DAY_SLOTS ? 'night' : index % 3 === 0 ? 'morning' : 'afternoon';
-
 function PresetMenu({ presets, disabled, send }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('나의 시간표');
@@ -137,8 +136,7 @@ export default function Planner({
   const [tab, setTab] = useState('task');
   const practicing = guideStep === 'assign';
   const guidedStart = guideStep === 'start';
-  const group = slotGroup(selected);
-  const night = group === 'night';
+  const night = selected >= DAY_SLOTS;
   const day = night ? selected - DAY_SLOTS : Math.floor(selected / 3);
   const session = night ? ROWS[3] : ROWS[selected % 3];
   const closed = state.week > LAST_WEEK || Boolean(state.ending);
@@ -158,18 +156,13 @@ export default function Planner({
     return resolvePlanSlot(entry, index);
   }
 
-  const allowedTab = (key) =>
-    practicing
-      ? key === 'study'
-      : group === 'morning'
-        ? key === 'study'
-        : !night || ['study', 'rest'].includes(key);
-  const activeTab = allowedTab(tab) ? tab : 'study';
+  const allowedTab = (key) => !night || ['study', 'rest'].includes(key);
+  const activeTab = !practicing && allowedTab(tab) ? tab : 'study';
 
   async function place(activity, target = null, moveNext = true) {
     if (busy || closed || selected < 0 || fixed(selected) || guidedStart) return;
     if (practicing && activity !== 'study') return;
-    if (night ? !allowsNightActivity(activity) : !allowsDayActivity(selected, activity)) return;
+    if (night && !allowsNightActivity(activity)) return;
 
     const next = await send(
       night
@@ -294,7 +287,7 @@ export default function Planner({
             {TABS.map(([id, label]) => (
               <button
                 key={id}
-                disabled={!allowedTab(id) || guidedStart}
+                disabled={practicing || guidedStart || !allowedTab(id)}
                 aria-pressed={activeTab === id}
                 onClick={() => setTab(id)}
               >

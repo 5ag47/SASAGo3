@@ -354,4 +354,15 @@ export const SAVE_MIGRATIONS = Object.freeze([
       };
     },
   },
+  {
+    id: 'admissions-interview-games',
+    apply(next) {
+      if (!next.minigames || Object.hasOwn(next.minigames, 'admissionInterviews')) return next;
+      return {
+        ...next,
+        contentVersion: CONTENT_VERSION,
+        minigames: { ...next.minigames, admissionInterviews: {} },
+      };
+    },
+  },
 ]);

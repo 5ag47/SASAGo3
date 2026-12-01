@@ -1,0 +1,359 @@
+.interview-stage[open] {
+  display: grid;
+  align-content: center;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: clamp(12px, 3vw, 42px);
+  background: radial-gradient(ellipse at 50% 30%, #273550, var(--sasa-deep) 74%);
+}
+.interview-game {
+  --aim-position: 50%;
+  --aim-time: 100%;
+  --interview-ink: #f5f7ff;
+  --interview-muted: #c4cad6;
+  width: min(1050px, 100%);
+  margin-inline: auto;
+  color: var(--interview-ink);
+  background: #101827;
+  border: 1px solid #53627b;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 18px 60px #020710aa;
+}
+.interview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px clamp(16px, 3vw, 32px);
+  background: #080f20;
+  border-bottom: 1px solid #566580;
+}
+.interview-header b {
+  font-size: clamp(19px, 2.1vw, 25px);
+}
+.interview-header span,
+.interview-progress-label {
+  color: var(--interview-muted);
+  font-size: 15px;
+}
+.interview-header > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.interview-header .interview-close {
+  min-height: 34px;
+  width: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: #1b2840;
+  border-color: #526080;
+}
+.interview-header .interview-close:hover:not(:disabled) {
+  background: var(--sasa-accent);
+}
+.interview-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  min-height: 390px;
+}
+.interview-art {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    linear-gradient(0deg, #0a12246b, transparent 65%),
+    var(--interview-room) 44% 48% / cover;
+}
+.interview-professor {
+  position: absolute;
+  width: min(88%, 342px);
+  left: var(--aim-position);
+  bottom: -10%;
+  transform: translateX(-50%);
+}
+.interview-professor img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 12px #06091480);
+}
+.interview-dialogue,
+.interview-controls {
+  min-width: 0;
+  padding: clamp(16px, 3vw, 30px);
+  line-height: 1.55;
+}
+.interview-layout .interview-dialogue {
+  max-height: calc(100dvh - 120px);
+  overflow: auto;
+  scrollbar-color: #64718a #101827;
+  scrollbar-gutter: stable;
+}
+.interview-speaker {
+  display: inline-block;
+  margin-right: 12px;
+  color: var(--sasa-gold);
+  font-size: 18px;
+  font-weight: 700;
+}
+.interview-game .event-title {
+  color: var(--interview-ink);
+  font-size: clamp(19px, 2.25vw, 24px);
+  margin: 12px 0 18px;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.interview-game p {
+  margin: 8px 0;
+  font-size: 17px;
+  color: var(--interview-muted);
+}
+.interview-game .choices {
+  display: grid;
+  gap: 8px;
+}
+.interview-stage .interview-game .choice-row {
+  padding: 9px 13px;
+  min-height: 46px;
+  background: #1b2840;
+  color: var(--interview-ink);
+  border: 1px solid #526080;
+  box-shadow: none;
+}
+.interview-stage .interview-game .choice-row b {
+  color: inherit;
+  font-size: 17px;
+}
+.interview-stage .interview-game .choice-mark {
+  display: none;
+}
+.interview-stage .interview-game .choice-row:hover:not(:disabled) {
+  color: white;
+  background: #15409a;
+  border-color: #6f9aff;
+}
+.interview-stage .interview-game button:focus-visible,
+.interview-review-details summary:focus-visible {
+  outline: 2px solid var(--sasa-gold);
+  outline-offset: 3px;
+}
+.interview-game .interview-action {
+  margin-top: 16px;
+  min-width: min(176px, 100%);
+  padding: 10px 18px;
+  color: var(--sasa-deep);
+  border: 1px solid #efac18;
+  background: var(--sasa-gold);
+  border-radius: 8px;
+}
+.interview-game .interview-action:hover:not(:disabled) {
+  background: var(--sasa-gold-hover);
+}
+.interview-game .interview-skip {
+  margin: 12px 0 0 10px;
+  padding: 8px 12px;
+  color: var(--interview-ink);
+  background: #1b2840;
+  border: 1px solid #526080;
+}
+.interview-game .interview-skip:hover:not(:disabled) {
+  background: #15409a;
+}
+.interview-aim .interview-art {
+  height: clamp(175px, 38dvh, 330px);
+}
+.interview-aim .interview-professor {
+  top: 66%;
+  bottom: auto;
+  width: auto;
+  height: clamp(192px, 40dvh, 300px);
+  transform: translate(-50%, -61%);
+}
+.interview-aim .interview-professor img {
+  width: auto;
+  height: 100%;
+  max-width: none;
+}
+.interview-badge {
+  position: absolute;
+  left: 50%;
+  top: 61%;
+  transform: translate(-50%, -50%);
+  color: var(--sasa-gold);
+  filter: drop-shadow(0 0 5px #f6a918);
+}
+.interview-crosshair {
+  position: absolute;
+  left: 50%;
+  bottom: 34%;
+  transform: translate(-50%, 50%);
+  color: #fff;
+  opacity: 0.82;
+  filter: drop-shadow(0 1px 3px black);
+}
+.interview-flight {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  color: var(--sasa-gold);
+  transform: translate(-50%, 100%);
+  animation: interview-flight 180ms ease-out both;
+}
+@keyframes interview-flight {
+  to {
+    bottom: 34%;
+    transform: translate(-50%, 50%);
+  }
+}
+.interview-aim-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.interview-aim-heading span {
+  color: var(--sasa-gold);
+}
+.interview-rail {
+  height: 42px;
+  margin-top: 12px;
+  border: 1px solid #7f8ba1;
+  border-radius: 5px;
+  position: relative;
+  background: repeating-linear-gradient(
+    90deg,
+    #101f39 0,
+    #101f39 calc(10% - 1px),
+    #384960 calc(10% - 1px),
+    #384960 10%
+  );
+  overflow: hidden;
+}
+.interview-hit-zone {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: var(--aim-zone);
+  transform: translateX(-50%);
+  background: #edaa2680;
+  border-inline: 1px solid var(--sasa-gold);
+}
+.interview-center-mark {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 2px;
+  background: white;
+  transform: translateX(-50%);
+}
+.interview-arrow {
+  position: absolute;
+  top: 50%;
+  left: var(--aim-position);
+  transform: translate(-50%, -50%);
+  color: white;
+  filter: drop-shadow(0 2px 2px black);
+}
+.interview-time {
+  height: 4px;
+  background: #354259;
+  border-radius: 2px;
+  margin-top: 6px;
+}
+.interview-time::before {
+  content: '';
+  display: block;
+  height: 100%;
+  width: var(--aim-time);
+  background: var(--sasa-gold);
+  border-radius: inherit;
+}
+.interview-result {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  margin-block: 10px 18px;
+}
+.interview-result > div {
+  padding: 9px 10px;
+  background: #1b2840;
+  border: 1px solid #536581;
+  border-radius: 6px;
+}
+.interview-result dt {
+  font-size: 14px;
+  color: var(--interview-muted);
+}
+.interview-result dd {
+  margin: 6px 0 0;
+  color: var(--sasa-gold);
+  font-size: 20px;
+}
+.interview-review-details summary {
+  color: var(--interview-ink);
+  cursor: pointer;
+}
+.interview-game .interview-review {
+  list-style: none;
+  margin: 10px 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.interview-game .interview-review li {
+  padding: 10px;
+  background: #1b2840;
+  border: 1px solid #51607e;
+  border-radius: 7px;
+}
+.interview-game .interview-review li b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.interview-game .interview-review li span {
+  color: var(--sasa-gold);
+}
+.interview-stage > .event-feedback {
+  width: min(1050px, 100%);
+  margin-inline: auto;
+  color: var(--sasa-gold);
+}
+@media (max-width: 620px) {
+  .interview-stage[open] {
+    align-content: start;
+  }
+  .interview-layout {
+    grid-template-columns: 1fr;
+  }
+  .interview-layout .interview-art {
+    height: min(31dvh, 220px);
+  }
+  .interview-layout .interview-professor {
+    width: 170px;
+    bottom: -24%;
+  }
+  .interview-layout .interview-dialogue {
+    overflow: visible;
+    max-height: none;
+  }
+  .interview-result dt {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-height: 570px) {
+  .interview-stage[open] {
+    align-content: start;
+  }
+  .interview-layout {
+    min-height: 300px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .interview-flight {
+    animation: none;
+  }
+}

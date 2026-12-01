@@ -8,6 +8,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { choiceDeadline, events, period } from '../../domain/catalog.js';
+import { interviewGame } from '../../domain/minigames.js';
 import { publicText } from './public-text.js';
 
 const categories = {
@@ -26,8 +27,9 @@ export default function NoticesPanel({ state, onReview, onTask, onStory, onAdmis
   function noticeAction(notice) {
     if (notice.chapter) return ['이야기 읽기', () => onStory(notice.chapter)];
     if (notice.task && state.tasks[notice.task]) return ['할 일 보기', () => onTask(notice.task)];
-    if (notice.title === '실전 면접 기록' && state.minigames.interview?.phase === 'finished')
-      return ['답변 돌아보기', () => onReview('interview_day')];
+    const interview = notice.event ?? (notice.title === '실전 면접 기록' ? 'interview_day' : null);
+    if (interview && interviewGame(state, interview)?.phase === 'finished')
+      return ['답변 돌아보기', () => onReview(interview)];
     if (notice.title === '기숙사 고스톱 결과' && state.minigames.cards?.phase === 'finished')
       return ['판 결과 보기', () => onReview('dorm_cards')];
     return null;

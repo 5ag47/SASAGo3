@@ -242,11 +242,11 @@
     "graduationRequirement": null
   },
   "tech_english": {
-    "name": "과학기술시사영어",
+    "name": "과학기술 시사영어",
     "short": "과기시영",
     "ability": "writing",
     "credits": 2,
-    "category": "교양필수",
+    "category": "교양선택",
     "assessments": {
       "quiz": 0.2,
       "midterm": 0.3,
@@ -259,16 +259,16 @@
       "stress": 0.3
     },
     "id": "tech_english",
-    "description": "과학기술시사영어 수업과 평가. 2학점.",
+    "description": "과학기술 시사영어 수업과 평가. 2학점.",
     "prerequisites": [],
     "graduationRequirement": null
   },
   "visual_communication": {
-    "name": "비주얼커뮤니케이션",
+    "name": "비주얼 커뮤니케이션",
     "short": "비커",
     "ability": "writing",
     "credits": 2,
-    "category": "교양필수",
+    "category": "교양선택",
     "assessments": {
       "quiz": 0.2,
       "midterm": 0.3,
@@ -281,7 +281,29 @@
       "stress": 0.3
     },
     "id": "visual_communication",
-    "description": "비주얼커뮤니케이션 수업과 평가. 2학점.",
+    "description": "비주얼 커뮤니케이션 수업과 평가. 2학점.",
+    "prerequisites": [],
+    "graduationRequirement": null
+  },
+  "physical_education": {
+    "name": "체육",
+    "short": "체육",
+    "ability": "hp",
+    "credits": 2,
+    "category": "교양선택",
+    "assessments": {
+      "quiz": 0.2,
+      "midterm": 0.3,
+      "final": 0.3,
+      "project": 0.2
+    },
+    "assignment": "체육 실기",
+    "workload": {
+      "health": 0.4,
+      "stress": 0
+    },
+    "id": "physical_education",
+    "description": "기초 체력, 실기와 스포츠 규칙을 평가합니다. 2학점.",
     "prerequisites": [],
     "graduationRequirement": null
   },

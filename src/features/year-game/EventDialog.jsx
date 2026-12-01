@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { events, quizzes } from '../../domain/catalog.js';
 import { choiceOptions } from '../../domain/choices.js';
+import { interviewGame } from '../../domain/minigames.js';
 import { ChoiceButton, Empty } from './ui.jsx';
 import InterviewPanel from './InterviewPanel.jsx';
 import CardGamePanel from './CardGamePanel.jsx';
 import { publicText } from './public-text.js';
-export default function EventDialog({ state, busy, onChoose, onDone, eventId }) {
+export default function EventDialog({ state, busy, onChoose, onDone, onPause, eventId }) {
   const [selection, setSelection] = useState(null);
   const id = eventId ?? state.pending[0];
   const savedGame =
-    id === 'interview_day'
-      ? state.minigames.interview
+    events[id]?.kind === 'interview'
+      ? interviewGame(state, id)
       : id === 'dorm_cards'
         ? state.minigames.cards
         : null;
@@ -19,11 +20,12 @@ export default function EventDialog({ state, busy, onChoose, onDone, eventId }) 
   if (event.kind === 'interview')
     return (
       <InterviewPanel
-        state={state}
+        title={event.name}
         game={savedGame}
         busy={busy}
-        onAnswer={(answer) => onChoose({ event: id, option: `answer:${answer}` })}
+        onAction={(option) => onChoose({ event: id, option })}
         onDone={onDone}
+        onPause={onPause}
       />
     );
   if (id === 'dorm_cards' && savedGame)

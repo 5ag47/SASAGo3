@@ -35,7 +35,8 @@
   font-size: 17px;
 }
 .schedule-day {
-  background: #e1ebf8;
+  background: var(--sasa-navy);
+  color: white;
   border-radius: 7px;
 }
 .schedule-cell {
@@ -48,9 +49,9 @@
   min-height: 0;
   overflow: hidden;
   padding: 5px;
-  border: 1px solid #aec4e0;
-  color: #213d60;
-  background: #eaf2fd;
+  border: 1px solid var(--sasa-line);
+  color: var(--sasa-ink);
+  background: var(--sasa-cream);
   font-size: 16px;
   line-height: 1.15;
   text-align: center;
@@ -63,42 +64,42 @@
   overflow-wrap: anywhere;
 }
 .schedule-cell.unassigned {
-  background: #f8fbff;
+  background: var(--sasa-paper);
   border-style: dashed;
 }
 .schedule-cell .empty-slot {
   color: #687f9f;
   font-size: 20px;
 }
+.schedule-cell.blue {
+  border-top: 3px solid var(--sasa-accent);
+}
 .schedule-cell.purple {
-  background: #eee6fb;
-  border-color: #baa7d4;
+  border-top: 3px solid #7042a5;
 }
 .schedule-cell.green,
 .schedule-cell.sage {
-  background: #e6f3ec;
-  border-color: #a9c6b4;
+  border-top: 3px solid var(--sasa-sage);
 }
 .schedule-cell.yellow,
 .schedule-cell.sand {
-  background: #faf2de;
-  border-color: #d3c094;
+  border-top: 3px solid #a6680a;
 }
-.schedule-cell.pink {
-  background: #f9e8ed;
-  border-color: #cfacb6;
+.schedule-cell.pink,
+.schedule-cell.rose {
+  border-top: 3px solid var(--sasa-danger);
 }
 .schedule-cell[data-fixed] {
   opacity: 1;
-  color: #4a607b;
-  background: #e5eaf2;
-  border-color: #becadd;
+  color: var(--sasa-muted);
+  background: var(--sasa-cream);
+  border-color: var(--sasa-line);
 }
 .schedule-cell[aria-pressed='true'] {
-  border-color: #285cae;
+  border-color: var(--sasa-accent);
   border-style: solid;
-  background: #dceaff;
-  box-shadow: inset 0 0 0 2px #285cae;
+  background: var(--sasa-paper);
+  box-shadow: inset 0 0 0 2px var(--sasa-accent);
 }
 .schedule-palette {
   display: flex;
@@ -106,9 +107,9 @@
   height: var(--grid-height);
   min-width: 0;
   padding: 10px;
-  border: 1px solid #bbcde4;
+  border: 1px solid var(--sasa-line);
   border-radius: 11px;
-  background: #edf4fd;
+  background: var(--sasa-cream);
 }
 .palette-heading {
   display: flex;
@@ -144,15 +145,15 @@
   min-height: 34px;
   padding: 4px;
   border: 0;
-  background: #f5f9ff;
+  background: var(--sasa-paper);
   font-size: 15px;
 }
 .palette-tabs [aria-pressed='true'] {
-  background: #2456ac;
+  background: var(--sasa-accent);
   color: #fff;
 }
 .palette-tabs [aria-pressed='true']:hover:not(:disabled) {
-  background: #3169c0;
+  background: var(--sasa-accent-hover);
 }
 .palette-items {
   display: flex;

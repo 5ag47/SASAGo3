@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { createGame, transition, endingAvailable, planPreset } from '../../src/domain/engine.js';
 import { baseState, validateState } from '../../src/domain/state.js';
 import { activities, courses, events, MAJORS, REQUIRED, roles } from '../../src/domain/catalog.js';
-import { choiceOptions, INTERVIEW_QUESTIONS } from '../../src/domain/choices.js';
+import { choiceOptions } from '../../src/domain/choices.js';
+import { finishInterview } from '../helpers/interview.js';
 import { beginWeek } from '../../src/domain/events.js';
 import { courseGrades, gpa, assess } from '../../src/domain/grades.js';
 import { effectivePlan } from '../../src/domain/week.js';
@@ -22,12 +23,7 @@ function fill(state, activity, target = null) {
 function decide(state) {
   while (state.pending.length) {
     const event = state.pending[0];
-    if (event === 'interview_day')
-      state = transition(state, {
-        type: 'choose',
-        event,
-        answers: INTERVIEW_QUESTIONS.map((q) => q.correct),
-      });
+    if (events[event].kind === 'interview') state = finishInterview(state, event);
     else {
       const option = choiceOptions(state, event).find((o) => !o.locked && !(o.cost > 0));
       state = transition(state, { type: 'choose', event, option: option.id });
@@ -35,7 +31,7 @@ function decide(state) {
   }
   return state;
 }
-test('five separate majors contain exactly their major courses and four required courses', () => {
+test('five separate majors contain exactly their major courses and required courses', () => {
   for (const major of Object.keys(MAJORS)) {
     const state = createGame({ ...profile, major });
     assert.deepEqual(state.courses, [...MAJORS[major].courses, ...REQUIRED]);

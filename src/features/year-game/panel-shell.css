@@ -4,16 +4,11 @@
 }
 .game-modal {
   --dialog-padding: 24px;
-  --sasa-ink: #182f4b;
-  --sasa-navy: #2456ac;
-  --sasa-muted: #466183;
-  --sasa-cream: #edf4fd;
-  --sasa-line: #bdd0e8;
   width: min(660px, calc(100vw - 40px));
   max-height: calc(100dvh - 32px);
-  border: 2px solid #5578a4;
+  border: 2px solid var(--sasa-navy);
   border-radius: 16px;
-  background: #f6f9fd;
+  background: var(--sasa-paper);
   color: var(--ink);
   box-shadow: 0 20px 80px #10233b50;
   overflow: hidden;
@@ -54,11 +49,11 @@
   flex-shrink: 0;
   margin: 0;
   padding: 12px var(--dialog-padding);
-  border-bottom: 1px solid #c7d7ea;
-  background: #edf4fd;
+  border-bottom: 1px solid var(--sasa-line);
+  background: var(--sasa-deep);
 }
 .game-modal .modal-heading h2 {
-  color: #183e74;
+  color: white;
   font-size: 25px;
   letter-spacing: 0;
   overflow-wrap: anywhere;
@@ -68,13 +63,13 @@
   height: 40px;
   min-height: 40px;
   padding: 0;
-  color: #24446b;
-  background: #f8fbff;
-  border: 1px solid #aabed8;
+  color: white;
+  background: var(--sasa-navy);
+  border: 1px solid #6c7692;
   border-radius: 9px;
 }
-.game-modal .modal-heading .icon-button:hover {
-  background: #deebfc;
+.game-modal .modal-heading .icon-button:hover:not(:disabled) {
+  background: var(--sasa-accent);
 }
 .game-modal .modal-body {
   flex: 1 1 auto;
@@ -182,9 +177,9 @@
   border-color: #bad0ef;
 }
 :is(.game-modal, .event-stage) .choice-row:is([aria-pressed='true'], :hover:not(:disabled)) {
-  border-color: #3467ac;
-  background: #e6f0ff;
-  box-shadow: inset 0 0 0 1px #3467ac;
+  border-color: var(--sasa-accent);
+  background: var(--sasa-cream);
+  box-shadow: inset 0 0 0 1px var(--sasa-accent);
 }
 .event-dialogue {
   padding: clamp(14px, 2.8dvh, 24px) clamp(15px, 2.4vw, 30px);

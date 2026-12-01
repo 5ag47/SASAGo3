@@ -6,10 +6,6 @@ export function emptySlots(length) {
 
 export const isUnassigned = (slot) => slot?.activity === UNASSIGNED && slot.target === null;
 
-export function allowsDayActivity(index, activity) {
-  return index % 3 !== 0 || [UNASSIGNED, 'study', 'skip'].includes(activity);
-}
-
 export function allowsNightActivity(activity) {
   return [UNASSIGNED, 'study', 'sleep'].includes(activity);
 }

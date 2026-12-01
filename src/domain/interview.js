@@ -1,5 +1,6 @@
 import { courses } from './catalog.js';
 import { courseAbility } from './course-progress.js';
+import { INTERVIEW_ROUNDS, validInterviewChallenge } from './interview-challenge.js';
 // Fixed questions from 2026.10 saves. Kept only to review interviews answered before 2026.11.
 export const INTERVIEW_QUESTIONS = [
   {
@@ -200,6 +201,19 @@ export function interviewScore(spec, answers, speech) {
 
 export function validInterview(game) {
   if (game === null) return true;
+  if (game?.challenge !== undefined) {
+    return (
+      validInterviewSpec(game.questions) &&
+      validInterviewChallenge(game.challenge) &&
+      Array.isArray(game.answers) &&
+      game.answers.length <= INTERVIEW_LENGTH &&
+      game.answers.every((answer) => Number.isInteger(answer) && answer >= 0 && answer < 3) &&
+      (game.answers.length === INTERVIEW_LENGTH || game.challenge.responses.length === 0) &&
+      (game.challenge.shots.length === INTERVIEW_ROUNDS
+        ? game.phase === 'finished' && score(game.score)
+        : ['active', 'abandoned'].includes(game.phase) && game.score === null)
+    );
+  }
   if (game?.questions !== undefined && !validInterviewSpec(game.questions)) return false;
   return Boolean(
     game &&

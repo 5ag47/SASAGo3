@@ -1,6 +1,6 @@
 import { createGame, transition, endingAvailable } from '../../src/domain/engine.js';
 import { choiceOptions } from '../../src/domain/choices.js';
-import { bestInterviewAnswers, interviewSpec } from '../../src/domain/interview.js';
+import { nextInterviewOption } from './interview.js';
 import { courses, events, quizzes } from '../../src/domain/catalog.js';
 import { gpa } from '../../src/domain/grades.js';
 import { lockedSlots } from '../../src/domain/schedule.js';
@@ -44,8 +44,7 @@ function chooseWeek(state, strategy, target) {
       state = transition(state, {
         type: 'choose',
         event: id,
-        // The policy answers as a student who knows their own record.
-        answers: bestInterviewAnswers(interviewSpec(state)),
+        option: nextInterviewOption(state, id),
       });
     else {
       let option = normalChoices[id];
@@ -106,7 +105,7 @@ export function simulateYear({
       for (const [index, slot] of state.plan.entries()) {
         if (!lockedSlots(state)[index] && (strategy === 'overwork' || slot.activity === 'study')) {
           const course =
-            strategy === 'essay' && count++ % 3 === 2
+            strategy === 'essay' && writing.length && count++ % 3 === 2
               ? writing[Math.floor(count / 3) % writing.length]
               : math;
           state = transition(state, { type: 'plan', index, activity: 'study', target: course });

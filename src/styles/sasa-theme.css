@@ -1,4 +1,3 @@
-/* Shared visual language from the dorm prototype. No layout or game behavior. */
 :root {
   --sasa-font: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --sasa-ink: #40536a;
@@ -17,4 +16,10 @@
   --sasa-panel-border: #d3ddc9;
   --sasa-shadow: 0 5px 20px #2c424b25;
   --sasa-radius: 10px;
+  --sasa-deep: #0a1224;
+  --sasa-accent: #154fcc;
+  --sasa-accent-hover: #0e3ca6;
+  --sasa-gold: #ffc02d;
+  --sasa-gold-hover: #ffcf58;
+  --sasa-danger: #a92a38;
 }

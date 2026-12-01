@@ -8,7 +8,7 @@ import { STRAIN_STAGES } from '../../domain/senior-year.js';
 
 export default function Scene({ state, night, onOpen, onTask, inactive = false }) {
   const [dialogue, setDialogue] = useState(0);
-  const lines = dialogueLines(state.stats);
+  const lines = dialogueLines(state, night);
   const nextLine = () => setDialogue((value) => value + 1);
   const tasks = activeTasks(state).sort((a, b) => a.deadline - b.deadline);
   const completed = Object.values(state.tasks).filter((t) => t.status === 'completed');
@@ -28,6 +28,7 @@ export default function Scene({ state, night, onOpen, onTask, inactive = false }
             </h2>
             <button
               data-tutorial="tasks"
+              disabled={inactive}
               onClick={() => onOpen('tasks')}
               aria-label="할 일 전체 보기"
             >
@@ -36,7 +37,12 @@ export default function Scene({ state, night, onOpen, onTask, inactive = false }
           </div>
           <div className="paper-tasks">
             {tasks.slice(0, 3).map((task) => (
-              <button className="paper-task" key={task.id} onClick={() => onTask(task.id)}>
+              <button
+                className="paper-task"
+                key={task.id}
+                disabled={inactive}
+                onClick={() => onTask(task.id)}
+              >
                 <span className="task-checkbox" />
                 <span>
                   <b>{task.name}</b>
@@ -63,7 +69,7 @@ export default function Scene({ state, night, onOpen, onTask, inactive = false }
               </div>
             ))}
           </div>
-          <button className="paper-all" onClick={() => onOpen('tasks')}>
+          <button className="paper-all" disabled={inactive} onClick={() => onOpen('tasks')}>
             {tasks.length
               ? `진행 중 ${tasks.length}개 · 완료 ${completed.length}개`
               : '나의 모든 할 일 보기'}{' '}
@@ -82,6 +88,7 @@ export default function Scene({ state, night, onOpen, onTask, inactive = false }
             </h2>
             <button
               data-tutorial="stats"
+              disabled={inactive}
               onClick={() => onOpen('stats')}
               aria-label="능력치 자세히 보기"
             >
@@ -96,10 +103,20 @@ export default function Scene({ state, night, onOpen, onTask, inactive = false }
         </section>
       </div>
       <div className="scene-character">
-        <button className="lobby-speech" onClick={nextLine} aria-label="다른 혼잣말 듣기">
+        <button
+          className="lobby-speech"
+          disabled={inactive}
+          onClick={nextLine}
+          aria-label="다른 혼잣말 듣기"
+        >
           <span aria-live="polite">{lines[dialogue % lines.length]}</span>
         </button>
-        <button className="avatar" onClick={nextLine} aria-label={state.name + '의 혼잣말 듣기'}>
+        <button
+          className="avatar"
+          disabled={inactive}
+          onClick={nextLine}
+          aria-label={state.name + '의 혼잣말 듣기'}
+        >
           <img
             src={characterImage(state.character)}
             alt={`${state.name} 캐릭터`}

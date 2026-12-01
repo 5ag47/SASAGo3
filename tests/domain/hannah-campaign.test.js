@@ -43,11 +43,15 @@ test('new games have four documented presets including biology diversity and inf
   assert.equal(fresh('math', 1).campaign.priorGpa, 4);
   assert.equal(fresh('math', 5678).campaign.priorGpa, 4);
 });
-test('morning commands reject recovery/tasks; extended study accepts only enrolled subjects', () => {
-  const s = fresh();
-  assert.throws(() => transition(s, { type: 'plan', index: 0, activity: 'game' }), {
-    code: 'MORNING_STUDY_ONLY',
-  });
+test('morning commands accept recovery and tasks and a preset retains the morning activities', () => {
+  let s = fresh();
+  s = transition(s, { type: 'plan', index: 0, activity: 'game' });
+  s = transition(s, { type: 'plan', index: 3, activity: 'task', target: 'practice-report' });
+  s = transition(s, { type: 'save_preset', slot: 0, name: '아침 연습' });
+  s = transition(s, { type: 'plan', index: 0, activity: 'unassigned' });
+  s = transition(s, { type: 'load_preset', slot: 0 });
+  assert.equal(s.plan[0].activity, 'game');
+  assert.deepEqual(s.plan[3], { activity: 'task', target: 'practice-report' });
   assert.equal(
     transition(s, { type: 'plan', index: 0, activity: 'skip' }).plan[0].activity,
     'skip',

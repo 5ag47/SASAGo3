@@ -2,7 +2,6 @@ import { requireRule } from '../errors.js';
 import { activityLock } from '../senior-year.js';
 import { activities, courses } from '../catalog.js';
 import {
-  allowsDayActivity,
   allowsNightActivity,
   isUnassigned,
   lockedSlots,
@@ -73,7 +72,6 @@ export const campaignCommands = {
           s = { activity: 'study', target: state.courses[0] };
         if (s.activity === 'task' && state.tasks[s.target]?.status !== 'active')
           s = { activity: 'sleep', target: null };
-        if (!allowsDayActivity(i, s.activity)) s = { activity: 'skip', target: null };
         if (state.weekRun) state.weekRun.plan[i] = { ...resolvePlanSlot(s, i) };
         return { ...s };
       });

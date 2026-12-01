@@ -20,13 +20,20 @@ export default function Modal({ title, children, onClose, wide = false, variant,
       ref={ref}
       aria-labelledby={titleId}
       className={`modal ${wide ? 'wide' : ''} ${variant ? `game-modal game-modal--${variant}` : ''}`}
-      onCancel={e => { e.preventDefault(); onClose(); }}
-      onClick={e => { if (e.target === ref.current) onClose(); }}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose?.();
+      }}
+      onClick={(event) => {
+        if (event.target === ref.current) onClose?.();
+      }}
     >
       <div className="modal-inner">
         <header className="modal-heading">
           <h2 id={titleId}>{title}</h2>
-          <button className="icon-button" onClick={onClose} aria-label="닫기"><X size={21} /></button>
+          <button className="icon-button" disabled={!onClose} onClick={onClose} aria-label="닫기">
+            <X size={21} />
+          </button>
         </header>
         <div className="modal-body" tabIndex={variant ? 0 : undefined}>
           {children}

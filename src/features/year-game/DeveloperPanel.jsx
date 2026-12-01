@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { LAST_WEEK } from '../../domain/catalog.js';
 import { weekDate } from '../../domain/calendar-date.js';
-import { DEVELOPER_LAST_DATE, EDITABLE_STATS } from '../../domain/developer.js';
+import {
+  DEVELOPER_INTERVIEW_AT,
+  DEVELOPER_LAST_DATE,
+  EDITABLE_STATS,
+} from '../../domain/developer.js';
 import { developerTime, gameClockPosition } from '../../domain/game-time.js';
 import './developer.css';
 
@@ -10,7 +14,13 @@ export default function DeveloperPanel({ game, onProgress }) {
   const current = developerTime(state);
   const [at, setAt] = useState(current);
   const [time, setTime] = useState(current.slice(11));
-  const replay = Boolean(state.ending) || at < gameClockPosition(state);
+  const position = gameClockPosition(state);
+  const replay = Boolean(state.ending) || at < position;
+  const interviewPending = state.pending.includes('interview_day');
+  const replayInterview =
+    Boolean(state.ending) ||
+    DEVELOPER_INTERVIEW_AT < position ||
+    Object.hasOwn(state.choices, 'interview_day');
 
   async function advance(command) {
     const next = await send(command);
@@ -77,7 +87,25 @@ export default function DeveloperPanel({ game, onProgress }) {
           >
             {state.week > LAST_WEEK ? '최종 결과 보기' : '자동 진행하고 최종 결과 보기'}
           </button>
+          <button
+            className="subtle"
+            disabled={busy}
+            onClick={() =>
+              interviewPending
+                ? onProgress(state)
+                : advance({
+                    type: 'developer_advance',
+                    at: DEVELOPER_INTERVIEW_AT,
+                    replay: replayInterview,
+                  })
+            }
+          >
+            면접 테스트
+          </button>
         </div>
+        {!interviewPending && replayInterview && (
+          <small>면접 테스트를 누르면 테스트 저장을 처음부터 면접일까지만 다시 진행해요.</small>
+        )}
       </section>
       <section className="developer-clock-settings">
         <h3>배경 시각</h3>
