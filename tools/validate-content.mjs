@@ -6,6 +6,7 @@ import {
   courses,
   events,
   items,
+  ITEM_ICONS,
   MAJORS,
   REQUIRED,
   roles,
@@ -235,6 +236,7 @@ for (const activity of Object.values(activities)) {
 }
 for (const item of Object.values(items)) {
   assert.ok(item.price > 0);
+  assert.ok(ITEM_ICONS.includes(item.icon), `unknown item icon: ${item.icon}`);
   effects(item.effect);
 }
 for (const major of Object.values(MAJORS))

@@ -25,7 +25,11 @@ export default function ActivityReplay({ actions = [], character = 'boy' }) {
         </small>
         <h3>{activityName(a.activity)}</h3>
         <strong className={`activity-outcome ${a.outcome ?? 'success'}`}>
-          {a.outcome === 'failure' ? 'FAIL · 예정 활동 미진행' : 'SUCCESS · 활동 완료'}
+          {a.outcome === 'failure'
+            ? 'FAIL · 예정 활동 미진행'
+            : a.outcome === 'rest'
+              ? 'REST · 쉬어 가기'
+              : 'SUCCESS · 활동 완료'}
         </strong>
         {a.note && <small className="activity-note">{publicText(a.note)}</small>}
         <p>

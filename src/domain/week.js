@@ -336,7 +336,8 @@ function executeSlot(state) {
     note,
     before: slotBefore,
     beforeCourses: courseBefore,
-    outcome: id === slot.activity && id !== 'skip' ? 'success' : 'failure',
+    // A planned morning skip is the player's choice, not a failed activity.
+    outcome: id !== slot.activity ? 'failure' : id === 'skip' ? 'rest' : 'success',
   });
 }
 export function finishRunTask(state, task) {

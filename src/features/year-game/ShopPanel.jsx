@@ -1,6 +1,32 @@
-import { BookOpen, Coffee, Cookie, Milk, Pill, ShoppingBag } from 'lucide-react';
-import { effectText, items } from '../../domain/catalog.js';
-const ICONS = { book: BookOpen, coffee: Coffee, cookie: Cookie, milk: Milk, pill: Pill };
+import {
+  Apple,
+  BookOpen,
+  Coffee,
+  Cookie,
+  CupSoda,
+  Milk,
+  Mouse,
+  Pill,
+  ShoppingBag,
+  Soup,
+  Zap,
+} from 'lucide-react';
+import { effectText, items, ITEM_ICONS } from '../../domain/catalog.js';
+const ICON_VIEWS = {
+  book: BookOpen,
+  coffee: Coffee,
+  cookie: Cookie,
+  milk: Milk,
+  pill: Pill,
+  cup: CupSoda,
+  zap: Zap,
+  soup: Soup,
+  apple: Apple,
+  mouse: Mouse,
+};
+// Every key in ITEM_ICONS must have a view here; an unknown key falls back to the bag
+// instead of crashing the whole screen.
+const ICONS = Object.fromEntries(ITEM_ICONS.map((key) => [key, ICON_VIEWS[key] ?? ShoppingBag]));
 export default function ShopPanel({ state, busy, onBuy }) {
   return (
     <>
@@ -18,7 +44,7 @@ export default function ShopPanel({ state, busy, onBuy }) {
       </p>
       <div className="shop-list">
         {Object.entries(items).map(([id, item]) => {
-          const Icon = ICONS[item.icon];
+          const Icon = ICONS[item.icon] ?? ShoppingBag;
           return (
             <article key={id}>
               <span className={`shop-icon ${item.icon}`}>

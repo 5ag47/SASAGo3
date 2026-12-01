@@ -110,6 +110,14 @@ test('failed study applications exclude only that team and preserve another choi
     assert.ok(choiceOptions(state, 'winter_study').some((o) => o.id === 'friends'));
   } else assert.equal(state.group, 'focused');
 });
+test('a planned morning skip is shown as rest, not as a failed activity', () => {
+  const state = fill(ready(), 'sleep');
+  state.plan[0] = { activity: 'skip', target: null };
+  state.plan[1] = { activity: 'study', target: 'linear_algebra' };
+  const actions = resolveWeek(state).history[0].actions;
+  assert.equal(actions.find((a) => a.index === 0).outcome, 'rest');
+  assert.equal(actions.find((a) => a.index === 1).outcome, 'success');
+});
 test('a math study slot automatically checks off the first tutorial task', () => {
   const state = fill(ready(), 'sleep');
   state.plan[0] = { activity: 'study', target: 'linear_algebra' };

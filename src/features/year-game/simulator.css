@@ -519,7 +519,33 @@ button.primary:hover:not(:disabled) {
 }
 .preset-buttons {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+}
+.preset-buttons > b {
+  font-size: 17px;
+  color: #1f3f73;
+  margin-right: 4px;
+}
+.preset-buttons button.saved {
+  background: #fff4d6;
+  color: #7a5200;
+  border-color: #e0b85a;
+}
+.palette-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed #b9c9e0;
+}
+.palette-chips button {
+  padding: 7px 11px;
+  font-size: 14px;
+  background: #eef4ea;
+  color: #2f5a3a;
 }
 .preset-buttons button {
   display: flex;
@@ -802,6 +828,9 @@ button.primary:hover:not(:disabled) {
 }
 .activity-outcome.failure {
   color: #a8433c;
+}
+.activity-outcome.rest {
+  color: #3f7a52;
 }
 .replay-delta,
 .delta-chip {

@@ -39,6 +39,20 @@ export {
   assignments,
   assignmentEvents,
 };
+// Icon keys an item in data/items.json may use. The shop maps each key to a picture;
+// content validation rejects any other value so a typo cannot crash the shop screen.
+export const ITEM_ICONS = Object.freeze([
+  'book',
+  'coffee',
+  'cookie',
+  'milk',
+  'pill',
+  'cup',
+  'zap',
+  'soup',
+  'apple',
+  'mouse',
+]);
 export const MAJORS = {
   math: {
     name: '수학',

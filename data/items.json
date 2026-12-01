@@ -55,7 +55,7 @@
     "effect": {
       "stress": -4
     },
-    "icon": "☕"
+    "icon": "cup"
   },
   "monster": {
     "name": "몬스터",
@@ -65,7 +65,7 @@
       "stress": -5,
       "hp": -2
     },
-    "icon": "☕"
+    "icon": "zap"
   },
   "ramen": {
     "name": "라면",
@@ -75,7 +75,7 @@
       "stress": -6,
       "hp": -1
     },
-    "icon": "☕"
+    "icon": "soup"
   },
   "fruit": {
     "name": "과일",
@@ -84,7 +84,7 @@
     "effect": {
       "hp": 6
     },
-    "icon": "☕"
+    "icon": "apple"
   },
   "mouse": {
     "name": "마우스",
@@ -94,6 +94,6 @@
       "science": 3,
       "stress": -3
     },
-    "icon": "☕"
+    "icon": "mouse"
   }
 }
