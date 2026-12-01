@@ -15,7 +15,7 @@ import { calendarTiming } from './calendar-date.js';
 import { activityLock } from './senior-year.js';
 import { deliverClassmateNews } from './classmates.js';
 import { effectMap, scenarioScore } from './scenarios.js';
-import { buildPreset } from './auto-plan.js';
+import { emptyPlan } from './auto-plan.js';
 export { notice } from './notifications.js';
 export function beginWeek(state) {
   announceChapters(state);
@@ -57,7 +57,7 @@ export function beginWeek(state) {
     if (activityLock(state, slot.activity)) return { activity: 'sleep', target: null };
     return slot;
   });
-  state.plan = buildPreset(state);
+  state.plan = emptyPlan(state);
 }
 
 export function dispatchDayEvents(state, day, phase = 'start', definitions = events) {

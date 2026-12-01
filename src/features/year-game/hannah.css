@@ -3,7 +3,7 @@
 }
 .game-window button,
 .game-window select {
-  font-size: 15px;
+  font-size: 16px;
 }
 .condition-card {
   min-width: 250px;
@@ -14,7 +14,7 @@
   font-size: 18px;
 }
 .stat-list.compact .stat-line {
-  font-size: 15px;
+  font-size: 16px;
   min-height: 29px;
 }
 .stat-list.compact .progress-track {
@@ -31,7 +31,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 15px;
 }
 .campaign-planner select {
   min-width: 0;
@@ -74,7 +74,7 @@
   padding: 4px 7px;
 }
 .notification-dot {
-  font-size: 11px;
+  font-size: 14px;
   color: white;
   font-style: normal;
   text-align: center;
@@ -205,16 +205,16 @@
     min-width: 0;
   }
   .game-window {
-    font-size: 15px;
+    font-size: 16px;
   }
   .campaign-planner select {
-    font-size: 14px;
+    font-size: 15px;
   }
   .story-dialogue {
     font-size: 17px;
   }
   .stat-list.compact .stat-line {
-    font-size: 14px;
+    font-size: 15px;
   }
   .christmas .scene::after {
     left: 40%;
@@ -233,7 +233,7 @@
 .result-reason {
   display: block;
   margin-top: 6px;
-  font-size: 13px;
+  font-size: 15px;
   color: #59675c;
 }
 
@@ -271,12 +271,12 @@
   padding: 10px;
   background: #e7e6ef;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .night-overview select {
   max-width: 100%;
   min-width: 0;
-  font-size: 12px;
+  font-size: 14px;
   border-radius: 5px;
   padding: 6px 2px;
 }

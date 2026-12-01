@@ -9,6 +9,8 @@ import './features/year-game/immersive.css';
 import './features/year-game/hud.css';
 import './features/year-game/tutorial.css';
 import './features/year-game/simulator.css';
+import './styles/design-system.css';
+import './features/year-game/lobby.css';
 
 installErrorLogging();
 installGameInputPolicy();

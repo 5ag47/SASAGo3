@@ -50,7 +50,7 @@ export default function SchoolRecordPanel({ state }) {
           </tbody>
         </table>
       ) : (
-        <p>완료한 교과 활동이 쌓이면 여기에 기록됩니다.</p>
+        <p>아직 기록 없음</p>
       )}
     </details>
   );

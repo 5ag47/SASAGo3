@@ -21,7 +21,7 @@
 .calendar-grid > b {
   text-align: center;
   padding: 9px 0;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 500;
   background: var(--sasa-cream);
   border-right: 1px solid var(--sasa-line);
@@ -52,7 +52,7 @@
   place-items: center;
   width: 23px;
   height: 23px;
-  font-size: 12px;
+  font-size: 14px;
   margin-bottom: 4px;
 }
 .calendar-grid > button[data-today='true'] > span {
@@ -65,7 +65,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-size: 9px;
+  font-size: 13px;
   margin-bottom: 3px;
   padding: 2px 3px;
   background: var(--sasa-blue);
@@ -78,7 +78,7 @@
   background: var(--sasa-sand);
 }
 .calendar-grid em {
-  font-size: 9px;
+  font-size: 13px;
   font-style: normal;
 }
 .calendar-grid i {
@@ -100,7 +100,7 @@
   font-size: 16px;
 }
 .calendar-day-detail h3 small {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 400;
 }
 .calendar-day-detail article {
@@ -114,16 +114,16 @@
 }
 .calendar-day-detail article b {
   font-weight: 500;
-  font-size: 13px;
+  font-size: 15px;
 }
 .calendar-day-detail article p {
   margin: 5px 0 0;
-  font-size: 12px;
+  font-size: 14px;
 }
 .calendar-day-detail article small {
   display: block;
   color: var(--sasa-muted);
-  font-size: 11px;
+  font-size: 14px;
   margin-top: 5px;
 }
 .calendar-day-detail summary {
@@ -154,7 +154,7 @@
   box-shadow: var(--sasa-shadow);
 }
 .tutorial-guide p {
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.7;
   margin: 10px 0;
 }
@@ -163,7 +163,7 @@
   justify-content: space-between;
 }
 .tutorial-guide button {
-  font-size: 11px;
+  font-size: 14px;
   padding: 5px;
   color: var(--sasa-navy);
 }
@@ -188,12 +188,12 @@
     font-size: 17px;
   }
   .calendar-grid small {
-    font-size: 8px;
+    font-size: 13px;
   }
   .run-resume {
     left: 15px;
     right: 15px;
-    font-size: 12px;
+    font-size: 14px;
     bottom: 10px;
   }
 }

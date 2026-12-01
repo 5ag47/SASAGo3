@@ -1,0 +1,108 @@
+.ds-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ds-settings-group {
+  padding: 14px 16px;
+  border-radius: var(--r-l, 16px);
+  background: #fff;
+  border: 2px solid #e2d6bf;
+}
+.ds-settings-group h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: var(--ink-2, #46516a);
+}
+.ds-row {
+  display: grid;
+  grid-template-columns: 90px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+}
+.ds-row + .ds-row {
+  border-top: 2px dashed #eee3cf;
+}
+.ds-row:has(> .ds-switch) {
+  grid-template-columns: 1fr auto;
+}
+.ds-row label,
+.ds-row-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px !important;
+  font-weight: 700;
+  color: var(--ink, #2b3448);
+}
+.ds-row input:not([type='range']) {
+  min-height: 44px;
+  font-size: 17px;
+  padding: 0 12px;
+  border: 2px solid var(--ink, #2b3448);
+  border-radius: var(--r-m, 12px);
+  background: #fff;
+}
+.ds-row input[type='range'] {
+  width: 100%;
+  accent-color: var(--navy, #3c5a8c);
+}
+.ds-value {
+  min-width: 48px;
+  text-align: right;
+  font-size: 17px;
+}
+.ds-switch {
+  position: relative;
+  width: 58px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid var(--ink, #2b3448);
+  border-radius: 999px;
+  background: #d9d2c3;
+  box-shadow: inset 0 2px 0 rgb(0 0 0 / 10%);
+  transition: background 0.15s;
+}
+.ds-switch i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--ink, #2b3448);
+  transition: transform 0.15s;
+}
+.ds-switch.on {
+  background: var(--navy, #3c5a8c);
+}
+.ds-switch.on i {
+  transform: translateX(26px);
+}
+.ds-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.ds-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px !important;
+}
+.ds-settings button.ds-danger {
+  font-size: 17px;
+  font-weight: 800;
+  padding: 9px 16px;
+  color: #fff;
+  background: var(--bad, #a8352b);
+  border: 2px solid var(--ink, #2b3448);
+  border-radius: var(--r-m, 12px);
+  box-shadow: 0 3px 0 var(--ink, #2b3448);
+}
+.ds-settings .developer-entry {
+  align-self: center;
+}

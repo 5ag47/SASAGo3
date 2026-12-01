@@ -9,12 +9,12 @@
   height: 43px;
 }
 .game-hud .window-toolbar b {
-  font-size: 13px;
+  font-size: 15px;
 }
 .world-time {
   color: #c3d1d8;
-  font-family: Arial, sans-serif;
-  font-size: 11px;
+  font-family: inherit;
+  font-size: 14px;
   border-left: 1px solid #8495a6;
   margin-left: 8px;
   padding-left: 15px;
@@ -52,7 +52,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
+  font-size: 13px;
   color: #758669;
   padding: 7px 0 7px 8px;
   margin-left: auto;
@@ -62,7 +62,7 @@
 }
 .game-hud .planner-days > button {
   min-height: 43px;
-  font-size: 12px;
+  font-size: 14px;
   color: #6e8261;
 }
 .game-hud .session-cards {
@@ -78,16 +78,16 @@
   transform: translateY(-1px);
 }
 .game-hud .session-label > b {
-  font-size: 13px;
+  font-size: 15px;
   color: #4b6473;
 }
 .game-hud .session-label > small {
-  font-size: 10px;
+  font-size: 13px;
   color: #7b8a78;
 }
 .game-hud .session-time {
   color: #6a7f70;
-  font-size: 12px;
+  font-size: 14px;
 }
 .game-hud .session-time small {
   color: #82917b;
@@ -118,7 +118,7 @@
   min-height: 49px;
 }
 .game-hud .start-week > span {
-  font-size: 14px;
+  font-size: 15px;
 }
 .game-hud .scene-left {
   top: 10px;
@@ -141,7 +141,7 @@
   transform: none;
 }
 .game-hud .compact .stat-line {
-  font-size: 12px;
+  font-size: 14px;
   grid-template-columns: 4em minmax(0, 1fr) 2.2em;
   gap: 0.5em;
 }
@@ -157,7 +157,7 @@
 }
 .game-hud .paper-task b {
   color: #56694e;
-  font-size: 12px;
+  font-size: 14px;
 }
 .game-hud .paper-task small {
   color: #839175;
@@ -167,10 +167,10 @@
   text-align: right;
   margin-top: 7px;
   color: #708962;
-  font-size: 9px;
+  font-size: 13px;
 }
 .fatigue-tag {
-  font-size: 9px;
+  font-size: 13px;
   color: #af7767;
   background: #f7e9e0;
   border-radius: 3px;
@@ -186,7 +186,7 @@
 }
 .game-hud .game-menu nav > button {
   color: #5b7556;
-  font-size: 11px;
+  font-size: 14px;
 }
 .game-hud .game-menu nav > .mobile-more-button {
   display: none;
@@ -196,11 +196,11 @@
 }
 .game-hud .wallet b {
   font-size: 20px;
-  font-family: Arial, sans-serif;
+  font-family: inherit;
   font-weight: 500;
 }
 .game-hud .wallet small {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 400;
 }
 .weekly-overview {
@@ -215,7 +215,7 @@
   gap: 8px;
 }
 .weekly-overview h3 {
-  font-size: 12px;
+  font-size: 14px;
   color: #71865e;
   text-align: center;
   padding: 8px 0;
@@ -232,17 +232,17 @@
   border: 1px solid #d4dfc9;
 }
 .weekly-overview small {
-  font-size: 9px;
+  font-size: 13px;
   color: #7a8d6b;
 }
 .weekly-overview b {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.7;
   word-break: keep-all;
 }
 .weekly-overview em {
-  font-size: 9px;
+  font-size: 13px;
   color: #7c8f6d;
   font-style: normal;
   line-height: 1.7;
@@ -265,13 +265,13 @@
 }
 .pending-notices b {
   display: block;
-  font-size: 13px;
+  font-size: 15px;
   color: #64814f;
   font-weight: 500;
 }
 .pending-notices small {
   display: block;
-  font-size: 10px;
+  font-size: 13px;
   color: #8a9e77;
   margin-top: 7px;
 }
@@ -281,12 +281,12 @@
 .stat-change-table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 12px;
+  font-size: 14px;
   margin: 18px 0;
 }
 .stat-change-table th {
   color: #859577;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 400;
   background: #f2f6e9;
   text-align: left;
@@ -298,7 +298,7 @@
   color: #627757;
 }
 .stat-change-table td:nth-child(2) {
-  font-family: Arial, sans-serif;
+  font-family: inherit;
   color: #84917c;
 }
 .stat-change-table th:last-child,
@@ -306,10 +306,10 @@
   text-align: right;
 }
 .stat-change-table .delta {
-  font-size: 13px;
+  font-size: 15px;
 }
 .result-messages summary {
-  font-size: 11px;
+  font-size: 14px;
   color: #7c906b;
   cursor: pointer;
   margin-bottom: 10px;
@@ -325,18 +325,18 @@
   margin-top: 5px;
 }
 .action-deltas > span {
-  font-size: 9px;
+  font-size: 13px;
   color: #7b8e6b;
 }
 .action-deltas .delta {
-  font-size: 10px;
+  font-size: 13px;
 }
 .activity-detail {
   padding: 13px;
   margin: 17px 0;
   background: #f3f6eb;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 14px;
   color: #7c906b;
 }
 .activity-detail summary {
@@ -353,17 +353,17 @@
 }
 @media (max-width: 1100px) and (min-width: 721px) {
   .game-hud .paper-task b {
-    font-size: 10px;
+    font-size: 13px;
   }
   .game-hud .compact .stat-line {
-    font-size: 10px;
+    font-size: 13px;
   }
   .game-hud .game-menu nav {
     gap: 20px;
   }
   .game-hud .game-menu nav > button {
     min-width: 40px;
-    font-size: 10px;
+    font-size: 13px;
   }
 }
 @media (max-width: 720px) {
@@ -377,10 +377,10 @@
     margin-bottom: 12px;
   }
   .game-hud .window-toolbar b {
-    font-size: 10px;
+    font-size: 13px;
   }
   .world-time {
-    font-size: 9px;
+    font-size: 13px;
     margin-left: 0;
     padding-left: 9px;
   }
@@ -397,10 +397,10 @@
     top: 10px;
   }
   .game-hud .paper-task b {
-    font-size: 10px;
+    font-size: 13px;
   }
   .game-hud .compact .stat-line {
-    font-size: 10px;
+    font-size: 13px;
   }
   .game-hud .planner-panel {
     background: #fffdf4;
@@ -420,7 +420,7 @@
     gap: 9px;
   }
   .game-hud .game-menu nav > button {
-    font-size: 9px;
+    font-size: 13px;
   }
   .game-hud .game-menu nav > .extra-nav {
     display: none;
@@ -429,10 +429,10 @@
     display: flex;
   }
   .game-hud .wallet b {
-    font-size: 14px;
+    font-size: 15px;
   }
   .game-hud .wallet small {
-    font-size: 8px;
+    font-size: 13px;
   }
 }
 @media (max-width: 600px) {
@@ -451,7 +451,7 @@
     padding: 9px 5px;
   }
   .weekly-overview h3 {
-    font-size: 11px;
+    font-size: 14px;
   }
 }
 @media (max-height: 700px) {
@@ -489,7 +489,7 @@
   border-radius: 6px;
   background: var(--sasa-green);
   color: #6f8569;
-  font-size: 9px;
+  font-size: 13px;
 }
 .week-forecast > b {
   font-weight: 550;
@@ -524,7 +524,7 @@
   display: block;
   margin: 4px 0 6px;
   color: var(--sasa-navy);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 /* Integrated lobby: ag_test character scale and test_dy solid controls. */
@@ -564,7 +564,7 @@
   padding: 12px 16px;
   max-width: 260px;
   margin-bottom: 14px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
   box-shadow: var(--sasa-shadow);
 }
@@ -615,7 +615,7 @@
   width: auto;
 }
 .enrollment-lock-note {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--sasa-ink);
   margin: 16px 0;
 }
@@ -627,7 +627,7 @@
     height: min(39dvh, 300px);
   }
   .lobby-speech {
-    font-size: 11px;
+    font-size: 14px;
     max-width: 170px;
     padding: 9px 11px;
   }

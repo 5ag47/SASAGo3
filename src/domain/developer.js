@@ -1,3 +1,4 @@
+import { buildPreset } from './auto-plan.js';
 import { dateWeek, weekDate } from './calendar-date.js';
 import { LAST_WEEK, STATS } from './catalog.js';
 import { createGame } from './commands/profile.js';
@@ -64,7 +65,13 @@ function advanceTo(state, at, replay) {
     '이미 지난 일시는 처음부터 다시 진행해 확인하세요.',
   );
 
-  while (state.week < target.week) state = resolveWeek(state, { automatic: true });
+  // Untouched weeks are played with the balanced preset so test endings resemble real play.
+  const fill = (s) => {
+    if (s.plan.every((slot) => ['free', 'skip'].includes(slot.activity) || slot.fixed))
+      s.plan = buildPreset(s, 'balanced');
+    return s;
+  };
+  while (state.week < target.week) state = resolveWeek(fill(state), { automatic: true });
   const slots = SESSION_TIMES.filter((session) => session <= time).length;
   if (state.week <= LAST_WEEK && (state.weekRun || target.day > 0 || slots > 0)) {
     const until = {
@@ -72,7 +79,7 @@ function advanceTo(state, at, replay) {
       cursor: target.day * SESSION_TIMES.length + slots,
       afterNight: time >= EXTENSION_TIME,
     };
-    state = resolveWeek(state, { automatic: true, until });
+    state = resolveWeek(fill(state), { automatic: true, until });
   }
   setClock(state, time);
   return state;

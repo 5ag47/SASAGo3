@@ -49,7 +49,7 @@ export function choiceOptions(state, id) {
         .map(([key, group]) => ({
           id: key,
           label: group.name,
-          detail: `참여 한 칸: ${effectText(group.effect)} · 합류 ${Math.round(group.chance * 100)}%`,
+          detail: `${effectText(group.effect)} · 합류 ${group.chance >= 0.95 ? '확실' : group.chance >= 0.7 ? '쉬움' : group.chance >= 0.4 ? '보통' : '어려움'}`,
         })),
       { id: 'solo', label: '혼자 공부한다', detail: '스터디에 가입하지 않습니다.' },
     ];

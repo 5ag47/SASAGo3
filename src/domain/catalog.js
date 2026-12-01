@@ -189,8 +189,16 @@ export function choiceDeadline(id) {
   return Math.min(40, calendarTiming(`event:${id}`, original).week + deadline - original);
 }
 export function effectText(effect = {}) {
-  return Object.entries(effect)
-    .filter(([key]) => !['focus', 'writing', 'speech', 'charm'].includes(key))
-    .map(([key, value]) => `${STATS[key]?.name ?? key} ${value > 0 ? '▲' : '▼'}${Math.abs(value)}`)
-    .join(' · ');
+  return (
+    Object.entries(effect)
+      .filter(([key]) => !['focus', 'writing', 'speech', 'charm'].includes(key))
+      .filter(([, value]) => value !== 0)
+      // The plan shows direction with triangles, not exact numbers (▲ small · ▲▲ medium · ▲▲▲ large).
+      .map(([key, value]) => {
+        const size = Math.abs(value);
+        const count = size >= 8 ? 3 : size >= 3 ? 2 : 1;
+        return `${(STATS[key]?.name ?? key).replace(' 능력', '')} ${(value > 0 ? '▲' : '▼').repeat(count)}`;
+      })
+      .join(' · ')
+  );
 }

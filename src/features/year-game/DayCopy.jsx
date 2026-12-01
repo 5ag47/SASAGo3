@@ -65,7 +65,7 @@ export default function DayCopy({ state, busy, onCopy, sourceDay }) {
               )}
             </div>
           </fieldset>
-          <p>고정 수업·행사가 있는 칸은 복사하지 않습니다.</p>
+          <p>고정 칸은 제외</p>
           <button
             className="primary full"
             disabled={busy || !count || closed}

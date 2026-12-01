@@ -19,7 +19,7 @@ export default function TaskBoard({ state, onAssign, onPlay, focusTask }) {
     .sort((a, b) => a.deadline - b.deadline);
   return (
     <>
-      <p className="dialog-lead">자습시간을 배정하면 한 주를 진행할 때 자동으로 작업합니다.</p>
+      <p className="dialog-lead">자습 칸에 넣으면 그 시간에 진행</p>
       <div className="filter-tabs">
         {[
           ['active', '진행 중'],

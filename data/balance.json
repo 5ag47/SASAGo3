@@ -3,7 +3,7 @@
     "academicRate": 0.3,
     "academicPower": 1.8,
     "academicFloor": 0.1,
-    "socialRate": 0.6,
+    "socialRate": 0.4,
     "socialScale": 120,
     "socialFloor": 0.15,
     "courseRate": 0.65,
@@ -17,13 +17,13 @@
     "longProjectSlots": 2
   },
   "exams": {
-    "base": 52,
-    "abilityWeight": 0.5,
+    "base": 50,
+    "abilityWeight": 0.62,
     "hardChance": 0.1,
-    "hardPenalty": -12,
-    "easyBonus": 6,
-    "normalSpread": 8,
-    "introRelief": 8,
+    "hardPenalty": -8,
+    "easyBonus": 4,
+    "normalSpread": 6,
+    "introRelief": 9,
     "reliefEnds": 25
   },
   "projects": {
@@ -43,14 +43,54 @@
       "kaist_postech": 80,
       "korea_university": 74
     },
-    "csatGrades": [88, 80, 72, 64, 56, 48, 40, 32],
+    "csatGrades": [
+      88,
+      80,
+      72,
+      64,
+      56,
+      48,
+      40,
+      32
+    ],
     "csatAbilityWeight": 0.55,
     "csatPrepGain": 1.5,
     "csatPrepCap": 50,
     "csatMinimum": {
       "korea_university": 3
     },
-    "regularGrade": 2
+    "regularGrade": 2,
+    "snuFirstRound": {
+      "note": "게임용 추정치. 영재학교 4.3 만점 누적 학점 기준 1차(서류) 컷. 해마다 ±0.05 변동.",
+      "yearShift": 0.05,
+      "cutoffs": {
+        "수리과학부": 3.95,
+        "수의대": 3.95,
+        "화학생물공학부": 3.85,
+        "전기정보공학부": 3.9,
+        "기계공학부": 3.7,
+        "컴퓨터공학부": 3.85,
+        "통계학과": 3.65,
+        "물리천문학부": 3.7,
+        "화학부": 3.7,
+        "생명과학부": 3.65,
+        "항공우주공학과": 3.55,
+        "첨단융합학부": 3.6,
+        "재료공학부": 3.55,
+        "수학교육과": 3.5,
+        "과학교육과": 3.45,
+        "농생대": 3.3,
+        "조선해양공학과": 3.35,
+        "원자핵공학과": 3.4,
+        "에너지자원공학과": 3.35,
+        "산업공학과": 3.45,
+        "지구환경과학과": 3.4
+      }
+    },
+    "classGpa": {
+      "mean": 3.55,
+      "spread": 0.35
+    }
   },
   "weekly": {
     "healthCost": 6,

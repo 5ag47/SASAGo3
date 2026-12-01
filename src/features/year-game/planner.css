@@ -1,0 +1,442 @@
+/* 자습 신청: paint the week, see the weekend outlook. */
+.planner2 {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--ui-ink, #1d3350);
+  user-select: none;
+}
+.planner2-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #fff7e2;
+  border: 2px solid #e2c27a;
+  border-radius: 14px;
+}
+.planner2-presets > b {
+  font-size: 17px;
+  color: #7a5412;
+  margin-right: 4px;
+}
+.preset-chip {
+  display: inline-flex;
+  border: 2px solid #2456ac;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #fff;
+}
+.preset-chip button {
+  padding: 8px 16px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #183e74;
+}
+.preset-chip button:hover:not(:disabled) {
+  background: #e6efff;
+}
+.preset-chip .preset-save {
+  padding: 8px 11px;
+  border-left: 1px solid #b9cbeb;
+  color: #2456ac;
+}
+.preset-empty {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 2px dashed #c8a65a;
+  border-radius: 999px;
+  color: #7a5412;
+  font-size: 15px;
+  font-weight: 600;
+  background: #fffdf6;
+}
+.preset-clear {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  color: #6a4b4b;
+  background: #fbeeee;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.planner2-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 20px;
+  align-items: start;
+}
+.planner2-grid {
+  display: grid;
+  grid-template-columns: 58px repeat(7, minmax(0, 1fr));
+  grid-template-rows: 44px repeat(3, 96px) 76px;
+  gap: 6px;
+  touch-action: none;
+}
+.planner2-row {
+  display: contents;
+}
+.planner2-day,
+.planner2-time {
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  font-size: 17px;
+  font-weight: 800;
+  color: #183e74;
+  background: #dfe9f8;
+}
+.planner2-time {
+  background: transparent;
+  font-size: 16px;
+}
+.planner2-time.morning {
+  color: #3e6b3b;
+}
+.planner2-time.night {
+  color: #4b4383;
+}
+.planner2-day:hover:not(:disabled),
+.planner2-time:hover:not(:disabled) {
+  background: #c9daf3;
+}
+.planner2 .planner2-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background: #eef3fb;
+  color: #1d3350;
+  font-size: 15px;
+  font-weight: 700;
+  opacity: 1;
+  line-height: 1.2;
+  transition:
+    transform 0.08s,
+    box-shadow 0.12s,
+    background 0.12s;
+}
+.planner2-cell span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-align: center;
+  word-break: keep-all;
+  max-width: 100%;
+}
+.planner2-cell:hover:not(:disabled) {
+  box-shadow: 0 0 0 2px #2456ac inset;
+}
+.planner2-cell:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.planner2-cell.blue {
+  background: #dce8fb;
+  border-color: #a9c3ec;
+}
+.planner2-cell.purple {
+  background: #ece3f7;
+  border-color: #c7b2e4;
+}
+.planner2-cell.sage {
+  background: #e1efdd;
+  border-color: #b3d1aa;
+}
+.planner2-cell.sand {
+  background: #f6ecd6;
+  border-color: #e0cb9b;
+}
+.planner2-cell.rose {
+  background: #f9e1df;
+  border-color: #e9b7b2;
+}
+.planner2-cell.is-empty {
+  background: #fbfcfe;
+  border: 2px dashed #c4cfdf;
+  color: #9aa7b8;
+  font-weight: 500;
+}
+.planner2-cell.is-fixed {
+  cursor: default;
+  opacity: 1;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 6px,
+    rgb(24 62 116 / 6%) 6px 12px
+  );
+}
+.planner2-cell.is-fixed small {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  font-size: 11px;
+  color: #51627a;
+}
+.planner2-cell.is-blocked {
+  opacity: 0.38;
+  filter: grayscale(0.6);
+}
+
+.planner2-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.planner2-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: #e5ecf6;
+  border-radius: 12px;
+}
+.planner2-tabs button {
+  position: relative;
+  padding: 8px 0;
+  border-radius: 9px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #44597a;
+}
+.planner2-tabs button[aria-selected='true'] {
+  background: #2456ac;
+  color: #fff;
+}
+.planner2-tabs em {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e05a47;
+}
+.planner2-brushes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 238px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.planner2-brushes > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 2px solid #d6dfec;
+  background: #fff;
+  text-align: left;
+  color: #1d3350;
+  flex: none;
+}
+.planner2-brushes > button.active {
+  border-color: #2456ac;
+  background: #eaf1ff;
+  box-shadow: 0 2px 0 #2456ac;
+}
+.planner2-brushes > button > span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.planner2-brushes b {
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.planner2-brushes small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.planner2-brushes small i,
+.outlook-row em {
+  font-style: normal;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+.planner2-brushes .up,
+.outlook-row em.up {
+  color: #1f6b3a;
+  background: #def3e3;
+}
+.planner2-brushes .down,
+.outlook-row em.down {
+  color: #a3322a;
+  background: #fbe3e0;
+}
+.planner2-brushes .warn {
+  color: #8a5300;
+  background: #fff0cc;
+}
+.planner2-brushes .eraser {
+  color: #6b6b6b;
+}
+.planner2-none {
+  color: #6b7a8f;
+  font-size: 15px;
+  margin: 8px;
+}
+
+.planner2-outlook {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f4f7fc;
+  border: 2px solid #cfdbec;
+}
+.planner2-outlook h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #183e74;
+}
+.planner2-outlook .strain {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #e05a47;
+  color: #fff;
+  font-size: 13px;
+  animation: planner-pulse 1.4s ease-in-out infinite;
+}
+@keyframes planner-pulse {
+  50% {
+    transform: scale(1.06);
+  }
+}
+.outlook-row {
+  display: grid;
+  grid-template-columns: 58px 1fr 32px 52px;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  font-size: 14px;
+}
+.outlook-row span {
+  font-weight: 700;
+  color: #34465f;
+}
+.outlook-bar {
+  height: 9px;
+  border-radius: 9px;
+  background: #e1e7f0;
+  overflow: hidden;
+}
+.outlook-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  transition: width 0.25s ease;
+}
+.outlook-row b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: #1d3350;
+}
+.outlook-row em {
+  text-align: center;
+  color: #6b7a8f;
+  font-variant-numeric: tabular-nums;
+}
+.outlook-notes {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 0 !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+}
+.outlook-notes span {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #fff0cc;
+  color: #7a5412;
+  font-weight: 700;
+}
+.planner2-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.planner2-footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  font-size: 17px;
+  font-weight: 800;
+  border-radius: 12px;
+}
+@media (max-width: 1100px) {
+  .planner2-body {
+    grid-template-columns: 1fr;
+  }
+}
+.outlook-row {
+  grid-template-columns: 58px 1fr 54px;
+}
+.outlook-bar {
+  position: relative;
+  height: 12px;
+  border: 2px solid var(--ink, #2b3448);
+  background: #efe7d6;
+  overflow: visible;
+}
+.outlook-bar u {
+  position: absolute;
+  top: -5px;
+  width: 3px;
+  height: 18px;
+  margin-left: -1px;
+  background: var(--ink, #2b3448);
+  border-radius: 2px;
+}
+.outlook-row em {
+  letter-spacing: -2px;
+  font-size: 12px;
+}
+.planner2-week {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 !important;
+  font-size: 15px !important;
+}
+.planner2-week b {
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--navy-deep);
+}
+.planner2-week span {
+  padding: 3px 10px;
+  border-radius: 8px;
+  border: 2px solid var(--ink, #2b3448);
+  background: var(--warn-bg, #fff0c4);
+  color: var(--ink, #2b3448);
+  font-weight: 700;
+}

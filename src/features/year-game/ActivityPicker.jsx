@@ -150,7 +150,6 @@ export default function ActivityPicker({ state, index, busy, onApply }) {
           {definition.cost ? ` · ${definition.cost.toLocaleString()}원` : ''}
           {definition.income ? ` · 용돈 +${definition.income.toLocaleString()}원` : ''}
         </p>
-        <small>현재 상태 기준 예상값 · 주중 상태·반복·학습 환경에 따라 달라집니다.</small>
       </details>
       <button
         className="primary full"

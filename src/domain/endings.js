@@ -43,7 +43,8 @@ export function bestOffer(state) {
   );
 }
 export function endingAvailable(state, id) {
-  if (id === 'leave') return true;
+  // 휴학 was removed (2026-12-01): kept only so older saves that ended that way still render.
+  if (id === 'leave') return false;
   if (state.week <= LAST_WEEK) return false;
   if (state.discipline >= 5 && state.choices.temptation === 'cheat') return id === 'prison';
   if (id === 'prison') return false;

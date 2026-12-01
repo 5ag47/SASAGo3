@@ -135,7 +135,7 @@ test('recovery restores health and reduces stress but weekly baseline is still l
   assert.ok(after.stats.stress < state.stats.stress);
   assert.ok(after.history[0].messages.some((m) => m.includes('정규수업·생활 부담')));
 });
-test('a new week refreshes the automatic plan without reassigning completed tasks', () => {
+test('a new week opens an empty form without reassigning completed tasks', () => {
   const state = fill(ready(), 'task', 'practice-report');
   const after = resolveWeek(state);
   assert.equal(after.tasks['practice-report'].status, 'completed');
@@ -145,7 +145,7 @@ test('a new week refreshes the automatic plan without reassigning completed task
       (slot) => slot.activity !== 'task' || after.tasks[slot.target]?.status === 'active',
     ),
   );
-  assert.ok(after.plan.some((slot) => slot.activity === 'study'));
+  assert.ok(after.plan.every((slot) => ['free', 'skip'].includes(slot.activity) || slot.fixed));
 });
 test('workload adds stress and a fatigue debuff applies to the following week', () => {
   const state = fill(ready(), 'study', 'linear_algebra');
@@ -192,7 +192,7 @@ test('overdue assignments expire once and create an incomplete project mark', ()
   assert.equal(after.tasks['project-2-general_physics'].status, 'expired');
   assert.ok(
     after.assessments.some(
-      (a) => a.course === 'general_physics' && a.kind === 'project' && a.score === 0,
+      (a) => a.course === 'general_physics' && a.kind === 'project' && a.score === 50,
     ),
   );
   const later = resolveWeek({ ...after, pending: [] });

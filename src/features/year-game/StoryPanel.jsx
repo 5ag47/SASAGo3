@@ -1,73 +1,108 @@
-import { useState } from 'react';
-import { ArrowRight, BookOpen } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { BookOpen, ChevronLeft, ChevronRight, FastForward } from 'lucide-react';
 import { availableChapters, chapterProgress, chapterText } from '../../domain/story.js';
+import { characterImage, roomImage } from '../../assets.js';
+import { isVacation } from '../../domain/senior-year.js';
 import './story.css';
+import WinterWindow from './WinterWindow.jsx';
 
-const actions = { tutorial: '자습 안내', tasks: '할 일 보기', admissions: '알림 확인' };
-export default function StoryPanel({ state, chapter, busy, onProgress, onNavigate, onClose }) {
+const actions = { tutorial: '시작하기', tasks: '할 일 보기', admissions: '알림 보기' };
+
+// Visual-novel scene: full screen, portrait, name plate, previous/next lines.
+export default function StoryPanel({
+  state,
+  chapter,
+  busy,
+  night = false,
+  onProgress,
+  onNavigate,
+  onClose,
+}) {
   const saved = chapterProgress(state, chapter.id);
-  const [replayPage, setReplayPage] = useState(0);
-  const index = saved.read ? replayPage : saved.page;
-  const page = chapter.pages[index],
-    last = index === chapter.pages.length - 1;
+  const furthest = saved.read ? chapter.pages.length - 1 : saved.page;
+  const [view, setView] = useState(saved.read ? 0 : saved.page);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!ref.current?.open) ref.current?.showModal();
+  }, []);
+  const index = Math.min(view, chapter.pages.length - 1);
+  const page = chapter.pages[index];
+  const last = index === chapter.pages.length - 1;
+  const speaker = page.speaker === '나' ? state.name : page.speaker;
+  const self = page.speaker === '나';
+  const narration = !page.speaker;
+
   async function finish(target) {
     if (!saved.read && !(await onProgress('skip'))) return;
     if (target) onNavigate(target === 'admissions' ? 'notices' : target);
     else onClose();
   }
   async function next() {
-    if (saved.read) setReplayPage((page) => page + 1);
-    else await onProgress('next');
+    if (last) return finish(chapter.action);
+    if (index < furthest || saved.read) return setView(index + 1);
+    if (await onProgress('next')) setView(index + 1);
   }
+  const vacation =
+    isVacation(Math.min(chapter.week ?? state.week, 40)) || /방학/.test(chapter.location);
   return (
-    <section className="story-scene">
-      <div className="story-location">
+    <dialog
+      ref={ref}
+      className={`vn-stage ${night ? 'is-night' : ''}`}
+      aria-label={chapter.title}
+      onCancel={(event) => event.preventDefault()}
+      style={{ '--vn-bg': `url("${roomImage(vacation, night)}")` }}
+    >
+      {(chapter.week ?? state.week) === 0 && <WinterWindow fixed={false} />}
+      <header className="vn-chapter">
         <BookOpen size={16} />
         <span>{chapter.location}</span>
-        <small>
+        <b>{chapter.title}</b>
+      </header>
+      <img
+        className={`vn-portrait ${self ? 'speaking' : 'listening'} ${narration ? 'hidden' : ''}`}
+        src={characterImage(state.character)}
+        alt=""
+        draggable={false}
+      />
+      <section
+        className={`vn-box ${narration ? 'narration' : ''}`}
+        onClick={busy ? undefined : next}
+      >
+        {speaker && <span className="vn-name">{speaker}</span>}
+        <p key={index} aria-live="polite">
+          {chapterText(state, page)}
+        </p>
+        <span className="vn-progress">
           {index + 1} / {chapter.pages.length}
-        </small>
-      </div>
-      <h2>{chapter.title}</h2>
-      <div className="story-dialogue" aria-live="polite" aria-atomic="true">
-        {page.speaker && <b>{page.speaker}</b>}
-        <p>{chapterText(state, page)}</p>
-      </div>
-      <div className="story-actions">
-        {last ? (
-          <>
-            <button className="primary" disabled={busy} onClick={() => finish(chapter.action)}>
-              {actions[chapter.action]} <ArrowRight size={16} />
-            </button>
-            <button className="subtle" disabled={busy} onClick={() => finish()}>
-              게임으로
-            </button>
-          </>
-        ) : (
-          <>
-            <button className="primary" disabled={busy} onClick={next}>
-              다음 <ArrowRight size={16} />
-            </button>
-            <button className="subtle" disabled={busy} onClick={() => finish()}>
-              넘기기
-            </button>
-          </>
+        </span>
+      </section>
+      <nav className="vn-controls" aria-label="대사 이동">
+        <button disabled={busy || index === 0} onClick={() => setView(index - 1)}>
+          <ChevronLeft size={18} /> 이전
+        </button>
+        <button className="vn-next" disabled={busy} onClick={next}>
+          {last ? (actions[chapter.action] ?? '닫기') : '다음'} <ChevronRight size={18} />
+        </button>
+        {!last && (
+          <button className="vn-skip" disabled={busy} onClick={() => finish()}>
+            <FastForward size={16} /> 건너뛰기
+          </button>
         )}
-      </div>
-    </section>
+      </nav>
+    </dialog>
   );
 }
 export function StoryLibrary({ state, onOpen }) {
   if (!onOpen) return null;
   return (
     <details className="story-library">
-      <summary>학교 이야기</summary>
+      <summary>지난 이야기</summary>
       <div>
         {availableChapters(state).map((chapter) => (
           <button key={chapter.id} onClick={() => onOpen(chapter.id)}>
             <BookOpen size={16} />
             <b>{chapter.title}</b>
-            <small>{chapterProgress(state, chapter.id).read ? '다시 읽기' : '이어서 읽기'}</small>
+            <small>{chapterProgress(state, chapter.id).read ? '다시 보기' : '이어 보기'}</small>
           </button>
         ))}
       </div>

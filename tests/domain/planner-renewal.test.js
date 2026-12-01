@@ -41,18 +41,20 @@ test('normal annual tasks have no mini-games, no extra course tasks, and one aca
   }
 });
 
-test('a new week assigns actual pending tasks, while completed targets are never repeated', () => {
+test('a new week opens an empty application form; presets still assign actual pending tasks', () => {
   const state = createGame(profile);
   state.week = 2;
   beginWeek(state);
-  assert.ok(state.plan.some((s) => s.activity === 'task' && s.target.startsWith('project-')));
-  const completed = state.plan.find((s) => s.activity === 'task').target;
-  state.tasks[completed].status = 'completed';
-  state.week = 3;
-  beginWeek(state);
-  assert.ok(!state.plan.some((s) => s.activity === 'task' && s.target === completed));
-  assert.ok(state.plan.some((s) => s.activity === 'sleep'));
-  assert.throws(() => transition(state, { type: 'plan', index: 1, activity: 'club' }), {
+  assert.ok(!state.plan.some((s) => s.activity === 'task'));
+  assert.ok(state.plan.every((s, i) => s.activity === (i % 3 === 0 ? 'skip' : 'free')));
+  const filled = transition(state, { type: 'preset', preset: 'tasks' });
+  assert.ok(filled.plan.some((s) => s.activity === 'task' && s.target.startsWith('project-')));
+  const completed = filled.plan.find((s) => s.activity === 'task').target;
+  filled.tasks[completed].status = 'completed';
+  filled.week = 3;
+  beginWeek(filled);
+  assert.ok(!filled.plan.some((s) => s.activity === 'task' && s.target === completed));
+  assert.throws(() => transition(filled, { type: 'plan', index: 1, activity: 'club' }), {
     code: 'ACTIVITY_LOCKED',
   });
 });

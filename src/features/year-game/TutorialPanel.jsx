@@ -35,8 +35,8 @@ export default function TutorialPanel({ tutorial, state, onLesson }) {
       </div>
       {state.week === 0 && (
         <p className="tutorial-intro">
-          새 학기를 앞두고 기숙사에 돌아왔다. 이번 주는 공부와 과제, 쉬는 시간을 직접 정해 본다.
-          남은 단원은 {TUTORIAL_UNTIL}까지 이어서 할 수 있다.
+          개학 전 마지막 주. 공부와 과제, 쉬는 시간을 직접 정해 보자. 남은 단원은 {TUTORIAL_UNTIL}
+          까지 이어서 할 수 있다.
         </p>
       )}
       {state.week > 0 && practising && (

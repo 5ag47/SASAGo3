@@ -5,6 +5,7 @@ import { electiveWindow, changeElective } from '../enrollment.js';
 import { copyDayPlan, copyDayPreview } from '../schedule.js';
 import { requireRule } from '../errors.js';
 import { activityLock } from '../senior-year.js';
+import { campaignCommands } from './campaign.js';
 function markScheduleEdit(state, slots) {
   state.flags.editedSchedule = true;
   // Practice evidence counts for the whole tutorial window, not only the winter week.
@@ -45,7 +46,7 @@ export const planningCommands = {
         '활동을 다시 선택해 주세요.',
       );
       requireRule(
-        command.index % 3 !== 0 || ['study', 'skip'].includes(command.activity),
+        command.index % 3 !== 0 || ['study', 'skip', 'free'].includes(command.activity),
         'MORNING_STUDY_ONLY',
         '아침 자습은 공부 또는 불참여를 선택하세요.',
       );
@@ -79,6 +80,49 @@ export const planningCommands = {
       markScheduleEdit(state, [state.plan[command.index]]);
 
       syncRunPlan(state);
+      return state;
+    },
+  },
+  // The whole application form at once: the planner edits a local draft and submits it here.
+  plan_week: {
+    fields: ['type', 'slots', 'nights'],
+    apply(state, command) {
+      requireRule(state.week <= LAST_WEEK, 'YEAR_FINISHED', '한 해의 일정이 끝났어요.');
+      requireRule(
+        Array.isArray(command.slots) &&
+          command.slots.length === 21 &&
+          Array.isArray(command.nights) &&
+          command.nights.length === 7 &&
+          [...command.slots, ...command.nights].every(
+            (slot) => slot && typeof slot === 'object' && typeof slot.activity === 'string',
+          ),
+        'PLAN_INVALID',
+        '시간표를 다시 확인해 주세요.',
+      );
+      const locked = lockedSlots(state);
+      command.slots.forEach((slot, index) => {
+        const current = state.plan[index];
+        const target = slot.target ?? null;
+        if (locked[index] || (current.activity === slot.activity && current.target === target))
+          return;
+        planningCommands.plan.apply(state, {
+          type: 'plan',
+          index,
+          activity: slot.activity,
+          target,
+        });
+      });
+      command.nights.forEach((slot, day) => {
+        const current = state.campaign.nights[day];
+        const target = slot.target ?? null;
+        if (current.activity === slot.activity && current.target === target) return;
+        campaignCommands.night_plan.apply(state, {
+          type: 'night_plan',
+          day,
+          activity: slot.activity,
+          target,
+        });
+      });
       return state;
     },
   },

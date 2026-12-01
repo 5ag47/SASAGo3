@@ -9,6 +9,7 @@ test('diagnostics retain changed schedule slots and mini-game progress without p
     role: 'steady',
     major: 'math',
   });
+  source.plan[1] = { activity: 'study', target: source.courses[0] };
   const next = transition(source, { type: 'copy_day', sourceDay: 0, days: [6] });
   const changes = scheduleChanges(source, next);
   assert.ok(changes.length > 0 && changes.length <= 3);

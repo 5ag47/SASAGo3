@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { dialogueLines } from './dialogue.js';
 import { ArrowUpRight, Check, ClipboardList, Heart } from 'lucide-react';
 import { characterImage, dayRoom, nightRoom } from '../../assets.js';
@@ -8,8 +8,18 @@ import { STRAIN_STAGES } from '../../domain/senior-year.js';
 
 export default function Scene({ state, night, onOpen, onTask }) {
   const [dialogue, setDialogue] = useState(0);
+  const [talking, setTalking] = useState(false);
   const lines = dialogueLines(state.stats);
-  const nextLine = () => setDialogue((value) => value + 1);
+  // The bubble appears only when the character is poked, then fades.
+  const nextLine = () => {
+    setDialogue((value) => value + 1);
+    setTalking(true);
+  };
+  useEffect(() => {
+    if (!talking) return;
+    const timer = setTimeout(() => setTalking(false), 3200);
+    return () => clearTimeout(timer);
+  }, [talking, dialogue]);
   const tasks = activeTasks(state).sort((a, b) => a.deadline - b.deadline);
   const completed = Object.values(state.tasks).filter((t) => t.status === 'completed');
   return (
@@ -95,7 +105,12 @@ export default function Scene({ state, night, onOpen, onTask }) {
         </section>
       </div>
       <div className="scene-character">
-        <button className="lobby-speech" onClick={nextLine} aria-label="다른 혼잣말 듣기">
+        <button
+          className={`lobby-speech ${talking ? 'show' : ''}`}
+          onClick={nextLine}
+          aria-label="다른 혼잣말 듣기"
+          tabIndex={talking ? 0 : -1}
+        >
           <span aria-live="polite">{lines[dialogue % lines.length]}</span>
         </button>
         <button className="avatar" onClick={nextLine} aria-label={state.name + '의 혼잣말 듣기'}>

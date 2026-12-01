@@ -67,6 +67,8 @@ const fields = {
 };
 const SEASON_KEYS = ['from', 'to', 'pressure', 'label', 'vacation'];
 const ADMISSION_KEYS = [
+  'snuFirstRound',
+  'classGpa',
   'essayThreshold',
   'csatThreshold',
   'comprehensiveDefault',
@@ -147,6 +149,19 @@ export function balanceIssues(value) {
   for (const [key, grade] of Object.entries(record(config.csatMinimum) ? config.csatMinimum : {})) {
     if (!profiles.includes(key)) issues.push(`admissions.csatMinimum.${key}: unknown profile`);
     number(grade, `admissions.csatMinimum.${key}`, [1, 9, true]);
+  }
+  const snu = config.snuFirstRound;
+  if (!record(snu) || !record(snu.cutoffs))
+    issues.push('admissions.snuFirstRound: cutoffs required');
+  else {
+    number(snu.yearShift, 'admissions.snuFirstRound.yearShift', [0, 0.5]);
+    for (const [name, cut] of Object.entries(snu.cutoffs))
+      number(cut, `admissions.snuFirstRound.cutoffs.${name}`, [0, 4.3]);
+  }
+  if (!record(config.classGpa)) issues.push('admissions.classGpa: object required');
+  else {
+    number(config.classGpa.mean, 'admissions.classGpa.mean', [0, 4.3]);
+    number(config.classGpa.spread, 'admissions.classGpa.spread', [0.05, 2]);
   }
   return issues;
 }

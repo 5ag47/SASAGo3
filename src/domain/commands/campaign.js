@@ -71,7 +71,7 @@ export const campaignCommands = {
           s = { activity: 'study', target: state.courses[0] };
         if (s.activity === 'task' && state.tasks[s.target]?.status !== 'active')
           s = { activity: 'sleep', target: null };
-        if (i % 3 === 0 && !['study', 'skip'].includes(s.activity))
+        if (i % 3 === 0 && !['study', 'skip', 'free'].includes(s.activity))
           s = { activity: 'skip', target: null };
         if (state.weekRun) state.weekRun.plan[i] = { ...s };
         return { ...s };

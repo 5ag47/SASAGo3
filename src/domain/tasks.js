@@ -7,6 +7,7 @@ import { processTaskWork, resolveTaskOutcome, taskIsComplete } from './task-proc
 import { calendarTiming } from './calendar-date.js';
 import { refreshDocuments } from './admission-documents.js';
 
+const MISSED_WORK_FLOOR = 50;
 export function addTask(state, id, definition) {
   if (state.tasks[id]) return;
   const deadline = calendarTiming(
@@ -139,7 +140,8 @@ export function expireTasks(state, messages, day = 6) {
         course: task.course,
         kind: task.grade?.kind ?? 'project',
         assessmentId: task.grade?.assessmentId,
-        score: result.score,
+        // A late or unfinished 수행 is graded harshly but not as a blank sheet.
+        score: Math.max(MISSED_WORK_FLOOR, result.score),
         term: state.week <= 16 ? 1 : 2,
         week: state.week,
       });

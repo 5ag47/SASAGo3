@@ -18,7 +18,7 @@ button,
 input,
 select,
 textarea {
-  font-family: 'Malgun Gothic', 'Segoe UI', sans-serif;
+  font-family: inherit;
   font-size: 17px;
   letter-spacing: -0.025em;
   color: var(--ink);
@@ -115,7 +115,7 @@ button.primary:hover:not(:disabled) {
 }
 .v2-game .player-heading em {
   color: #9d4b08;
-  font-size: 15px;
+  font-size: 16px;
 }
 .v2-game .hud-tools {
   display: flex;
@@ -139,7 +139,7 @@ button.primary:hover:not(:disabled) {
   height: 19px;
   color: white;
   background: #d85e42;
-  font-size: 14px;
+  font-size: 15px;
 }
 .v2-game .wallet {
   gap: 8px;
@@ -235,12 +235,12 @@ button.primary:hover:not(:disabled) {
   font-weight: 700;
 }
 .v2-game .paper-task small {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
   color: #596b84;
 }
 .v2-game .paper-all {
-  font-size: 14px;
+  font-size: 15px;
   min-height: 30px;
   margin-top: 7px;
   padding: 0;
@@ -355,7 +355,7 @@ button.primary:hover:not(:disabled) {
 }
 .lobby-schedule small {
   display: block;
-  font-size: 14px;
+  font-size: 15px;
   margin-top: 5px;
   color: #e4edff;
 }
@@ -426,7 +426,7 @@ button.primary:hover:not(:disabled) {
 }
 .lobby-guide b {
   white-space: nowrap;
-  font-size: 14px;
+  font-size: 15px;
   color: #8a5b14;
 }
 .lobby-guide span {
@@ -437,7 +437,7 @@ button.primary:hover:not(:disabled) {
   min-height: 34px;
   padding: 4px 10px;
   background: #fff;
-  font-size: 15px;
+  font-size: 16px;
 }
 .ending-ribbon {
   position: fixed;
@@ -487,7 +487,7 @@ button.primary:hover:not(:disabled) {
   line-height: 1.7;
 }
 .modal small {
-  font-size: 14px;
+  font-size: 15px;
 }
 .modal input {
   min-height: 44px;
@@ -514,7 +514,7 @@ button.primary:hover:not(:disabled) {
   margin-bottom: 18px;
 }
 .schedule-top > span {
-  font-size: 15px;
+  font-size: 16px;
   color: #4c6381;
 }
 .preset-buttons {
@@ -566,7 +566,7 @@ button.primary:hover:not(:disabled) {
   color: #273e5d;
   background: #edf3fb;
   border-radius: 9px;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.4;
   box-shadow: 0 2px 0 #bfcede;
 }
@@ -616,7 +616,7 @@ button.primary:hover:not(:disabled) {
 }
 .schedule-palette h3 small {
   font-weight: 400;
-  font-size: 14px;
+  font-size: 15px;
 }
 .palette-tabs {
   display: grid;
@@ -627,7 +627,7 @@ button.primary:hover:not(:disabled) {
 }
 .palette-tabs button {
   padding: 5px;
-  font-size: 15px;
+  font-size: 16px;
   min-height: 36px;
   border: 0;
   background: transparent;
@@ -657,7 +657,7 @@ button.primary:hover:not(:disabled) {
 }
 .palette-items small {
   flex-basis: 100%;
-  font-size: 14px;
+  font-size: 15px;
   color: #5d7090;
   font-weight: 400;
 }
@@ -677,7 +677,7 @@ button.primary:hover:not(:disabled) {
 }
 .personal-presets {
   flex: 1;
-  font-size: 15px;
+  font-size: 16px;
 }
 .personal-presets > div {
   display: flex;
@@ -846,7 +846,7 @@ button.primary:hover:not(:disabled) {
   font-size: 18px;
 }
 .setup-card .role-grid button small {
-  font-size: 14px;
+  font-size: 15px;
 }
 .setup-card .major-grid {
   display: grid;
@@ -893,7 +893,7 @@ button.primary:hover:not(:disabled) {
   margin: 8px 0;
 }
 .setup-card .course-preview small {
-  font-size: 14px;
+  font-size: 15px;
 }
 .setup-card .elective-cards {
   display: grid;
@@ -912,7 +912,7 @@ button.primary:hover:not(:disabled) {
 }
 .elective-cards button span {
   font-weight: 400;
-  font-size: 15px;
+  font-size: 16px;
 }
 .elective-cards button svg {
   position: absolute;
@@ -934,18 +934,18 @@ button.primary:hover:not(:disabled) {
   border-radius: 8px;
 }
 .prior-gpa small {
-  font-size: 14px;
+  font-size: 15px;
   color: #536b87;
 }
 .developer-entry {
   display: block;
   margin-top: 18px;
-  font-size: 15px;
+  font-size: 16px;
   text-align: center;
   color: #47668d;
 }
 .test-mode-label {
-  font-size: 15px;
+  font-size: 16px;
   color: #9d4b08;
 }
 .setup-card .setup-submit {
@@ -997,7 +997,7 @@ button.primary:hover:not(:disabled) {
 .setup-card .stat-line,
 .setup-card .stat-line b,
 .setup-card .stat-line span {
-  font-size: 15px;
+  font-size: 16px;
 }
 .setup-card .setup-submit button {
   font-size: 18px;
@@ -1046,11 +1046,11 @@ button.primary:hover:not(:disabled) {
   color: #273e5d;
 }
 .modal .choice-help {
-  font-size: 14px;
+  font-size: 15px;
   color: #4d627b;
 }
 .event-dialogue .choice-help {
-  font-size: 15px;
+  font-size: 16px;
   margin: 12px 0;
 }
 .event-dialogue > .primary {

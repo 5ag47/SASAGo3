@@ -336,7 +336,7 @@ function executeSlot(state) {
     note,
     before: slotBefore,
     beforeCourses: courseBefore,
-    outcome: id === slot.activity && id !== 'skip' ? 'success' : 'failure',
+    outcome: id === slot.activity ? 'success' : 'failure',
   });
 }
 export function finishRunTask(state, task) {

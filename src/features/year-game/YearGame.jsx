@@ -12,7 +12,12 @@ import {
   Wallet,
 } from 'lucide-react';
 import Modal from '../../components/Modal.jsx';
-import { dayRoom, nightRoom } from '../../assets.js';
+import { roomImage } from '../../assets.js';
+import { isVacation } from '../../domain/senior-year.js';
+import { cumulativeGpa, snuCutoff } from '../../domain/campaign-outcomes.js';
+import { gpa } from '../../domain/grades.js';
+import StoryPanel from './StoryPanel.jsx';
+import WinterWindow from './WinterWindow.jsx';
 import { DAYS, period } from '../../domain/catalog.js';
 import { ENDINGS } from '../../domain/engine.js';
 import { availableChapters, chapterProgress } from '../../domain/story.js';
@@ -131,12 +136,30 @@ export default function YearGame() {
       ? state.pending[0]
       : null;
   const hints = [
-    ['자습 신청에서 이번 주를 준비해요.', 'planner'],
-    ['오른쪽 할 일·과목 버튼을 누르면 선택한 칸에 들어가요.', 'planner'],
-    ['한 주 시작을 누르면 일정에 따라 하루씩 진행돼요.', null],
-    ['활동 뒤 +, − 숫자로 능력치 변화를 확인하세요.', 'stats'],
-    ['건강과 스트레스를 살피며 입시까지 한 해를 보내세요.', null],
+    ['자습 신청을 눌러 이번 주 시간표를 채워요.'],
+    ['과목이나 할 일을 고르고 칸을 누르면 들어가요.'],
+    ['다 채웠으면 한 주 시작.'],
+    ['주말에 능력치가 어떻게 바뀌었는지 확인해요.'],
+    ['건강과 스트레스를 지키며 입시까지.'],
   ];
+  const vacation = isVacation(Math.min(state.week, 40));
+  const room = roomImage(vacation, night);
+  const openSlots = state.plan.filter((slot) => slot.activity === 'free').length;
+  const coaching = state.week <= 2 && !state.weekRun && !state.ending;
+  const nextAction = !coaching ? null : openSlots > 6 ? 'planner' : 'start';
+  const term1 = gpa(state);
+  const goal =
+    state.week >= 25 && state.campaign.applications?.snu
+      ? {
+          label: `서울대 ${state.campaign.applications.snu}`,
+          need: snuCutoff(state, state.campaign.applications.snu),
+          have: cumulativeGpa(state),
+        }
+      : {
+          label: term1 ? '1학기 학점' : '1·2학년 학점',
+          need: null,
+          have: term1 || state.campaign.priorGpa,
+        };
   if (!state.created || (game.mode === 'server' && !game.user))
     return (
       <>
@@ -170,9 +193,10 @@ export default function YearGame() {
     );
   return (
     <div
-      className={`year-app immersive game-hud v2-game ${night ? 'world-night' : ''}`}
-      style={{ '--world-bg': `url("${night ? nightRoom : dayRoom}")` }}
+      className={`year-app immersive game-hud v2-game ${night ? 'world-night' : ''} `}
+      style={{ '--world-bg': `url("${room}")` }}
     >
+      {state.week === 0 && <WinterWindow />}
       <main className="game-main">
         <section className={`game-window ${state.week >= 37 ? 'christmas' : ''}`}>
           <header className="window-toolbar">
@@ -183,13 +207,28 @@ export default function YearGame() {
                 {gameDate} {DAYS[gameDay]}
               </b>
               {game.developer && <em>TEST · {developerTime(state).slice(11)}</em>}
+              {!state.ending && state.week <= 40 && (
+                <span className="goal-chip" title="목표">
+                  <em>{goal.label}</em>
+                  {goal.have ? goal.have.toFixed(2) : '—'}
+                  {goal.need !== null && (
+                    <i className={goal.have >= goal.need ? 'ok' : 'short'}>
+                      작년 1차 컷 약 {goal.need.toFixed(2)}
+                    </i>
+                  )}
+                </span>
+              )}
             </div>
             <div className="hud-tools">
               <span className="wallet">
                 <Wallet size={19} />
                 <b>{state.money.toLocaleString()}원</b>
               </span>
-              <button onClick={() => open('notices')} aria-label="알림">
+              <button
+                className={state.pending.length ? 'has-news' : ''}
+                onClick={() => open('notices')}
+                aria-label="알림"
+              >
                 <Bell size={22} />
                 {state.pending.length > 0 && <i>!</i>}
               </button>
@@ -224,13 +263,18 @@ export default function YearGame() {
             />
             <aside className="lobby-actions">
               <button
-                className="lobby-schedule"
+                className={`lobby-schedule ${nextAction === 'planner' ? 'ds-next' : ''}`}
                 data-tutorial="schedule"
                 onClick={() => open('planner')}
               >
                 <PencilLine size={27} />
                 <span>
-                  자습 신청<small>이번 주 시간표</small>
+                  자습 신청
+                  {openSlots > 0 && !state.weekRun ? (
+                    <small className="alert">빈 칸 {openSlots}</small>
+                  ) : (
+                    <small>이번 주 시간표</small>
+                  )}
                 </span>
                 <ChevronRight size={21} />
               </button>
@@ -239,7 +283,11 @@ export default function YearGame() {
                 <span>학사 달력</span>
               </button>
               <div className="lobby-space" />
-              <button className="week-start" disabled={busy} onClick={start}>
+              <button
+                className={`week-start ${nextAction === 'start' ? 'ds-next' : ''}`}
+                disabled={busy}
+                onClick={start}
+              >
                 <Play size={26} fill="currentColor" />
                 <span>
                   {state.ending || state.week > 40
@@ -256,7 +304,6 @@ export default function YearGame() {
                 <span>{hints[guide][0]}</span>
                 <button
                   onClick={() => {
-                    if (hints[guide][1]) open(hints[guide][1]);
                     if (guide < 4) setGuide(guide + 1);
                     else setGuideHidden(true);
                   }}
@@ -302,11 +349,26 @@ export default function YearGame() {
           busy={busy}
           night={night}
           eventId={newEvent}
+          vacation={vacation}
           onChoose={choose}
           onDone={close}
         />
       )}
-      {modal && !newEvent && (
+      {modal?.type === 'story' &&
+        !newEvent &&
+        availableChapters(state).some((chapter) => chapter.id === modal.chapterId) && (
+          <StoryPanel
+            key={modal.chapterId}
+            state={state}
+            night={night}
+            chapter={availableChapters(state).find((chapter) => chapter.id === modal.chapterId)}
+            busy={busy}
+            onProgress={(action) => send({ type: 'story', chapter: modal.chapterId, action })}
+            onNavigate={open}
+            onClose={close}
+          />
+        )}
+      {modal && modal.type !== 'story' && !newEvent && (
         <div className={['story', 'events'].includes(modal.type) ? 'narrative-overlay' : ''}>
           <Modal
             title={modal.type === 'planner' ? '자습 신청' : panelDefinition(modal.type).title}
@@ -315,19 +377,6 @@ export default function YearGame() {
           >
             {modal.type === 'planner' ? (
               <>
-                {!guideHidden && guide === 1 && (
-                  <div className="inline-guide" role="status">
-                    {hints[1][0]}
-                    <button
-                      onClick={() => {
-                        setGuide(2);
-                        close();
-                      }}
-                    >
-                      다음
-                    </button>
-                  </div>
-                )}
                 <Planner state={state} busy={busy} send={send} onStart={start} onClose={close} />
               </>
             ) : (

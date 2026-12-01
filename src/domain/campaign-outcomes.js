@@ -1,9 +1,27 @@
 import { gpa } from './academic-grades.js';
-import { departments } from './campaign-state.js';
 import { notice } from './notifications.js';
 import { events } from './catalog.js';
+import { balance } from './balance.js';
+// 3-1 weighs more than any single earlier term, but five earlier terms still count.
 export function cumulativeGpa(state) {
-  return Math.round((gpa(state, 1) * 0.8 + state.campaign.priorGpa * 0.2) * 100) / 100;
+  const current = gpa(state, 1);
+  if (!current) return state.campaign.priorGpa;
+  return Math.round((current * 0.6 + state.campaign.priorGpa * 0.4) * 100) / 100;
+}
+// Rank among 90 classmates whose GPAs follow a bell curve around the school's usual mean.
+export function classRank(gpaValue) {
+  const { mean, spread } = balance.admissions.classGpa;
+  const z = (gpaValue - mean) / spread;
+  const above = 1 - 0.5 * (1 + Math.tanh(0.7978845608 * (z + 0.044715 * z ** 3)));
+  return Math.max(1, Math.min(90, Math.round(1 + above * 89)));
+}
+// This year's paper-screening cut for an SNU department; it drifts a little every year.
+export function snuCutoff(state, department) {
+  const config = balance.admissions.snuFirstRound;
+  const base = config.cutoffs[department];
+  if (base === undefined) return null;
+  const drift = ((((state.seed >>> 0) % 11) - 5) / 5) * config.yearShift;
+  return Math.round((base + drift) * 100) / 100;
 }
 export function lifeOutcome(state) {
   const s = state.stats;
@@ -17,15 +35,20 @@ export function lifeOutcome(state) {
 export function firstRoundResults(state) {
   const grade = cumulativeGpa(state),
     apps = state.campaign.applications;
-  const tier = departments.snu.findIndex((names) => names.includes(apps.snu));
-  const cutoff = tier <= 0 ? 4.2 : tier === 1 ? 4 : 3.8;
+  const cutoff = apps.snu ? snuCutoff(state, apps.snu) : null;
   state.flags.hannah_first_round_snu = Boolean(
-    apps.snu && state.documents && grade >= cutoff && state.stats.reputation > 20,
+    apps.snu &&
+    state.documents &&
+    cutoff !== null &&
+    grade >= cutoff &&
+    state.stats.reputation > 20,
   );
   state.flags.hannah_first_round_kaist = Boolean(
-    apps.kaist && state.documents && grade > 4.05 && state.stats.reputation > 60,
+    apps.kaist && state.documents && grade > 3.75 && state.stats.reputation > 60,
   );
-  return `이전 학점과 1학기 성적을 합산한 내신 ${grade.toFixed(2)} / 4.30 · 서울대 ${state.flags.hannah_first_round_snu ? '1차 합격' : '1차 불합격 또는 미지원'} · 카이스트 ${state.flags.hannah_first_round_kaist ? '1차 합격' : '1차 불합격 또는 미지원'}`;
+  const line = (school, applied, passed) =>
+    `${school} ${!applied ? '미지원' : passed ? '1차 합격' : '1차 불합격'}`;
+  return `누적 학점 ${grade.toFixed(2)} · ${line(`서울대 ${apps.snu ?? ''}`.trim(), apps.snu, state.flags.hannah_first_round_snu)} · ${line('카이스트', apps.kaist, state.flags.hannah_first_round_kaist)}`;
 }
 export function finalCampaignResults(state) {
   if (state.flags.hannah_final_results) return;
@@ -33,38 +56,53 @@ export function finalCampaignResults(state) {
   const s = state.stats,
     grade = cumulativeGpa(state),
     apps = state.campaign.applications;
-  const tier = departments.snu.findIndex((names) => names.includes(apps.snu));
-  const snuCutoff = tier <= 0 ? 4.2 : tier === 1 ? 4.0 : 3.8;
+  const snuCut = apps.snu ? snuCutoff(state, apps.snu) : null;
   const specifications = [
     [
       'top_interview',
       '서울대',
       apps.snu,
-      (state.flags.hannah_first_round_snu ?? grade >= snuCutoff) &&
+      (state.flags.hannah_first_round_snu ?? (snuCut !== null && grade >= snuCut)) &&
         s.hp > 10 &&
         s.reputation > 20 &&
         s.math > 70 &&
         (state.flags.story_interview_snu_score ?? state.interviewScore) >= 60,
-      `학점 ${snuCutoff} · 수학 70 · 건강 10 · 평판 20 · 면접 60 초과/이상`,
+      !state.flags.hannah_first_round_snu
+        ? '1차 불합격'
+        : s.math <= 70
+          ? '수학 부족'
+          : s.reputation <= 20
+            ? '평판 부족'
+            : s.hp <= 10
+              ? '건강 악화'
+              : '면접 부족',
     ],
     [
       'kaist_postech',
       '카이스트',
       apps.kaist,
-      (state.flags.hannah_first_round_kaist ?? grade > 4.05) &&
+      (state.flags.hannah_first_round_kaist ?? grade > 3.75) &&
         s.hp > 20 &&
         s.reputation > 60 &&
         s.math > 60 &&
         s.science > 40 &&
         (state.flags.story_interview_kaist_score ?? state.interviewScore) >= 60,
-      '학점 4.05 · 건강 20 · 평판 60 · 수학 60 · 과학 40 초과, 면접 60 이상',
+      !state.flags.hannah_first_round_kaist
+        ? '1차 불합격'
+        : s.math <= 60
+          ? '수학 부족'
+          : s.science <= 40
+            ? '과학 부족'
+            : s.hp <= 20
+              ? '건강 악화'
+              : '면접 부족',
     ],
     [
       'yonsei',
       '연세대',
       apps.yonsei,
       s.math > 70 && state.flags.ai_glasses_caught !== true,
-      '수학 70 초과 · 부정행위 없음',
+      state.flags.ai_glasses_caught ? '부정행위 적발' : '수학 부족',
     ],
   ];
   for (const [id, school, department, passes, reason] of specifications) {
@@ -81,7 +119,13 @@ export function finalCampaignResults(state) {
       accepted: Boolean(department && passes && state.documents),
       score: previous?.score ?? Math.round(s.math),
       week: 37,
-      reason: `${department ?? '미지원'} · ${reason} · 서류 제출 ${state.documents ? '완료' : '미완료'} (게임 규칙)`,
+      reason: !department
+        ? '미지원'
+        : !state.documents
+          ? '서류 미제출'
+          : passes
+            ? department
+            : reason,
     });
   }
   const mit =
@@ -94,7 +138,9 @@ export function finalCampaignResults(state) {
     score: Math.round((grade / 4.3) * 100),
     accepted: mit,
     week: 37,
-    reason: '평판 80 · 수학 70 · 학점 4.2 초과, 받은 용돈 90% 이상 보유',
+    special: true,
+    applied: mit,
+    reason: mit ? '평판·수학·학점·저축 모두 충족' : '',
   });
   const middle = s.reputation > 20 && s.math > 50 && grade > 3.4;
   state.admissions.push({
@@ -102,7 +148,42 @@ export function finalCampaignResults(state) {
     score: Math.round((grade / 4.3) * 100),
     accepted: middle,
     week: 37,
-    reason: '평판 20 · 수학 50 · 학점 3.4 초과',
+    special: true,
+    applied: true,
+    reason: middle ? '' : grade <= 3.4 ? '학점 부족' : s.math <= 50 ? '수학 부족' : '평판 부족',
   });
-  notice(state, '수고하셨습니다', `입시 결과가 도착했습니다. ${lifeOutcome(state)}`, 'event');
+  notice(state, '수고하셨습니다', '입시 결과가 도착했습니다.', 'event');
+}
+
+const OUTCOME_ORDER = [
+  'MIT 특별 엔딩',
+  'top_interview',
+  'kaist_postech',
+  'yonsei',
+  'korea_university',
+];
+const SCHOOL_NAMES = {
+  'MIT 특별 엔딩': 'MIT',
+  top_interview: '서울대학교',
+  kaist_postech: '카이스트',
+  yonsei: '연세대학교',
+  korea_university: '고려대학교',
+  '창의도전 전형 발표': '창의도전 전형',
+  '연논 · 논술 실전': '연세대학교',
+  중간대학: '중간대학',
+};
+// The single headline result of the year: the best offer, or another year of preparation.
+export function finalOutcome(state) {
+  const accepted = state.admissions.filter((a) => a.accepted && !a.exam);
+  const order = (a) => {
+    const index = OUTCOME_ORDER.findIndex((key) => key === a.profile || key === a.name);
+    return index >= 0 ? index : a.name === '중간대학' ? 90 : 50;
+  };
+  const best = [...accepted].sort((a, b) => order(a) - order(b))[0] ?? null;
+  return {
+    best,
+    school: best ? (SCHOOL_NAMES[best.profile] ?? SCHOOL_NAMES[best.name] ?? best.name) : '재수',
+    department: best?.department ?? null,
+    life: lifeOutcome(state),
+  };
 }

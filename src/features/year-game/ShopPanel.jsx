@@ -1,24 +1,44 @@
-import { BookOpen, Coffee, Cookie, Milk, Pill, ShoppingBag } from 'lucide-react';
+import {
+  Apple,
+  BookOpen,
+  Coffee,
+  Cookie,
+  CupSoda,
+  Milk,
+  Mouse,
+  Pill,
+  ShoppingBag,
+  Soup,
+  Zap,
+} from 'lucide-react';
 import { effectText, items } from '../../domain/catalog.js';
-const ICONS = { book: BookOpen, coffee: Coffee, cookie: Cookie, milk: Milk, pill: Pill };
+const ICONS = {
+  book: BookOpen,
+  coffee: Coffee,
+  cookie: Cookie,
+  milk: Milk,
+  pill: Pill,
+  cup: CupSoda,
+  zap: Zap,
+  soup: Soup,
+  apple: Apple,
+  mouse: Mouse,
+};
 export default function ShopPanel({ state, busy, onBuy }) {
   return (
     <>
       <div className="shop-wallet">
         <span>
-          <ShoppingBag size={18} /> 쉬는 시간, 매점 들르기
+          <ShoppingBag size={18} /> 지갑
         </span>
         <b>
           {state.money.toLocaleString()}
           <small> 원</small>
         </b>
       </div>
-      <p className="dialog-lead">
-        구매하면 바로 사용해요. 부족한 체력과 스트레스를 살펴보고 골라 주세요.
-      </p>
       <div className="shop-list">
         {Object.entries(items).map(([id, item]) => {
-          const Icon = ICONS[item.icon];
+          const Icon = ICONS[item.icon] ?? ShoppingBag;
           return (
             <article key={id}>
               <span className={`shop-icon ${item.icon}`}>

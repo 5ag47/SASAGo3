@@ -64,7 +64,7 @@ export default function WeekRunPanel({
           </button>
           <details>
             <summary>이번 작업 중단</summary>
-            <p>이 시간의 준비 비용은 돌려받지 않습니다. 이번 작업의 진척은 반영되지 않습니다.</p>
+            <p>건너뛰면 이번 칸의 진척은 없어요.</p>
             <button className="subtle full" disabled={busy} onClick={onSkip}>
               작업을 중단하고 계속
             </button>

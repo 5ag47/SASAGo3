@@ -19,9 +19,7 @@ export default function SystemPanels(context) {
           }}
         />
       )}
-      {modal.type === 'settings' && (
-        <SettingsPanel game={game} audio={audio} onClose={close} onLeave={() => open('leave')} />
-      )}
+      {modal.type === 'settings' && <SettingsPanel game={game} audio={audio} onClose={close} />}
       {modal.type === 'developer' && game.developer && (
         <DeveloperPanel game={game} onProgress={ui.finishDeveloperAdvance} />
       )}
@@ -38,22 +36,6 @@ export default function SystemPanels(context) {
             onClick={() => open(id)}
           />
         ))}
-      {modal.type === 'leave' && (
-        <>
-          <p className="dialog-lead">
-            휴학을 선택하면 이번 게임의 진행을 마칩니다. 기록은 보존됩니다.
-          </p>
-          <ChoiceButton
-            title="휴학하기"
-            onClick={async () => {
-              if (await send({ type: 'ending', ending: 'leave' })) close();
-            }}
-          />
-          <button className="subtle full" onClick={close}>
-            취소
-          </button>
-        </>
-      )}
     </>
   );
 }

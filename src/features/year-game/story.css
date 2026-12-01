@@ -7,7 +7,7 @@
   align-items: center;
   gap: 8px;
   color: var(--sasa-muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 .story-location small {
   margin-left: auto;
@@ -26,7 +26,7 @@
 }
 .story-dialogue > b {
   display: inline-block;
-  font-size: 12px;
+  font-size: 14px;
   padding: 4px 10px;
   border-radius: 4px;
   background: var(--sasa-navy);
@@ -70,7 +70,7 @@
   border-radius: 5px;
 }
 .story-library button b {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
 }
 .story-library button small {
@@ -84,7 +84,7 @@
     padding: 17px;
   }
   .story-dialogue p {
-    font-size: 15px;
+    font-size: 16px;
   }
   .story-scene h2 {
     font-size: 20px;

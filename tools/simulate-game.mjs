@@ -11,7 +11,7 @@ for (const major of Object.keys(MAJORS))
       const { result } = simulateYear({ major, strategy, seed });
       results.push(result);
       console.log(
-        `${major} / ${strategy} / ${seed}: GPA ${result.gpa1}, ${result.gpa2}; tasks ${result.completed}/${result.completed + result.expired}; fatigue ${result.fatigueWeeks}; accepted ${result.admissions}`,
+        `${major} / ${strategy} / ${seed}: GPA ${result.gpa1}, ${result.gpa2}; tasks ${result.completed}/${result.completed + result.expired}; fatigue ${result.fatigueWeeks}; accepted ${result.admissions}; cum ${result.cumulative}; → ${result.outcome}${result.department ? ' ' + result.department : ''} (SNU ${result.snuApplied ?? '-'}) · ${result.life} · math ${Math.round(result.stats.math)} rep ${Math.round(result.stats.reputation)} hp ${Math.round(result.stats.hp)} st ${Math.round(result.stats.stress)}`,
       );
     }
 mkdirSync('.local', { recursive: true });

@@ -1,7 +1,7 @@
 import ActivityReplay from './ActivityReplay.jsx';
 import { useEffect, useState } from 'react';
 import { ArrowRight, Check, ChevronDown, Clock, Sparkles } from 'lucide-react';
-import { courses, DAYS, events, period, STATS } from '../../domain/catalog.js';
+import { courses, DAYS, events, STATS } from '../../domain/catalog.js';
 import { Delta, Empty, activityName, SESSIONS, PUBLIC_STATS } from './ui.jsx';
 import './academic.css';
 import { StoryLibrary } from './StoryPanel.jsx';
@@ -119,9 +119,6 @@ export function RecordsPanel({ state, onRead, onStory }) {
       ) : (
         <>
           <StoryLibrary state={state} onOpen={onStory} />
-          <p className="dialog-lead">
-            내가 보낸 {state.history.length}주의 기록. 한 주를 눌러 활동별 결과와 이유를 확인하세요.
-          </p>
           <div className="records-list">
             {[...state.history].reverse().map((h) => (
               <button key={h.week} onClick={() => setSelected(h.week)}>
@@ -157,17 +154,10 @@ export function NoticesPanel({ state, onReview, onTask, onStory }) {
     <div className="notices-list">
       {notices.length
         ? notices.map((n) => (
-            <article key={n.id}>
-              <small>
-                {period(n.week).label} ·{' '}
-                {n.kind === 'choice'
-                  ? '선택 이벤트'
-                  : n.kind === 'event'
-                    ? '결과'
-                    : n.kind === 'rumor'
-                      ? '소문'
-                      : '안내'}
-              </small>
+            <article key={n.id} className={`notice-${n.kind ?? 'info'}`}>
+              <span className="notice-kind">
+                {{ choice: '선택', event: '결과', rumor: '소문' }[n.kind] ?? '안내'}
+              </span>
               <h3>{n.title}</h3>
               <p>{publicText(n.text)}</p>
               {n.chapter && onStory && (

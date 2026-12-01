@@ -1,4 +1,3 @@
-import { Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { events, quizzes } from '../../domain/catalog.js';
 import { choiceOptions } from '../../domain/choices.js';
@@ -38,9 +37,6 @@ export default function EventDialog({ state, busy, onChoose, onDone, eventId }) 
     );
   return (
     <>
-      <span className="event-kicker">
-        <Sparkles size={14} /> 새로운 이야기 · {state.pending.length}개의 소식
-      </span>
       <h3 className="event-title">{event.name}</h3>
       <p className="dialog-lead">
         {publicText(event.kind === 'quiz' ? quizzes[event.quiz].question : event.description)}
@@ -57,7 +53,6 @@ export default function EventDialog({ state, busy, onChoose, onDone, eventId }) 
           />
         ))}
       </div>
-      <p className="choice-help">확정 전에는 다른 선택지로 바꿀 수 있어요.</p>
       <button
         className="primary full"
         disabled={
