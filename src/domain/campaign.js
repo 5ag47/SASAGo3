@@ -2,10 +2,10 @@ import { courses, events, period } from './catalog.js';
 import { addTask } from './tasks.js';
 import { notice } from './notifications.js';
 import { applyEffects, random } from './random.js';
-import { courseGrades, examBaseScore } from './academic-grades.js';
-import { courseAbility, learnCourse } from './course-progress.js';
+import { courseGrades } from './academic-grades.js';
+import { learnCourse } from './course-progress.js';
 import { assessmentsAt } from './school-calendar.js';
-import { departments } from './campaign-state.js';
+import { departments, haenamGoal } from './campaign-state.js';
 export function schoolRank(state) {
   const grades = courseGrades(state, 1);
   const credits = grades.reduce((sum, c) => sum + c.credits, 0);
@@ -229,13 +229,19 @@ export function campaignChoiceEffects(state, id, option) {
   }
   state.campaign.lateRisk = Math.min(1, state.campaign.lateRisk + (option.lateRisk ?? 0));
   if (id === 'story_initial_test') {
-    const score = Math.round(Math.min(100, examBaseScore(courseAbility(state, 'math_seminar'), 0)));
-    notice(
-      state,
-      '학원 테스트 결과',
-      `${score}점 · 수학 능력 ${Math.round(state.stats.math)}. 과목 공부 후 이해도가 오르면 시험 점수도 오릅니다.`,
-      'event',
-    );
+    // The tutorial goal: raise math ability to the target set at the start of the game.
+    const goal = haenamGoal(state);
+    const math = Math.round(state.stats.math);
+    const passed = math >= goal;
+    state.flags.haenam_pass = passed;
+    applyEffects(state, passed ? { reputation: 2, stress: -3 } : { stress: 2 });
+    const title = passed ? '해냄학원 심층반 합격!' : '해냄학원 기본반 배정';
+    const text = passed
+      ? `수학 능력 ${math} / 목표 ${goal}. 계획대로 공부한 보람이 있다!`
+      : `수학 능력 ${math} / 목표 ${goal}. 다음 주엔 수학 공부를 더 넣어 보자.`;
+    notice(state, title, text, 'event');
+    // Also on the week result screen, where the player looks right after the test.
+    state.weekRun?.messages.push(`${title} ${text}`);
   }
   if (id === 'story_confession' && option.id === 'accept') {
     Object.assign(state.campaign, {

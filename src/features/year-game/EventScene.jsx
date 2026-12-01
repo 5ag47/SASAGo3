@@ -1,6 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { characterImage, dayRoom, nightRoom } from '../../assets.js';
+import { events } from '../../domain/catalog.js';
 import { availableChapters } from '../../domain/story.js';
+import { publicText } from './public-text.js';
 import EventDialog from './EventDialog.jsx';
 import StoryPanel, { playerSpeaks, useStoryPage } from './StoryPanel.jsx';
 
@@ -30,8 +32,7 @@ function NarrativeStage({ state, night, label, dim, children }) {
 export default function EventScene({ state, busy, night, eventId, onChoose, onDone }) {
   return (
     <NarrativeStage state={state} night={night} label="새로운 이야기">
-      <span className="speaker-name">{state.name}</span>
-      <EventDialog
+      <EventFlow
         key={eventId}
         state={state}
         busy={busy}
@@ -40,6 +41,38 @@ export default function EventScene({ state, busy, night, eventId, onChoose, onDo
         onDone={onDone}
       />
     </NarrativeStage>
+  );
+}
+
+// An event first plays as a line of story; the choices appear only after the player
+// has read what is happening. Mini-games (interview, cards) skip straight to play.
+function EventFlow({ state, busy, eventId, onChoose, onDone }) {
+  const event = events[eventId];
+  const playable = ['interview'].includes(event?.kind) || eventId === 'dorm_cards';
+  const [intro, setIntro] = useState(!playable && Boolean(event?.description));
+  if (intro)
+    return (
+      <button type="button" className="event-intro" onClick={() => setIntro(false)}>
+        <span className="speaker-name">{event.name}</span>
+        <p>{publicText(event.description)}</p>
+        <span className="story-more" aria-hidden="true">
+          ▼
+        </span>
+        <span className="sr-only">선택지 보기</span>
+      </button>
+    );
+  return (
+    <>
+      <span className="speaker-name">{state.name}</span>
+      <EventDialog
+        state={state}
+        busy={busy}
+        eventId={eventId}
+        onChoose={onChoose}
+        onDone={onDone}
+        hideLead
+      />
+    </>
   );
 }
 

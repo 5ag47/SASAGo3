@@ -21,36 +21,28 @@ export function WeekResult({ entry, character, onContinue, onRead, children }) {
           (a, b) => a.index - b.index,
         )}
       />
-      <table className="stat-change-table">
-        <thead>
-          <tr>
-            <th>능력치</th>
-            <th>이전 → 이후</th>
-            <th>변화</th>
-          </tr>
-        </thead>
-        <tbody>
-          {Object.entries(entry.delta)
-            .filter(([key]) => PUBLIC_STATS.includes(key))
-            .map(([key, value]) => (
-              <tr key={key}>
-                <td>{STATS[key].name}</td>
-                <td>
-                  {number(entry.beforeStats?.[key])} → {number(entry.afterStats?.[key])}
-                </td>
-                <td>
-                  <Delta value={value} stat={key} />
-                </td>
-              </tr>
-            ))}
-        </tbody>
-      </table>
-      <div className="result-money">
-        용돈 변화{' '}
-        <b>
-          {entry.moneyDelta > 0 ? '+' : ''}
-          {entry.moneyDelta.toLocaleString()}원
-        </b>
+      <div className="stat-chips" role="list" aria-label="이번 주 능력치 변화">
+        {Object.entries(entry.delta)
+          .filter(([key]) => PUBLIC_STATS.includes(key))
+          .map(([key, value]) => (
+            <div className="stat-chip" role="listitem" key={key}>
+              <span>{STATS[key].name}</span>
+              <b>
+                <Delta value={value} stat={key} />
+              </b>
+              <small>
+                {number(entry.beforeStats?.[key])} → {number(entry.afterStats?.[key])}
+              </small>
+            </div>
+          ))}
+        <div className="stat-chip money" role="listitem">
+          <span>용돈</span>
+          <b>
+            {entry.moneyDelta > 0 ? '+' : ''}
+            {entry.moneyDelta.toLocaleString()}
+          </b>
+          <small>원</small>
+        </div>
       </div>
       <div className="result-messages">
         {entry.messages.map((text, i) => (

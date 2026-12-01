@@ -421,13 +421,15 @@ button.primary:hover:not(:disabled) {
   font-size: 19px;
   font-weight: 600;
   color: #3d2a05;
+  /* Above the spotlight dimming so the instruction stays readable. */
+  position: relative;
+  z-index: 40;
 }
 .coach-note.lobby {
   position: absolute;
   top: 18px;
   left: 310px;
   right: 250px;
-  z-index: 4;
   margin: 0;
 }
 .coach-note b {
@@ -448,21 +450,49 @@ button.primary:hover:not(:disabled) {
   background: #fff;
   font-size: 15px;
 }
+/* Spotlight: dims everything else, rings the target in gold and points at it. */
 .coach-target {
   position: relative;
-  z-index: 5;
-  outline: 4px solid #f0a81c !important;
+  z-index: 30;
+  outline: 5px solid #ffd23f !important;
   outline-offset: 4px;
-  animation: coach-pulse 1.1s ease-in-out infinite;
+  box-shadow:
+    0 0 0 9px #ff9d00,
+    0 0 0 9999px #030c23a6 !important;
+  animation: coach-pulse 1s ease-in-out infinite;
+}
+.coach-target::after {
+  content: '▲ 여기!';
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 16px);
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  white-space: nowrap;
+  font-size: 18px;
+  font-weight: 800;
+  color: #3d2600;
+  background: #ffd23f;
+  border: 3px solid #8a5d00;
+  border-radius: 999px;
+  box-shadow: 0 3px 0 #8a5d00;
+  pointer-events: none;
+  animation: coach-bounce 0.8s ease-in-out infinite;
 }
 @keyframes coach-pulse {
   50% {
-    outline-color: #ffe08a;
-    outline-offset: 7px;
+    outline-color: #fff2b3;
+    outline-offset: 8px;
+  }
+}
+@keyframes coach-bounce {
+  50% {
+    transform: translate(-50%, -6px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .coach-target {
+  .coach-target,
+  .coach-target::after {
     animation: none;
   }
 }

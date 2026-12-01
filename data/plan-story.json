@@ -1007,14 +1007,16 @@
   },
   "story_initial_test": {
     "week": 0,
+    "day": 6,
+    "phase": "end",
     "name": "해냄학원 반 배치 테스트",
-    "description": "지금 실력으로 첫 테스트를 치러 보자. 공부한 뒤 다시 풀면 결과가 달라진다.",
+    "description": "일요일 저녁, 드디어 해냄학원 반 배치 테스트 날이다. 이번 주에 공부한 만큼만 보여 주자!",
     "kind": "choice",
     "options": [
       {
         "id": "take",
-        "label": "테스트 시작",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다."
+        "label": "시험 보러 가기",
+        "detail": "목표는 수학 능력"
       }
     ]
   },

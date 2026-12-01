@@ -31,7 +31,10 @@ test('authenticated creation accepts the chosen GPA and rejects out-of-range inp
 test('small task updates preserve client history, hide the target and recover a lost reply as a full snapshot', async (t) => {
   const f = fixture();
   t.after(() => f.store.close());
-  const created = await f.post(await f.get(), { type: 'create', profile });
+  const created = await f.post(await f.post(await f.get(), { type: 'create', profile }), {
+    type: 'preset',
+    preset: 'balanced',
+  });
   installLegacyTask(f);
   const running = await f.post(created, { type: 'advance' });
   const id = 'practice-report';
@@ -77,7 +80,10 @@ test('story reading uses atomic server saves and rejects client progress injecti
 test('task mini-games persist per action, hide a recalled pattern and accept a duplicate only once', async (t) => {
   const f = fixture();
   t.after(() => f.store.close());
-  const created = await f.post(await f.get(), { type: 'create', profile });
+  const created = await f.post(await f.post(await f.get(), { type: 'create', profile }), {
+    type: 'preset',
+    preset: 'balanced',
+  });
   installLegacyTask(f);
   const task = 'practice-report';
   const beforeTime = await f.post(created, { type: 'task_game', task, action: { type: 'start' } });
@@ -534,7 +540,10 @@ test('night plans, personal presets and nickname changes use atomic revision-che
 test('subject quizzes keep answers private while server grades and persists every answer', async (t) => {
   const f = fixture();
   t.after(() => f.store.close());
-  let current = await f.post(await f.get(), { type: 'create', profile });
+  let current = await f.post(await f.post(await f.get(), { type: 'create', profile }), {
+    type: 'preset',
+    preset: 'balanced',
+  });
   const staged = JSON.parse(f.store.db.prepare('SELECT state FROM players').get().state);
   staged.tasks['practice-report'].module = { id: 'subject_quiz_v1', params: { subject: 'math' } };
   staged.tasks['practice-report'].target = 1;

@@ -2,8 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, transition } from '../../src/domain/engine.js';
 import { effectivePlan, lockedSlots, copyDayPreview } from '../../src/domain/schedule.js';
+// Weeks start empty; the balanced preset gives each day different slots to copy.
 const fresh = () =>
-  createGame({ name: '복사 테스트', character: 'boy', role: 'steady', major: 'physics' });
+  transition(
+    createGame({ name: '복사 테스트', character: 'boy', role: 'steady', major: 'physics' }),
+    { type: 'preset', preset: 'balanced' },
+  );
 
 test('day copy changes selected days including Sunday with one revision and preserves independent slots', () => {
   const source = fresh();

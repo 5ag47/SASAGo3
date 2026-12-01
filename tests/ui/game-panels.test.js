@@ -300,7 +300,8 @@ test('first-week coach advances only when the player does each step, and can be 
   assert.match(note(), /1\/4/);
   await click(document.querySelector('.lobby-schedule'));
   assert.ok(document.querySelector('.schedule-workspace'));
-  assert.match(note(), /2\/4.*프리셋/);
+  assert.match(note(), /2\/4.*수학 집중/);
+  assert.ok(document.querySelector('.preset-buttons button.coach-target'));
   await click(document.querySelector('.preset-buttons button'));
   assert.match(note(), /3\/4.*한 주 시작/);
   await click(
@@ -314,8 +315,10 @@ test('first-week coach advances only when the player does each step, and can be 
 
 test('ordinary play automatically completes scheduled report work without a mini-game', async (t) => {
   const render = await mount(t),
-    state = fresh();
+    state = transition(fresh(), { type: 'preset', preset: 'balanced' });
   state.pending = [];
+  // This test is about task work; the Sunday placement test is covered separately.
+  state.flags.eventDeliveries = { ...state.flags.eventDeliveries, story_initial_test: true };
   localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   await render(YearGame);
   await click(document.querySelector('.week-start'));
@@ -533,11 +536,19 @@ test('lobby shows the character first and opens a complete planner only through 
   assert.equal(document.querySelector('.schedule-workspace'), null);
 });
 
-test('an important event appears automatically, and selection can change before confirmation', async (t) => {
+test('the study recruitment waits out the practice week, then plays a story line before its choices', async (t) => {
   const render = await mount(t);
-  localStorage.setItem(SAVE_KEY, JSON.stringify(fresh()));
+  const practice = fresh();
+  assert.ok(practice.pending.includes('winter_study'));
+  localStorage.setItem(SAVE_KEY, JSON.stringify(practice));
+  await render(YearGame);
+  assert.equal(document.querySelector('.event-stage'), null);
+  await render(null);
+  localStorage.setItem(SAVE_KEY, JSON.stringify({ ...practice, week: 1 }));
   await render(YearGame);
   assert.ok(document.querySelector('.event-stage'));
+  assert.equal(document.querySelectorAll('.event-stage .choice-row').length, 0);
+  await click(document.querySelector('.event-stage .event-intro'));
   const before = JSON.parse(localStorage.getItem(SAVE_KEY));
   await click(document.querySelectorAll('.event-stage .choice-row')[0]);
   await click(document.querySelectorAll('.event-stage .choice-row')[3]);

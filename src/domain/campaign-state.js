@@ -1,6 +1,10 @@
 import activities from '../../data/activities.json' with { type: 'json' };
 import departments from '../../data/departments.json' with { type: 'json' };
 export { departments };
+// First-week tutorial goal for the 해냄학원 placement test: starting math ability + 5,
+// reachable with a week of math study but not by resting.
+export const HAENAM_GOAL_GAIN = 5;
+export const haenamGoal = (state) => state.flags.haenamGoal ?? 40;
 export const emptyCampaign = () => ({
   nights: Array.from({ length: 7 }, () => ({ activity: 'sleep', target: null })),
   playerId: 'SASA-LOCAL',

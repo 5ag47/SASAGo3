@@ -1,4 +1,3 @@
-import { Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { events, quizzes } from '../../domain/catalog.js';
 import { choiceOptions } from '../../domain/choices.js';
@@ -6,7 +5,12 @@ import { ChoiceButton, Empty } from './ui.jsx';
 import InterviewPanel from './InterviewPanel.jsx';
 import CardGamePanel from './CardGamePanel.jsx';
 import { publicText } from './public-text.js';
-export default function EventDialog({ state, busy, onChoose, onDone, eventId }) {
+
+// Generic filler some option details carry; it says nothing, so it is not shown.
+const FILLER = '선택 결과는 이야기와 다음 일정에 반영됩니다.';
+
+// hideLead: the narrative stage already told the story line before the choices.
+export default function EventDialog({ state, busy, onChoose, onDone, eventId, hideLead }) {
   const [selection, setSelection] = useState(null);
   const id = eventId ?? state.pending[0];
   const savedGame =
@@ -37,15 +41,20 @@ export default function EventDialog({ state, busy, onChoose, onDone, eventId }) 
       />
     );
   const options = choiceOptions(state, id);
+  const quiz = event.kind === 'quiz';
+  const lead =
+    quiz || !hideLead ? (
+      <p className="dialog-lead">
+        {publicText(quiz ? quizzes[event.quiz].question : event.description)}
+      </p>
+    ) : null;
   // With only one possible answer there is nothing to change before confirming, so a
   // single button does it in one click.
   if (options.length === 1 && !options[0].locked)
     return (
       <>
         <h3 className="event-title">{event.name}</h3>
-        <p className="dialog-lead">
-          {publicText(event.kind === 'quiz' ? quizzes[event.quiz].question : event.description)}
-        </p>
+        {lead}
         <button
           className="primary full"
           disabled={busy || state.money < (options[0].cost ?? 0)}
@@ -55,28 +64,26 @@ export default function EventDialog({ state, busy, onChoose, onDone, eventId }) 
         </button>
       </>
     );
+  const detail = (option) => {
+    const text = option.locked ? option.requirement : option.detail;
+    return text === FILLER ? '' : publicText(text);
+  };
   return (
     <>
-      <span className="event-kicker">
-        <Sparkles size={14} /> 새로운 이야기 · {state.pending.length}개의 소식
-      </span>
       <h3 className="event-title">{event.name}</h3>
-      <p className="dialog-lead">
-        {publicText(event.kind === 'quiz' ? quizzes[event.quiz].question : event.description)}
-      </p>
+      {lead}
       <div className="choices">
         {options.map((option) => (
           <ChoiceButton
             key={option.id}
             title={option.label}
-            description={publicText(option.locked ? option.requirement : option.detail)}
+            description={detail(option)}
             selected={selection === option.id}
             onClick={() => setSelection(option.id)}
             disabled={busy || option.locked || state.money < (option.cost ?? 0)}
           />
         ))}
       </div>
-      <p className="choice-help">확정 전에는 다른 선택지로 바꿀 수 있어요.</p>
       <button
         className="primary full"
         disabled={

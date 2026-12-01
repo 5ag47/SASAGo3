@@ -1,5 +1,6 @@
 import { CHARACTERS, courses, ELECTIVES, MAJORS, roles } from '../catalog.js';
-import { baseState, balancedPlan } from '../state.js';
+import { baseState } from '../state.js';
+import { HAENAM_GOAL_GAIN } from '../campaign-state.js';
 import { applyEffects } from '../random.js';
 import { beginWeek } from '../events.js';
 import { enrollCourses } from '../course-progress.js';
@@ -48,9 +49,10 @@ export function createGame(profile, seed = 20261013) {
   applyEffects(state, roles[profile.role].stats, 1, { growth: false });
   state.campaign.playerId = 'SASA-' + (seed >>> 0).toString(16).toUpperCase();
   state.campaign.priorGpa = Math.round(priorGpa * 100) / 100;
+  state.flags.haenamGoal = Math.round(state.stats.math) + HAENAM_GOAL_GAIN;
   enrollCourses(state);
+  // The first week starts empty: the tutorial asks the player to plan it themselves.
   beginWeek(state);
-  state.plan = balancedPlan(state);
   return state;
 }
 export const profileCommands = {

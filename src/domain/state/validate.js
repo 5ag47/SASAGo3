@@ -299,7 +299,9 @@ export function validateState(s) {
     (s.flags.csatPrep !== undefined &&
       (!Number.isFinite(s.flags.csatPrep) || s.flags.csatPrep < 0 || s.flags.csatPrep > 100)) ||
     (s.flags.csatGrade !== undefined &&
-      (!Number.isInteger(s.flags.csatGrade) || s.flags.csatGrade < 1 || s.flags.csatGrade > 9))
+      (!Number.isInteger(s.flags.csatGrade) || s.flags.csatGrade < 1 || s.flags.csatGrade > 9)) ||
+    (s.flags.haenamGoal !== undefined &&
+      (!Number.isInteger(s.flags.haenamGoal) || s.flags.haenamGoal < 0 || s.flags.haenamGoal > 100))
   )
     return false;
   if (

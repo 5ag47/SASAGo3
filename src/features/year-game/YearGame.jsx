@@ -52,7 +52,7 @@ export default function YearGame() {
     modal?.type !== 'planner'
       ? null
       : coach === 'fill'
-        ? '.preset-buttons'
+        ? '.preset-buttons button'
         : coach === 'start'
           ? '.schedule-footer .primary'
           : null,
@@ -146,12 +146,16 @@ export default function YearGame() {
     modal?.type === 'events' &&
     ((modal.eventId === 'dorm_cards' && state.minigames.cards) ||
       (modal.eventId === 'interview_day' && state.minigames.interview));
+  // The winter practice week is for learning to plan; the study-group recruitment waits
+  // until March (it stays answerable from 알림, and its deadline is week 4).
+  const deferred = (id) => state.week === 0 && id === 'winter_study';
+  const firstEvent = state.pending.find((id) => !deferred(id));
   const newEvent =
     !game.developer &&
-    state.pending.length &&
+    firstEvent &&
     (!modal || ['running', 'events'].includes(modal.type)) &&
     !reviewingGame
-      ? state.pending[0]
+      ? firstEvent
       : null;
   if (!state.created || (game.mode === 'server' && !game.user))
     return (
@@ -314,7 +318,7 @@ export default function YearGame() {
           night={night}
           chapterId={modal.chapterId}
           onProgress={(action) => send({ type: 'story', chapter: modal.chapterId, action })}
-          onNavigate={open}
+          onNavigate={(target) => open(target === 'tutorial' ? 'planner' : target)}
           onClose={close}
         />
       )}
@@ -379,10 +383,10 @@ export default function YearGame() {
 }
 
 const COACH = {
-  open: { n: 1, lobby: true, text: '오른쪽 위 자습 신청을 눌러 이번 주 시간표를 열어 보세요.' },
-  fill: { n: 2, text: '프리셋을 누르면 한 번에 채워져요. 칸을 고르고 오른쪽 과목을 눌러도 돼요.' },
-  start: { n: 3, text: '다 됐으면 한 주 시작을 눌러 보세요.' },
-  result: { n: 4, text: '+, − 숫자가 이번 주 능력치 변화예요. 이제 자유롭게 한 해를 보내세요!' },
+  open: { n: 1, lobby: true, text: '자습 신청을 눌러 이번 주 계획을 짜 보자!' },
+  fill: { n: 2, text: '‘수학 집중’을 누르면 한 번에 채워져요.' },
+  start: { n: 3, text: '준비 끝! 한 주 시작!' },
+  result: { n: 4, text: '+, − 가 이번 주 능력치 변화예요.' },
 };
 function CoachNote({ step, onSkip }) {
   return (
@@ -398,16 +402,8 @@ function CoachNote({ step, onSkip }) {
 function useCoachTarget(selector) {
   useEffect(() => {
     if (!selector) return;
-    let node = null;
-    const mark = () => {
-      node?.classList.remove('coach-target');
-      node = document.querySelector(selector);
-      node?.classList.add('coach-target');
-    };
-    const timer = setTimeout(mark, 0);
-    return () => {
-      clearTimeout(timer);
-      node?.classList.remove('coach-target');
-    };
+    const node = document.querySelector(selector);
+    node?.classList.add('coach-target');
+    return () => node?.classList.remove('coach-target');
   }, [selector]);
 }

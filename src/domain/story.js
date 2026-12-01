@@ -1,5 +1,6 @@
 import chapters from '../../data/chapters.json' with { type: 'json' };
 import { notice } from './notifications.js';
+import { haenamGoal } from './campaign-state.js';
 export { chapters };
 const conditions = {
   thesisComplete: (state) => state.tasks.thesis?.status === 'completed',
@@ -47,7 +48,8 @@ export function chapterProgress(state, id) {
   return state.story?.[id] ?? { page: 0, read: false };
 }
 export function chapterText(state, page) {
-  return page.when && !conditions[page.when](state) ? page.otherwise : page.text;
+  const text = page.when && !conditions[page.when](state) ? page.otherwise : page.text;
+  return text.replaceAll('{haenamGoal}', String(haenamGoal(state)));
 }
 export function validStory(value) {
   return (
