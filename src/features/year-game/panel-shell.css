@@ -34,7 +34,7 @@
   width: min(820px, calc(100vw - 40px));
 }
 .game-modal--developer {
-  width: min(730px, calc(100vw - 40px));
+  width: min(925px, calc(100vw - 40px));
 }
 .game-modal::backdrop {
   background: #102139aa;

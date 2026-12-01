@@ -6,8 +6,12 @@
 }
 
 .developer-panel section {
-  padding-block: 0.75rem;
-  border-top: 1px solid var(--line, #d7dedb);
+  min-width: 0;
+  align-content: start;
+  padding: 12px;
+  border: 1px solid #bbcee6;
+  border-radius: 10px;
+  background: #fff;
 }
 
 .developer-panel :is(h3, p) {
@@ -30,4 +34,26 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
+}
+
+@media (min-width: 850px) {
+  .developer-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+  }
+  .developer-panel > .dialog-lead {
+    grid-column: 1 / -1;
+  }
+  .developer-date-settings {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .developer-clock-settings {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .developer-stat-settings {
+    grid-column: 2;
+    grid-row: 2 / 4;
+  }
 }

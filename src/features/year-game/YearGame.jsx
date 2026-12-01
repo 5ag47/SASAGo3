@@ -334,7 +334,7 @@ export default function YearGame() {
       {modal && !newEvent && (
         <div className={['story', 'events'].includes(modal.type) ? 'narrative-overlay' : ''}>
           <Modal
-            key={modal.type}
+            key={modal.type === 'admissions' && state.ending ? 'ending' : modal.type}
             title={
               modal.type === 'planner'
                 ? '자습 신청'

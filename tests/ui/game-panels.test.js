@@ -520,17 +520,20 @@ test('lobby shows the character first and opens a complete planner only through 
   await click(rest);
   assert.match(document.querySelector('.schedule-palette h3').textContent, /월요일 2자/);
   await click(rest);
-  assert.match(document.querySelector('.schedule-palette h3').textContent, /화요일 1자/);
+  assert.match(document.querySelector('.schedule-palette h3').textContent, /월요일 연장/);
+  await click(document.querySelector('.palette-items button'));
+  assert.match(document.querySelector('.schedule-palette h3').textContent, /화요일 아침/);
   const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
   assert.equal(saved.plan[1].activity, 'sleep');
   assert.equal(saved.plan[2].activity, 'sleep');
+  assert.equal(saved.campaign.nights[0].activity, 'sleep');
   await click(document.querySelector('[aria-label="월요일 아침 빈 칸"]'));
   assert.equal(restTab.disabled, true);
   await click(restTab);
   assert.equal(JSON.parse(localStorage.getItem(SAVE_KEY)).revision, saved.revision);
   await click(document.querySelector('.palette-items button'));
   assert.equal(JSON.parse(localStorage.getItem(SAVE_KEY)).plan[0].activity, 'study');
-  assert.match(document.querySelector('.schedule-palette h3').textContent, /화요일 아침/);
+  assert.match(document.querySelector('.schedule-palette h3').textContent, /월요일 1자/);
   await click(
     [...document.querySelectorAll('.schedule-footer button')].find((b) =>
       b.textContent.includes('신청 완료'),

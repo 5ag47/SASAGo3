@@ -24,6 +24,8 @@ import { ActivityIcon, activityName } from './ui.jsx';
 
 const DAY_SLOTS = DAYS.length * 3;
 const ROWS = ['아침', '1자', '2자', '연장'];
+const slotIndex = (day, row) => (row === 3 ? DAY_SLOTS + day : day * 3 + row);
+const SLOT_ORDER = DAYS.flatMap((_, day) => ROWS.map((_, row) => slotIndex(day, row)));
 const TABS = [
   ['task', '할 일'],
   ['study', '공부'],
@@ -180,11 +182,10 @@ export default function Planner({
       return;
     }
     if (!moveNext) return;
-    for (let index = selected + 1; index < DAY_SLOTS + DAYS.length; index++) {
-      if (slotGroup(index) !== group || fixed(index)) continue;
-      setSelected(index);
-      break;
-    }
+    const nextIndex = SLOT_ORDER.slice(SLOT_ORDER.indexOf(selected) + 1).find(
+      (index) => !fixed(index),
+    );
+    if (nextIndex !== undefined) setSelected(nextIndex);
   }
 
   const tasks = activeTasks(state).filter((task) => task.special !== 'tutorial');
@@ -236,7 +237,7 @@ export default function Planner({
               <div className="schedule-row" key={row}>
                 <b className="schedule-time">{row}</b>
                 {DAYS.map((label, dayIndex) => {
-                  const index = rowIndex === 3 ? DAY_SLOTS + dayIndex : dayIndex * 3 + rowIndex;
+                  const index = slotIndex(dayIndex, rowIndex);
                   const entry = entryAt(index);
                   const blank = isUnassigned(entry);
                   const title = blank

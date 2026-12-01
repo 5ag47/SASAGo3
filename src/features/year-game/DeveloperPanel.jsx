@@ -25,7 +25,7 @@ export default function DeveloperPanel({ game, onProgress }) {
   return (
     <div className="developer-panel">
       <p className="dialog-lead">이 브라우저의 테스트 저장을 사용합니다.</p>
-      <section>
+      <section className="developer-date-settings">
         <h3>게임 일시</h3>
         <p>현재 {current.replace('T', ' ')}</p>
         <form
@@ -51,7 +51,7 @@ export default function DeveloperPanel({ game, onProgress }) {
           <small>
             {replay
               ? '현재 테스트의 선택과 스탯 변경을 초기화하고 같은 캐릭터로 다시 진행해요.'
-              : '현재 일정으로 진행해요. 미니게임은 중단하고 선택이 필요한 이벤트는 마감까지 남겨 둬요.'}
+              : '배정한 일정으로 진행해요. 일정이 전부 비어 있는 주는 기본 프리셋을 사용해요.'}
           </small>
         </form>
         <div className="developer-actions">
@@ -79,13 +79,13 @@ export default function DeveloperPanel({ game, onProgress }) {
           </button>
         </div>
       </section>
-      <section>
-        <h3>기숙사 시각</h3>
+      <section className="developer-clock-settings">
+        <h3>배경 시각</h3>
         <form
           onSubmit={async (event) => {
             event.preventDefault();
             if (await send({ type: 'developer_clock', time })) {
-              notify('기숙사 시각을 바꿨어요.');
+              notify('배경 시각을 바꿨어요.');
             }
           }}
         >
@@ -103,7 +103,7 @@ export default function DeveloperPanel({ game, onProgress }) {
           </button>
         </form>
       </section>
-      <section>
+      <section className="developer-stat-settings">
         <h3>스탯 조정</h3>
         <form
           key={state.revision}

@@ -1,14 +1,15 @@
 /* Desktop simulation: the room is the lobby; planning is a separate screen. */
 @font-face {
   font-family: 'PixelGothic27 Local';
-  src: local('Typo_PixelGothic27 Medium'), local('Typo_PixelGothic27M'),
-    local('타이포_픽셀고딕27 M');
+  src:
+    local('Typo_PixelGothic27 Medium'), local('Typo_PixelGothic27M'), local('타이포_픽셀고딕27 M');
   font-weight: 400;
 }
 @font-face {
   font-family: 'PixelGothic27 Local';
-  src: local('Typo_PixelGothic27 Bold'), local('Typo_PixelGothic27B'),
-    local('타이포_픽셀고딕27 B'), local('Typo_PixelGothic27M');
+  src:
+    local('Typo_PixelGothic27 Bold'), local('Typo_PixelGothic27B'), local('타이포_픽셀고딕27 B'),
+    local('Typo_PixelGothic27M');
   font-weight: 700;
 }
 @font-face {
@@ -17,7 +18,8 @@
   font-display: swap;
 }
 :root {
-  --sasa-font: 'Typo_PixelGothic27', '타이포_픽셀고딕27', 'PixelGothic27 Local', 'NeoDunggeunmo',
+  --sasa-font:
+    'Typo_PixelGothic27', '타이포_픽셀고딕27', 'PixelGothic27 Local', 'NeoDunggeunmo',
     'Malgun Gothic', sans-serif;
   --ink: #182f4b;
   --muted: #4d627b;

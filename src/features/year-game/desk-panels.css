@@ -308,6 +308,9 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
   gap: 9px;
 }
+.admissions-results-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 266px), 1fr));
+}
 .ending-options-grid button {
   display: flex;
   align-items: center;

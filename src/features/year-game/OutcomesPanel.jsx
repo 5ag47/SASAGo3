@@ -74,6 +74,8 @@ export default function OutcomesPanel({ state, busy, onEnding, onReport }) {
             {state.admissions.map((result, index) => {
               const inactive = result.applied === false || (result.exam && result.grade == null);
               const status = admissionStatus(result);
+              const reason = result.reason?.replace(/^미지원 · /, '');
+              const repeatsStatus = ['수능 미응시', '지원하지 않은 전형입니다.'].includes(reason);
               return (
                 <li key={`${result.name}-${index}`}>
                   <div className="admission-result-heading">
@@ -86,7 +88,7 @@ export default function OutcomesPanel({ state, busy, onEnding, onReport }) {
                     </span>
                   </div>
                   {!inactive && <b className="admission-score">{result.score}점</b>}
-                  {result.reason && <p>{result.reason}</p>}
+                  {reason && !repeatsStatus && <p>{reason}</p>}
                 </li>
               );
             })}
