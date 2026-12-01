@@ -64,6 +64,8 @@ const fields = {
   money: { monthlyAllowance: [0, 1000000, true] },
   recovery: { freeSlots: [0, 21, true], loss: [0, 1], floor: [0, 1] },
   focus: { drift: [0, 1], healthWeight: [0, 1], stagePenalty: [0, 50] },
+  // Winter break before March is played as several sub-weeks of week 0.
+  winter: { weeks: [1, 8, true], spacingDays: [7, 21, true] },
 };
 const SEASON_KEYS = ['from', 'to', 'pressure', 'label', 'vacation'];
 const ADMISSION_KEYS = [

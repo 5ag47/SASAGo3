@@ -1,6 +1,7 @@
 import chapters from '../../data/chapters.json' with { type: 'json' };
 import { notice } from './notifications.js';
-import { haenamGoal } from './campaign-state.js';
+import { testGoal } from './campaign-state.js';
+import { winterIndex } from './winter.js';
 export { chapters };
 const conditions = {
   thesisComplete: (state) => state.tasks.thesis?.status === 'completed',
@@ -16,6 +17,11 @@ export function chapterIssues(records) {
       !Number.isInteger(chapter.week) ||
       chapter.week < 0 ||
       chapter.week > 41 ||
+      (chapter.winterWeek !== undefined &&
+        (chapter.week !== 0 ||
+          !Number.isInteger(chapter.winterWeek) ||
+          chapter.winterWeek < 0 ||
+          chapter.winterWeek > 7)) ||
       !chapter.title ||
       !chapter.location ||
       !STORY_ACTIONS.includes(chapter.action) ||
@@ -38,18 +44,30 @@ export function chapterIssues(records) {
   }
   return issues;
 }
+// Winter chapters (week 0) may name a winter sub-week; they open when that sub-week starts.
+const subWeek = (chapter) => chapter.winterWeek ?? 0;
+const reached = (state, chapter) =>
+  chapter.week < state.week ||
+  (chapter.week === state.week && (state.week !== 0 || subWeek(chapter) <= winterIndex(state)));
 export function availableChapters(state) {
   return Object.entries(chapters)
-    .filter(([, chapter]) => chapter.week <= state.week)
-    .sort((a, b) => a[1].week - b[1].week)
+    .filter(([, chapter]) => reached(state, chapter))
+    .sort((a, b) => a[1].week - b[1].week || subWeek(a[1]) - subWeek(b[1]))
     .map(([id, chapter]) => ({ id, ...chapter }));
 }
+// Chapters that begin right now (this week, or this winter sub-week).
+export const currentChapters = (state) =>
+  availableChapters(state).filter(
+    (chapter) =>
+      chapter.week === state.week &&
+      (state.week !== 0 || subWeek(chapter) === winterIndex(state)),
+  );
 export function chapterProgress(state, id) {
   return state.story?.[id] ?? { page: 0, read: false };
 }
 export function chapterText(state, page) {
   const text = page.when && !conditions[page.when](state) ? page.otherwise : page.text;
-  return text.replaceAll('{haenamGoal}', String(haenamGoal(state)));
+  return text.replaceAll('{testGoal}', String(testGoal(state)));
 }
 export function validStory(value) {
   return (
@@ -72,7 +90,7 @@ export function validStory(value) {
 export function progressChapter(state, id, action) {
   if (
     !Object.hasOwn(chapters, id) ||
-    chapters[id].week > state.week ||
+    !reached(state, chapters[id]) ||
     !['next', 'skip'].includes(action)
   )
     return false;
@@ -85,7 +103,7 @@ export function progressChapter(state, id, action) {
   return true;
 }
 export function announceChapters(state) {
-  for (const chapter of availableChapters(state))
-    if (chapter.week === state.week && !state.notices.some((n) => n.chapter === chapter.id))
+  for (const chapter of currentChapters(state))
+    if (!state.notices.some((n) => n.chapter === chapter.id))
       notice(state, chapter.title, chapter.location, 'story', { chapter: chapter.id });
 }

@@ -24,6 +24,7 @@ import { resolveStudyApplication } from './study-applications.js';
 import { courseLoad } from './course-load.js';
 import { balance } from './balance.js';
 import { announceChapters } from './story.js';
+import { winterIndex, winterLabel, winterRemaining } from './winter.js';
 import { essayWorkAmount } from './school-record.js';
 import { advanceRecommendation, resolveRecommendation } from './recommendation.js';
 import {
@@ -491,7 +492,7 @@ export function resolveWeek(source, { automatic = false, until } = {}) {
     }
   const entry = {
     week: run.week,
-    label: period(run.week).label,
+    label: run.week === 0 ? winterLabel(winterIndex(state)) : period(run.week).label,
     plan,
     actions,
     messages,
@@ -514,6 +515,12 @@ export function resolveWeek(source, { automatic = false, until } = {}) {
   };
   state.history.push(entry);
   state.weekRun = null;
+  // Winter break plays several sub-weeks of week 0 before March starts.
+  if (winterRemaining(state)) {
+    state.flags.winterWeek = winterIndex(state) + 1;
+    beginWeek(state);
+    return state;
+  }
   state.week++;
   if (state.week <= 40) beginWeek(state);
   else {

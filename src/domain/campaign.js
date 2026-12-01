@@ -5,7 +5,7 @@ import { applyEffects, random } from './random.js';
 import { courseGrades } from './academic-grades.js';
 import { learnCourse } from './course-progress.js';
 import { assessmentsAt } from './school-calendar.js';
-import { departments, haenamGoal } from './campaign-state.js';
+import { departments, TEST_CLASS_SIZE, weeklyTestResult } from './campaign-state.js';
 export function schoolRank(state) {
   const grades = courseGrades(state, 1);
   const credits = grades.reduce((sum, c) => sum + c.credits, 0);
@@ -229,16 +229,14 @@ export function campaignChoiceEffects(state, id, option) {
   }
   state.campaign.lateRisk = Math.min(1, state.campaign.lateRisk + (option.lateRisk ?? 0));
   if (id === 'story_initial_test') {
-    // The tutorial goal: raise math ability to the target set at the start of the game.
-    const goal = haenamGoal(state);
-    const math = Math.round(state.stats.math);
-    const passed = math >= goal;
-    state.flags.haenam_pass = passed;
+    // The tutorial goal: 80 points on the Sunday weekly test needs a week of math study.
+    const { score, rank, passed } = weeklyTestResult(state);
+    state.flags.weekly_test_pass = passed;
     applyEffects(state, passed ? { reputation: 2, stress: -3 } : { stress: 2 });
-    const title = passed ? '해냄학원 심층반 합격!' : '해냄학원 기본반 배정';
+    const title = `주간 테스트 ${score}점 · ${TEST_CLASS_SIZE}명 중 ${rank}등`;
     const text = passed
-      ? `수학 능력 ${math} / 목표 ${goal}. 계획대로 공부한 보람이 있다!`
-      : `수학 능력 ${math} / 목표 ${goal}. 다음 주엔 수학 공부를 더 넣어 보자.`;
+      ? '목표 80점 달성! 계획대로 공부한 보람이 있다.'
+      : '목표 80점에는 못 미쳤다. 다음엔 수학 공부를 더 넣어 보자.';
     notice(state, title, text, 'event');
     // Also on the week result screen, where the player looks right after the test.
     state.weekRun?.messages.push(`${title} ${text}`);
