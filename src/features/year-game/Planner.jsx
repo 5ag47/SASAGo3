@@ -21,9 +21,9 @@ function restOptions(state) {
   return ['sleep', 'exercise', 'game', 'out', ...(activityLock(state, 'work') ? [] : ['work'])];
 }
 
-export default function Planner({ state, busy, send, onStart, onClose }) {
+export default function Planner({ state, busy, send, onStart, onClose, initialTab = 'task' }) {
   const [selected, setSelected] = useState(1);
-  const [tab, setTab] = useState('task');
+  const [tab, setTab] = useState(initialTab);
   const [savedName, setSavedName] = useState('나의 시간표');
   const plan = effectivePlan(state);
   const locked = lockedSlots(state);
@@ -170,26 +170,29 @@ export default function Planner({ state, busy, send, onStart, onClose }) {
                     <small>가입한 스터디</small>
                   </button>
                 )}
-                <div className="palette-chips" aria-label="선생님 찾아가기">
-                  {Object.entries(TEACHERS).map(([id, name]) => (
-                    <button
-                      key={id}
-                      disabled={closed || night}
-                      onClick={() => place('teacher', id)}
-                    >
-                      {name} 상담
-                      {state.recommendation?.status === 'preparing' &&
-                        state.recommendation.teacher === id &&
-                        ' · 추천서'}
-                    </button>
-                  ))}
-                </div>
+                {/* Teacher visits only matter while a recommendation letter is in progress. */}
+                {state.recommendation?.status === 'preparing' && (
+                  <button
+                    disabled={closed || night}
+                    onClick={() => place('teacher', state.recommendation.teacher)}
+                  >
+                    <span>추천서 · {TEACHERS[state.recommendation.teacher]} 찾아가기</span>
+                    <small>
+                      자료 확인 {state.recommendation.progress}/{state.recommendation.target}
+                    </small>
+                  </button>
+                )}
               </>
             )}
             {tab === 'study' && (
               <>
                 {state.courses.map((id) => (
-                  <button key={id} disabled={closed} onClick={() => place('study', id)}>
+                  <button
+                    key={id}
+                    data-math={courses[id].ability === 'math' || undefined}
+                    disabled={closed}
+                    onClick={() => place('study', id)}
+                  >
                     <BookOpen size={18} />
                     {courses[id].name}
                   </button>

@@ -23,7 +23,7 @@ test('a new game starts in the first winter week with an empty plan and a reacha
   const state = createGame(profile);
   assert.equal(state.week, 0);
   assert.equal(state.flags.winterWeek, 0);
-  assert.equal(state.flags.testGoal, Math.round(state.stats.math) + 5);
+  assert.equal(state.flags.testGoal, Math.round(state.stats.math) + 2);
   assert.ok(!state.plan.some((slot) => ['study', 'task'].includes(slot.activity)));
   assert.ok(!state.pending.includes('story_initial_test'));
   assert.deepEqual(
@@ -33,7 +33,16 @@ test('a new game starts in the first winter week with an empty plan and a reacha
 });
 
 test('the Sunday weekly test shows score and rank, and rewards a week of math study', () => {
-  let studied = untilTest(transition(createGame(profile), { type: 'preset', preset: 'math' }));
+  // The tutorial asks for three math slots by hand; that must be enough to pass.
+  let studied = createGame(profile);
+  for (const index of [1, 2, 4])
+    studied = transition(studied, {
+      type: 'plan',
+      index,
+      activity: 'study',
+      target: 'linear_algebra',
+    });
+  studied = untilTest(studied);
   studied = transition(studied, { type: 'choose', event: 'story_initial_test', option: 'take' });
   assert.equal(studied.flags.weekly_test_pass, true);
   const result = studied.notices.find((n) => n.title.startsWith('주간 테스트 '));
@@ -57,7 +66,7 @@ test('winter break plays several weeks with their own chapters before school sta
   assert.equal(state.week, 1);
   assert.equal(state.history.length, WINTER_WEEKS);
   assert.ok(state.history[0].label.startsWith('겨울방학 · 1월'));
-  assert.deepEqual(titles, ['겨울방학의 시작', '룸메이트가 돌아왔다', '멍한 오후', '방학의 끝']);
+  assert.deepEqual(titles, ['겨울방학의 시작', '방학 숙제', '멍한 오후', '방학의 끝']);
   assert.deepEqual(
     currentChapters(state).map((c) => c.title),
     ['개학'],

@@ -403,6 +403,193 @@ textarea {
   color: var(--game-blue-deep);
 }
 
+/* ---------- Week replay (raising-sim style) ---------- */
+.year-app .activity-replay {
+  display: block;
+  padding: 0;
+  margin: 0 0 14px;
+  background: none;
+  border: 0;
+}
+.year-app .replay-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 18px;
+  align-items: center;
+  padding: 14px 18px;
+  background: linear-gradient(180deg, #ffffff, #eef4ff);
+  border: 3px solid var(--game-blue-dark);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--game-blue-deep);
+  animation: chip-in 0.25s ease-out;
+}
+.year-app .replay-figure {
+  position: relative;
+  height: 150px;
+  display: grid;
+  place-items: end center;
+  background: radial-gradient(circle at 50% 70%, #dbe8ff 0 55%, transparent 56%);
+}
+.year-app .replay-figure img {
+  height: 140px;
+  object-fit: contain;
+}
+.year-app .replay-icon {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: #fff;
+  background: var(--game-blue);
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 3px 0 var(--game-blue-deep);
+}
+.year-app .replay-when {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--game-blue);
+}
+.year-app .replay-body h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 6px;
+  font-size: 28px;
+  color: var(--game-ink);
+}
+.year-app .replay-stamp {
+  font-size: 17px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--game-green);
+  transform: rotate(-4deg);
+}
+.year-app .replay-stamp.failure {
+  background: var(--game-red);
+}
+.year-app .replay-stamp.rest {
+  background: #6c84a8;
+}
+.year-app .replay-note {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: #3e5a85;
+}
+.year-app .replay-deltas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.year-app .replay-delta {
+  padding: 4px 12px;
+  font-size: 19px;
+  font-weight: 800;
+  background: #fff;
+  border: 2px solid #b9cdee;
+  border-radius: 999px;
+  color: var(--game-ink);
+}
+.year-app .replay-delta .delta.good {
+  color: var(--game-green);
+}
+.year-app .replay-delta .delta.bad {
+  color: var(--game-red);
+}
+.year-app .replay-delta.neutral {
+  color: #6c84a8;
+}
+.year-app .replay-skip {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  min-height: 0;
+  padding: 4px 12px;
+  font-size: 14px;
+  background: #fff;
+  border: 2px solid #b9cdee;
+}
+.year-app .replay-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(26px, 1fr));
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.year-app .replay-strip button {
+  width: 100%;
+  min-height: 0;
+  height: 26px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: #8ea2c2;
+  background: #e8eef8;
+  border: 0;
+  border-radius: 6px;
+}
+.year-app .replay-strip .past button {
+  color: #fff;
+  background: #6f95d6;
+}
+.year-app .replay-strip .past.failure button {
+  background: #d98a84;
+}
+.year-app .replay-strip .now button {
+  color: var(--game-blue-deep);
+  background: var(--game-gold);
+  outline: 2px solid var(--game-gold-dark);
+}
+.year-app .run-alert {
+  padding: 14px 18px;
+  margin-bottom: 12px;
+  background: #fff6d8;
+  border: 3px solid var(--game-gold-dark);
+  border-radius: 14px;
+}
+.year-app .run-alert small {
+  color: #8a5d00;
+  font-weight: 700;
+}
+.year-app .run-alert h3 {
+  margin: 2px 0 4px;
+  font-size: 22px;
+  color: var(--game-ink);
+}
+.year-app .run-alert p {
+  margin: 0;
+}
+/* The confirm button stays visible at the bottom of a long popup. */
+.year-app .sticky-confirm {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: 12px;
+}
+.year-app .result-banner {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.year-app .result-banner b {
+  font-size: 26px;
+  color: var(--game-blue-deep);
+}
+.year-app .result-banner small {
+  color: #4b6286;
+  font-weight: 700;
+}
+.year-app .action-log .log-message {
+  margin: 4px 0;
+  font-size: 15px;
+}
+
 /* ---------- Week result: stat change cards ---------- */
 .stat-chips {
   display: grid;

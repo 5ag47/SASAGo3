@@ -62,7 +62,7 @@ export default function YearGame() {
     modal?.type !== 'planner'
       ? null
       : coach === 'fill'
-        ? '.preset-buttons button'
+        ? '.palette-items [data-math]'
         : coach === 'start'
           ? '.schedule-footer .primary'
           : null,
@@ -81,9 +81,14 @@ export default function YearGame() {
     tutorial.observe(type);
     setModal({ type });
   }
+  // The first plan is filled by hand: three slots placed one by one, not a preset.
+  const [placed, setPlaced] = useState(0);
   async function plannerSend(command) {
     const next = await send(command);
-    if (next && coach === 'fill') setCoachStep('start');
+    if (next && coach === 'fill' && command.type === 'plan') {
+      setPlaced(placed + 1);
+      if (placed + 1 >= COACH_SLOTS) setCoachStep('start');
+    }
     return next;
   }
   const winter = state.week === 0;
@@ -114,6 +119,7 @@ export default function YearGame() {
     if (next) {
       tutorial.reset();
       setCoachStep(undefined);
+      setPlaced(0);
       setModal({ type: 'story', chapterId: availableChapters(next)[0].id });
     }
   }
@@ -374,11 +380,16 @@ export default function YearGame() {
             {modal.type === 'planner' ? (
               <>
                 {['fill', 'start'].includes(coach) && (
-                  <CoachNote step={coach} onSkip={() => setCoachStep(null)} />
+                  <CoachNote
+                    step={coach}
+                    progress={coach === 'fill' ? `${placed}/${COACH_SLOTS}` : null}
+                    onSkip={() => setCoachStep(null)}
+                  />
                 )}
                 <Planner
                   state={state}
                   busy={busy}
+                  initialTab={coach === 'fill' ? 'study' : 'task'}
                   send={plannerSend}
                   onStart={start}
                   onClose={close}
@@ -426,15 +437,19 @@ export default function YearGame() {
 
 const COACH = {
   open: { n: 1, lobby: true, text: '자습 신청을 눌러 이번 주 계획을 짜 보자!' },
-  fill: { n: 2, text: '‘수학 집중’을 누르면 한 번에 채워져요.' },
+  fill: { n: 2, text: '칸을 고르고 오른쪽 수학 과목을 눌러 직접 채워 보자!' },
   start: { n: 3, text: '준비 끝! 한 주 시작!' },
   result: { n: 4, text: '+, − 가 이번 주 능력치 변화예요.' },
 };
-function CoachNote({ step, onSkip }) {
+const COACH_SLOTS = 3;
+function CoachNote({ step, progress, onSkip }) {
   return (
     <div className={`coach-note ${COACH[step].lobby ? 'lobby' : ''}`} role="status">
       <b>첫 주 {COACH[step].n}/4</b>
-      <span>{COACH[step].text}</span>
+      <span>
+        {COACH[step].text}
+        {progress && <em className="coach-progress"> {progress}</em>}
+      </span>
       <button onClick={onSkip}>{step === 'result' ? '확인' : '안내 끄기'}</button>
     </div>
   );

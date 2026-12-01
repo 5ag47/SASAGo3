@@ -2,18 +2,15 @@ import activities from '../../data/activities.json' with { type: 'json' };
 import departments from '../../data/departments.json' with { type: 'json' };
 export { departments };
 // First-week tutorial: a weekly test on Sunday. 80 points needs math ability = starting
-// math + 5, reachable with a week of math study but not by resting.
-export const TEST_GOAL_GAIN = 5;
+// math + 2: the three math slots the tutorial asks for reach it, resting does not.
+export const TEST_GOAL_GAIN = 2;
 export const TEST_PASS_SCORE = 80;
 export const TEST_CLASS_SIZE = 90;
 export const testGoal = (state) => state.flags.testGoal ?? 40;
 export function weeklyTestResult(state) {
   const goal = testGoal(state);
   const math = Math.round(state.stats.math);
-  const score = Math.max(
-    0,
-    Math.min(100, Math.round(TEST_PASS_SCORE - 20 + (math - (goal - TEST_GOAL_GAIN)) * 4)),
-  );
+  const score = Math.max(0, Math.min(100, Math.round(TEST_PASS_SCORE + (math - goal) * 4)));
   const rank = Math.max(1, Math.min(TEST_CLASS_SIZE, Math.round(90 - (score - 50) * 2)));
   return { goal, math, score, rank, passed: score >= TEST_PASS_SCORE };
 }

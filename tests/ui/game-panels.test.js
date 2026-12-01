@@ -301,9 +301,14 @@ test('first-week coach advances only when the player does each step, and can be 
   assert.match(note(), /1\/4/);
   await click(document.querySelector('.lobby-schedule'));
   assert.ok(document.querySelector('.schedule-workspace'));
-  assert.match(note(), /2\/4.*수학 집중/);
-  assert.ok(document.querySelector('.preset-buttons button.coach-target'));
-  await click(document.querySelector('.preset-buttons button'));
+  // The first plan is filled by hand: the math subject is highlighted, three slots needed.
+  assert.match(note(), /2\/4.*직접 채워.*0\/3/);
+  const math = document.querySelector('.palette-items [data-math]');
+  assert.ok(math.classList.contains('coach-target'));
+  await click(math);
+  assert.match(note(), /1\/3/);
+  await click(document.querySelector('.palette-items [data-math]'));
+  await click(document.querySelector('.palette-items [data-math]'));
   assert.match(note(), /3\/4.*한 주 시작/);
   await click(
     [...document.querySelectorAll('.coach-note button')].find((b) => b.textContent === '안내 끄기'),

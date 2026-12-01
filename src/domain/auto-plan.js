@@ -98,11 +98,9 @@ export function buildPreset(state, preset = 'balanced') {
     if (index !== undefined) plan[index] = { activity, target };
   };
   assignSocial(4, state.group ? 'study_group' : 'sleep');
-  assignSocial(
-    13,
-    'teacher',
-    state.recommendation?.status === 'preparing' ? state.recommendation.teacher : 'homeroom',
-  );
+  // Teacher visits are scheduled only while a recommendation letter needs them.
+  if (state.recommendation?.status === 'preparing')
+    assignSocial(13, 'teacher', state.recommendation.teacher);
   assignSocial(7, 'exercise');
   assignSocial(19, 'game');
   return plan;

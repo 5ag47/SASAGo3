@@ -12,15 +12,14 @@ export function WeekResult({ entry, character, onContinue, onRead, children }) {
     onRead?.();
   }, [entry.week, onRead]);
   const number = (value) => (Number.isFinite(value) ? Math.round(value * 10) / 10 : '—');
+  // Key lines first: completed work, tests and results; routine lines stay in the log.
+  const key = entry.messages.filter((text) => /완료|테스트|합격|결과|마감|피로|번아웃/.test(text));
   return (
     <>
-      <span className="event-kicker">{entry.label}</span>
-      <ActivityReplay
-        character={character}
-        actions={[...entry.actions, ...(entry.nightActions ?? [])].sort(
-          (a, b) => a.index - b.index,
-        )}
-      />
+      <div className="result-banner">
+        <small>{entry.label}</small>
+        <b>이번 주 결과</b>
+      </div>
       <div className="stat-chips" role="list" aria-label="이번 주 능력치 변화">
         {Object.entries(entry.delta)
           .filter(([key]) => PUBLIC_STATS.includes(key))
@@ -44,18 +43,31 @@ export function WeekResult({ entry, character, onContinue, onRead, children }) {
           <small>원</small>
         </div>
       </div>
-      <div className="result-messages">
+      {key.length > 0 && (
+        <div className="result-messages">
+          {key.slice(0, 4).map((text, i) => (
+            <p key={i}>
+              <span>{text.startsWith('완료') ? <Check size={14} /> : <Clock size={13} />}</span>
+              {publicText(text)}
+            </p>
+          ))}
+        </div>
+      )}
+      <details className="action-log">
+        <summary>
+          자세한 기록 보기 <ChevronDown size={14} />
+        </summary>
         {entry.messages.map((text, i) => (
-          <p key={i}>
-            <span>{text.startsWith('완료') ? <Check size={14} /> : <Clock size={13} />}</span>
+          <p key={`m${i}`} className="log-message">
             {publicText(text)}
           </p>
         ))}
-      </div>
-      <details className="action-log">
-        <summary>
-          21칸 활동 기록 <ChevronDown size={14} />
-        </summary>
+        <ActivityReplay
+          character={character}
+          actions={[...entry.actions, ...(entry.nightActions ?? [])].sort(
+            (a, b) => a.index - b.index,
+          )}
+        />
         {entry.actions.map((a) => (
           <div key={a.index}>
             <small>
@@ -78,7 +90,7 @@ export function WeekResult({ entry, character, onContinue, onRead, children }) {
         ))}
       </details>
       {children}
-      <button className="primary full" onClick={onContinue}>
+      <button className="primary full sticky-confirm" onClick={onContinue}>
         확인 <ArrowRight size={16} />
       </button>
     </>

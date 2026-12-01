@@ -14,39 +14,30 @@ export default function WeekRunPanel({
   const run = state.weekRun;
   if (!run) return null;
   const waiting = run.waiting;
+  const actions = [...run.actions, ...(run.nightActions ?? [])].sort((a, b) => a.index - b.index);
   return (
     <section className="week-run-panel">
       <ActivityReplay
         key={run.cursor}
         character={state.character}
-        actions={[...run.actions, ...(run.nightActions ?? [])]
-          .sort((a, b) => a.index - b.index)
-          .slice(-4)}
+        actions={actions}
+        startAt={actions.length - 4}
       />
-      <span className="event-kicker">
-        {developer && !waiting ? (
-          `${DAYS[Math.max(0, run.lastDay)]}요일 · ${developerTime(state).slice(11)}`
-        ) : (
-          <>
+      {developer && !waiting && (
+        <span className="event-kicker">
+          {`${DAYS[Math.max(0, run.lastDay)]}요일 · ${developerTime(state).slice(11)}`}
+        </span>
+      )}
+      {waiting && (
+        <div className="run-alert">
+          <small>
             {DAYS[Math.min(6, Math.floor(run.cursor / 3))]}요일 ·{' '}
-            {SESSIONS[run.cursor % 3] ?? '하루 마무리'}
-          </>
-        )}
-      </span>
-      <h3>
-        {waiting?.kind === 'notice'
-          ? waiting.title
-          : waiting?.kind === 'task'
-            ? state.tasks[waiting.task].name
-            : '주간 일정 진행'}
-      </h3>
-      <p>
-        {waiting?.kind === 'notice'
-          ? waiting.text
-          : waiting?.kind === 'task'
-            ? '배정한 작업 시간입니다.'
-            : run.cursor + ' / 21칸 진행'}
-      </p>
+            {run.cursor >= 21 ? '하루 마무리' : SESSIONS[run.cursor % 3]}
+          </small>
+          <h3>{waiting.kind === 'task' ? state.tasks[waiting.task].name : waiting.title}</h3>
+          <p>{waiting.kind === 'task' ? '배정한 작업 시간입니다.' : waiting.text}</p>
+        </div>
+      )}
       {waiting?.kind === 'notice' && waiting.task && (
         <button className="subtle full" onClick={onTask}>
           할 일 보기
@@ -71,7 +62,7 @@ export default function WeekRunPanel({
           </details>
         </>
       ) : (
-        <button className="primary full" disabled={busy} onClick={onContinue}>
+        <button className="primary full sticky-confirm" disabled={busy} onClick={onContinue}>
           확인하고 계속
         </button>
       )}
