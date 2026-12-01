@@ -18,6 +18,7 @@ import { ENDINGS } from '../../domain/engine.js';
 import { availableChapters, chapterProgress, currentChapters } from '../../domain/story.js';
 import { weekDate } from '../../domain/calendar-date.js';
 import { winterDate, winterIndex, winterLabel } from '../../domain/winter.js';
+import { seasonAt } from '../../domain/senior-year.js';
 import { developerTime } from '../../domain/game-time.js';
 import useGame from './useGame.js';
 import useAudio from './useAudio.js';
@@ -94,6 +95,9 @@ export default function YearGame() {
   const winter = state.week === 0;
   const weekKey = `${state.week}-${winterIndex(state)}`;
   const weekLabel = winter ? winterLabel(winterIndex(state)) : period(state.week).label;
+  // Season mood: exam and application weeks look tense, vacations relaxed.
+  const season = seasonAt(state.week);
+  const mood = season.vacation ? 'vacation' : season.pressure >= 1.4 ? 'crunch' : 'normal';
   const gameDay = Math.min(6, Math.floor((state.weekRun?.cursor ?? 0) / 3));
   const gameDate = (
     winter ? winterDate(winterIndex(state), gameDay) : weekDate(state.week, gameDay)
@@ -230,7 +234,7 @@ export default function YearGame() {
     );
   return (
     <div
-      className={`year-app immersive game-hud v2-game ${night ? 'world-night' : ''}`}
+      className={`year-app immersive game-hud v2-game season-${mood} ${night ? 'world-night' : ''}`}
       style={{ '--world-bg': `url("${night ? nightRoom : dayRoom}")` }}
     >
       <main className="game-main">
@@ -239,6 +243,9 @@ export default function YearGame() {
             <div className="player-heading">
               <strong>{state.name}</strong>
               <span>{weekLabel}</span>
+              {mood !== 'normal' && season.label && (
+                <em className={`season-badge ${mood}`}>{season.label}</em>
+              )}
               <b>
                 {gameDate} {DAYS[gameDay]}
               </b>
@@ -310,6 +317,13 @@ export default function YearGame() {
                 </span>
               </button>
             </aside>
+            {!modal && !newEvent && (
+              <WeekSplash
+                key={weekKey}
+                title={weekLabel}
+                season={mood !== 'normal' && season.label}
+              />
+            )}
             {coach && COACH[coach].lobby && !modal && !newEvent && (
               <CoachNote step={coach} onSkip={() => setCoachStep(null)} />
             )}
@@ -441,6 +455,21 @@ const COACH = {
   start: { n: 3, text: '준비 끝! 한 주 시작!' },
   result: { n: 4, text: '+, − 가 이번 주 능력치 변화예요.' },
 };
+// A title card that sweeps across the lobby when a new week begins, then gets out of the way.
+function WeekSplash({ title, season }) {
+  const [shown, setShown] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setShown(false), 1900);
+    return () => clearTimeout(timer);
+  }, []);
+  if (!shown) return null;
+  return (
+    <div className="week-splash" aria-hidden="true">
+      <b>{title.replace('겨울방학 · ', '')}</b>
+      {season && <small>{season}</small>}
+    </div>
+  );
+}
 const COACH_SLOTS = 3;
 function CoachNote({ step, progress, onSkip }) {
   return (

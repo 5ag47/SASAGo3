@@ -590,6 +590,240 @@ textarea {
   font-size: 15px;
 }
 
+/* ---------- Lobby stat gauges ---------- */
+.v2-game .condition-card .stat-list.compact .stat-line {
+  grid-template-columns: 7.6em minmax(0, 1fr) 2.2em;
+  min-height: 30px;
+  gap: 8px;
+}
+.v2-game .condition-card .stat-line > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px !important;
+  white-space: nowrap;
+}
+.v2-game .stat-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  color: #fff;
+  border-radius: 7px;
+  background: var(--stat-color, var(--game-blue));
+}
+.v2-game .condition-card .progress-track {
+  height: 12px;
+  border-radius: 999px;
+  background: #dfe7f3;
+  border: 2px solid #c3d1e6;
+  overflow: hidden;
+}
+.v2-game .condition-card .progress-track > span {
+  border-radius: 999px;
+  background: var(--stat-color, var(--game-blue)) !important;
+  box-shadow: inset 0 -3px 0 #0000002a;
+  transition: width 0.5s ease-out;
+}
+.v2-game .condition-card .stat-line b {
+  font-size: 18px !important;
+  font-weight: 800;
+  color: var(--game-ink);
+  text-align: right;
+}
+.stat-line[data-stat='hp'] {
+  --stat-color: #e0565b;
+}
+.stat-line[data-stat='focus'] {
+  --stat-color: #2f8fd8;
+}
+.stat-line[data-stat='stress'] {
+  --stat-color: #8a4fd0;
+}
+.stat-line[data-stat='reputation'] {
+  --stat-color: #e0a11b;
+}
+.stat-line[data-stat='math'] {
+  --stat-color: #1f5fc8;
+}
+.stat-line[data-stat='science'] {
+  --stat-color: #2e9b57;
+}
+
+/* ---------- Date badge, season mood ---------- */
+.v2-game .window-toolbar .player-heading > b {
+  padding: 2px 12px;
+  color: var(--game-blue-deep);
+  background: #fff;
+  border: 2px solid var(--game-blue-deep);
+  border-radius: 10px;
+  box-shadow: 0 2px 0 var(--game-blue-deep);
+}
+.season-badge {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 15px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+}
+.season-badge.crunch {
+  color: #fff;
+  background: var(--game-red);
+  animation: badge-pulse 1.6s ease-in-out infinite;
+}
+.season-badge.vacation {
+  color: #3d2600;
+  background: var(--game-gold);
+}
+@keyframes badge-pulse {
+  50% {
+    box-shadow: 0 0 0 5px #d4473d55;
+  }
+}
+/* Exam and application weeks: a red edge around the room; vacations: warm light. */
+.v2-game.season-crunch .game-content::after,
+.v2-game.season-vacation .game-content::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.v2-game.season-crunch .game-content::after {
+  box-shadow: inset 0 0 120px #d4473d55;
+}
+.v2-game.season-vacation .game-content::after {
+  background: linear-gradient(180deg, #ffd86418, transparent 40%);
+}
+.v2-game .game-content {
+  position: relative;
+}
+
+/* ---------- Week title splash ---------- */
+.week-splash {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  z-index: 20;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 16px 56px;
+  pointer-events: none;
+  color: #fff;
+  background: linear-gradient(90deg, transparent, #123b85ee 15%, #123b85ee 85%, transparent);
+  animation: splash 1.9s ease-in-out forwards;
+}
+.week-splash b {
+  font-size: 40px;
+  letter-spacing: 0.02em;
+  text-shadow: 0 3px 0 #0c2a63;
+  white-space: nowrap;
+}
+.week-splash small {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--game-gold);
+}
+@keyframes splash {
+  0% {
+    opacity: 0;
+    transform: translate(-80%, -50%);
+  }
+  18%,
+  78% {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-20%, -50%);
+  }
+}
+
+/* ---------- Character mood emote ---------- */
+.v2-game .scene-character {
+  position: relative;
+}
+.mood-emote {
+  position: absolute;
+  top: 14%;
+  left: calc(50% + 70px);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  font-size: 26px;
+  background: #fff;
+  border: 3px solid var(--game-blue-dark);
+  border-radius: 50%;
+  box-shadow: 0 3px 0 var(--game-blue-deep);
+  animation: emote-float 2s ease-in-out infinite;
+}
+@keyframes emote-float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* ---------- Result: best stat, exam cards ---------- */
+.stat-chip.best {
+  border-color: var(--game-gold-dark);
+  box-shadow:
+    0 4px 0 var(--game-gold-dark),
+    0 0 0 4px #ffd23f88;
+  background: #fffbea;
+}
+.stat-chip.best > span {
+  color: #8a5d00;
+}
+.exam-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+.exam-card {
+  display: grid;
+  justify-items: center;
+  min-width: 130px;
+  padding: 8px 14px;
+  background: #fff;
+  border: 3px solid var(--game-blue);
+  border-radius: 12px;
+  box-shadow: 0 3px 0 var(--game-blue-deep);
+}
+.exam-card small {
+  font-size: 14px;
+  font-weight: 700;
+  color: #3e5a85;
+}
+.exam-card b {
+  font-size: 26px;
+  color: var(--game-ink);
+}
+.exam-card.great {
+  border-color: var(--game-green);
+  box-shadow: 0 3px 0 #1d6b3b;
+}
+.exam-card.low {
+  border-color: var(--game-red);
+  box-shadow: 0 3px 0 #8d2019;
+}
+@media (prefers-reduced-motion: reduce) {
+  .week-splash,
+  .mood-emote,
+  .season-badge.crunch {
+    animation: none;
+  }
+  .week-splash {
+    display: none;
+  }
+}
+
 /* ---------- Week result: stat change cards ---------- */
 .stat-chips {
   display: grid;

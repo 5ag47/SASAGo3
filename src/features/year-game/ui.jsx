@@ -4,6 +4,7 @@ import {
   Brain,
   Check,
   Coffee,
+  Flame,
   FlaskConical,
   Gamepad2,
   Heart,
@@ -12,7 +13,10 @@ import {
   Moon,
   Pencil,
   PencilLine,
+  Sigma,
   Sparkles,
+  Star,
+  Target,
   Users,
 } from 'lucide-react';
 import { activities, STATS } from '../../domain/catalog.js';
@@ -60,12 +64,29 @@ export function Progress({ value, max = 100, min = 0, color, label }) {
     </div>
   );
 }
+const STAT_ICONS = {
+  hp: Heart,
+  focus: Target,
+  stress: Flame,
+  reputation: Star,
+  math: Sigma,
+  science: FlaskConical,
+};
+export function StatIcon({ stat, size = 16 }) {
+  const Icon = STAT_ICONS[stat];
+  return Icon ? <Icon size={size} strokeWidth={2.2} /> : null;
+}
 export function StatList({ stats, keys = PUBLIC_STATS, compact = false }) {
   return (
     <div className={`stat-list ${compact ? 'compact' : ''}`}>
       {keys.map((key) => (
-        <div className="stat-line" key={key}>
-          <span>{STATS[key].name}</span>
+        <div className="stat-line" data-stat={key} key={key}>
+          <span>
+            <i className="stat-icon" aria-hidden="true">
+              <StatIcon stat={key} size={14} />
+            </i>
+            {STATS[key].name}
+          </span>
           <Progress
             value={stats[key]}
             min={key === 'focus' ? -100 : 0}

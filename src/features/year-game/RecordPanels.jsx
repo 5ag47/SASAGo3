@@ -7,13 +7,19 @@ import './academic.css';
 import { StoryLibrary } from './StoryPanel.jsx';
 import { publicText } from './public-text.js';
 
-export function WeekResult({ entry, character, onContinue, onRead, children }) {
+const EXAM_KIND = { quiz: '퀴즈', midterm: '중간고사', final: '기말고사', project: '수행평가' };
+export function WeekResult({ entry, exams = [], character, onContinue, onRead, children }) {
   useEffect(() => {
     onRead?.();
   }, [entry.week, onRead]);
   const number = (value) => (Number.isFinite(value) ? Math.round(value * 10) / 10 : '—');
   // Key lines first: completed work, tests and results; routine lines stay in the log.
   const key = entry.messages.filter((text) => /완료|테스트|합격|결과|마감|피로|번아웃/.test(text));
+  // The stat that improved the most this week gets a star (stress counts when it drops).
+  const gains = Object.entries(entry.delta)
+    .filter(([k]) => PUBLIC_STATS.includes(k))
+    .map(([k, v]) => [k, k === 'stress' ? -v : v]);
+  const best = gains.reduce((top, item) => (item[1] > (top?.[1] ?? 0) ? item : top), null)?.[0];
   return (
     <>
       <div className="result-banner">
@@ -24,8 +30,11 @@ export function WeekResult({ entry, character, onContinue, onRead, children }) {
         {Object.entries(entry.delta)
           .filter(([key]) => PUBLIC_STATS.includes(key))
           .map(([key, value]) => (
-            <div className="stat-chip" role="listitem" key={key}>
-              <span>{STATS[key].name}</span>
+            <div className={`stat-chip ${key === best ? 'best' : ''}`} role="listitem" key={key}>
+              <span>
+                {key === best && '★ '}
+                {STATS[key].name}
+              </span>
               <b>
                 <Delta value={value} stat={key} />
               </b>
@@ -43,6 +52,21 @@ export function WeekResult({ entry, character, onContinue, onRead, children }) {
           <small>원</small>
         </div>
       </div>
+      {exams.length > 0 && (
+        <div className="exam-cards" aria-label="이번 주 시험">
+          {exams.map((exam) => (
+            <div
+              key={exam.id ?? `${exam.course}-${exam.kind}`}
+              className={`exam-card ${exam.score >= 90 ? 'great' : exam.score < 60 ? 'low' : ''}`}
+            >
+              <small>
+                {courses[exam.course]?.short ?? courses[exam.course]?.name} · {EXAM_KIND[exam.kind]}
+              </small>
+              <b>{Math.round(exam.score)}점</b>
+            </div>
+          ))}
+        </div>
+      )}
       {key.length > 0 && (
         <div className="result-messages">
           {key.slice(0, 4).map((text, i) => (

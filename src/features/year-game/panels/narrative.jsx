@@ -60,6 +60,7 @@ export default function NarrativePanels(context) {
       {modal.type === 'result' && state.history.at(-1) && (
         <WeekResult
           entry={state.history.at(-1)}
+          exams={state.assessments.filter((a) => a.week === state.history.at(-1).week)}
           character={state.character}
           onContinue={continueWeek}
           onRead={tutorial.readResult}

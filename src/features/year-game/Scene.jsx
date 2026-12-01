@@ -11,6 +11,15 @@ export default function Scene({ state, night, onOpen, onTask }) {
   // The bubble only appears for a few seconds after a tap instead of staying all day.
   const [talking, setTalking] = useState(false);
   const lines = dialogueLines(state, night);
+  // A small emote over the character shows the condition at a glance.
+  const mood =
+    state.stats.hp < 35
+      ? { id: 'tired', icon: '💤', label: '피곤함' }
+      : state.stats.stress >= 65
+        ? { id: 'stressed', icon: '💦', label: '스트레스' }
+        : state.stats.hp >= 70 && state.stats.stress < 30
+          ? { id: 'good', icon: '✨', label: '컨디션 좋음' }
+          : null;
   const nextLine = () => {
     if (talking) setDialogue((value) => value + 1);
     setTalking(true);
@@ -114,6 +123,11 @@ export default function Scene({ state, night, onOpen, onTask }) {
           >
             <span aria-live="polite">{lineAt(lines, dialogue)}</span>
           </button>
+        )}
+        {mood && (
+          <span className={`mood-emote ${mood.id}`} title={mood.label} aria-label={mood.label}>
+            {mood.icon}
+          </span>
         )}
         <button
           key={`avatar-${dialogue}-${talking}`}
