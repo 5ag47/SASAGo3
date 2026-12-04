@@ -7,6 +7,15 @@ import { isVacation, WORK_ACTIVITIES } from './senior-year.js';
 
 const workOrder = [1, 4, 7, 10, 13, 16, 19, 2, 5, 8, 11, 14, 17, 20, 0, 3, 6, 9, 12, 15, 18];
 const workActivities = [...WORK_ACTIVITIES, 'lecture'];
+// A fresh application form: fixed classes stay, every other slot starts unassigned.
+export function emptyPlan(state) {
+  const locked = lockedSlots(state);
+  return Array.from({ length: 21 }, (_, index) =>
+    locked[index]
+      ? { ...locked[index] }
+      : { activity: index % 3 === 0 ? 'skip' : 'free', target: null },
+  );
+}
 export function buildPreset(state, preset = 'balanced') {
   const locked = lockedSlots(state);
   const free = workOrder.filter((index) => !locked[index]);

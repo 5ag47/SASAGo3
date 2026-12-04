@@ -11,6 +11,13 @@ const fresh = () =>
 
 test('day copy changes selected days including Sunday with one revision and preserves independent slots', () => {
   const source = fresh();
+  source.plan.splice(
+    0,
+    3,
+    { activity: 'study', target: source.courses[0] },
+    { activity: 'study', target: source.courses[1] },
+    { activity: 'exercise', target: null },
+  );
   const next = transition(source, { type: 'copy_day', sourceDay: 0, days: [1, 6] });
   assert.equal(next.revision, source.revision + 1);
   for (const day of [1, 6])

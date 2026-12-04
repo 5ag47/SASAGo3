@@ -2,7 +2,7 @@
   margin: 20px 0;
 }
 .week-review .review-tasks h3 {
-  font-size: 14px;
+  font-size: 15px;
   margin: 0 0 10px;
 }
 .week-review .review-tasks button {
@@ -26,23 +26,23 @@
   display: block;
 }
 .week-review .review-tasks b {
-  font-size: 13px;
+  font-size: 15px;
   overflow-wrap: anywhere;
 }
 .week-review .review-tasks small {
   margin-top: 5px;
   color: #64715f;
-  font-size: 12px;
+  font-size: 14px;
 }
 .week-review .review-tasks em {
-  font-size: 12px;
+  font-size: 14px;
   font-style: normal;
   white-space: nowrap;
 }
 .review-exam,
 .review-warning,
 .review-cost {
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.6;
 }
 .review-exam {
@@ -57,7 +57,7 @@
 .task-allocation {
   display: block;
   margin-top: 10px;
-  font-size: 12px;
+  font-size: 14px;
   color: #4f667b;
 }
 @media (max-width: 480px) {
@@ -70,7 +70,7 @@
   }
 }
 .review-note {
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.6;
   color: #6f8569;
   background: var(--sasa-green);

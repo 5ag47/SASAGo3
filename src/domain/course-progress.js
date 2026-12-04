@@ -10,7 +10,8 @@ export function courseMastery(state, id) {
   return state.courseMastery?.[id] ?? state.stats[courses[id].ability];
 }
 export function courseAbility(state, id) {
-  return state.stats[courses[id].ability] * 0.65 + courseMastery(state, id) * 0.35;
+  // Course-specific study matters as much as general ability: what you studied shows on the exam.
+  return state.stats[courses[id].ability] * 0.5 + courseMastery(state, id) * 0.5;
 }
 export function learnCourse(state, id, efficiency = 1, amount = 5) {
   if (!state.courses.includes(id)) return 0;

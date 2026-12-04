@@ -6,13 +6,10 @@ import { courseGrades } from './academic-grades.js';
 import { learnCourse } from './course-progress.js';
 import { assessmentsAt } from './school-calendar.js';
 import { departments, TEST_CLASS_SIZE, weeklyTestResult } from './campaign-state.js';
+import { classRank, cumulativeGpa } from './campaign-outcomes.js';
+import { balance } from './balance.js';
 export function schoolRank(state) {
-  const grades = courseGrades(state, 1);
-  const credits = grades.reduce((sum, c) => sum + c.credits, 0);
-  const score = credits
-    ? grades.reduce((sum, c) => sum + c.score * c.credits, 0) / credits
-    : (state.campaign.priorGpa / 4.3) * 100;
-  return Math.max(1, Math.min(90, Math.round(91 - score * 0.9)));
+  return classRank(cumulativeGpa(state));
 }
 export function queueStory(state, id) {
   if (!events[id] || state.pending.includes(id) || Object.hasOwn(state.choices, id)) return;
@@ -83,7 +80,7 @@ export function recurringCampaignTasks(state) {
     notice(
       state,
       '1학기 상담 · 석차',
-      `90명 중 ${state.campaign.rank}등. 퀴즈·시험·수행의 학점 가중 점수로 계산한 게임 내 석차입니다. 자소서를 구상해야 합니다.`,
+      `90명 중 ${state.campaign.rank}등 · 누적 학점 ${cumulativeGpa(state).toFixed(2)}`,
       'event',
     );
   }
@@ -138,7 +135,7 @@ export function departmentOptions(state, school) {
       names.map((name, i) => ({
         id: `${t}:${i}`,
         label: name,
-        detail: `게임 내 석차 1~${(t + 1) * 20}위`,
+        detail: `작년 1차 컷 약 ${(balance.admissions.snuFirstRound.cutoffs[name] ?? 0).toFixed(2)}`,
         locked: t < tier,
         requirement: `현재 ${rank}위 · 지원 범위 밖`,
       })),

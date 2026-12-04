@@ -27,7 +27,6 @@ export const PANELS = Object.freeze({
   help: { title: '도움말', wide: true, View: system },
   tutorial: { title: '첫 주 연습', wide: true, View: system },
   menu: { title: '메뉴', wide: false, View: system },
-  leave: { title: '휴학', wide: false, View: system },
 });
 export const panelDefinition = (type) => PANELS[type] ?? { title: '', wide: false };
 export function GamePanel({ context }) {

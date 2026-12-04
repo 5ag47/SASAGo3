@@ -8,25 +8,16 @@ import { STRAIN_STAGES } from '../../domain/senior-year.js';
 
 export default function Scene({ state, night, onOpen, onTask }) {
   const [dialogue, setDialogue] = useState(0);
-  // The bubble only appears for a few seconds after a tap instead of staying all day.
   const [talking, setTalking] = useState(false);
   const lines = dialogueLines(state, night);
-  // A small emote over the character shows the condition at a glance.
-  const mood =
-    state.stats.hp < 35
-      ? { id: 'tired', icon: '💤', label: '피곤함' }
-      : state.stats.stress >= 65
-        ? { id: 'stressed', icon: '💦', label: '스트레스' }
-        : state.stats.hp >= 70 && state.stats.stress < 30
-          ? { id: 'good', icon: '✨', label: '컨디션 좋음' }
-          : null;
+  // The bubble appears only when the character is poked, then fades.
   const nextLine = () => {
-    if (talking) setDialogue((value) => value + 1);
+    setDialogue((value) => value + 1);
     setTalking(true);
   };
   useEffect(() => {
     if (!talking) return;
-    const timer = setTimeout(() => setTalking(false), 4500);
+    const timer = setTimeout(() => setTalking(false), 3200);
     return () => clearTimeout(timer);
   }, [talking, dialogue]);
   const tasks = activeTasks(state).sort((a, b) => a.deadline - b.deadline);
@@ -114,27 +105,15 @@ export default function Scene({ state, night, onOpen, onTask }) {
         </section>
       </div>
       <div className="scene-character">
-        {talking && (
-          <button
-            key={dialogue}
-            className="lobby-speech"
-            onClick={nextLine}
-            aria-label="다른 혼잣말 듣기"
-          >
-            <span aria-live="polite">{lineAt(lines, dialogue)}</span>
-          </button>
-        )}
-        {mood && (
-          <span className={`mood-emote ${mood.id}`} title={mood.label} aria-label={mood.label}>
-            {mood.icon}
-          </span>
-        )}
         <button
-          key={`avatar-${dialogue}-${talking}`}
-          className={`avatar ${talking ? 'talking' : ''}`}
+          className={`lobby-speech ${talking ? 'show' : ''}`}
           onClick={nextLine}
-          aria-label={state.name + '의 혼잣말 듣기'}
+          aria-label="다른 혼잣말 듣기"
+          tabIndex={talking ? 0 : -1}
         >
+          <span aria-live="polite">{lineAt(lines, dialogue)}</span>
+        </button>
+        <button className="avatar" onClick={nextLine} aria-label={state.name + '의 혼잣말 듣기'}>
           <img
             src={characterImage(state.character)}
             alt={`${state.name} 캐릭터`}

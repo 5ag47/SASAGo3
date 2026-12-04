@@ -4,7 +4,7 @@
   gap: 9px;
   margin: 16px 0;
   color: #4e6049;
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.7;
 }
 .elective-choice input {
@@ -21,7 +21,7 @@
 }
 .elective-choice small {
   display: block;
-  font-size: 11px;
+  font-size: 14px;
   color: #64715f;
 }
 .elective-registration {
@@ -30,5 +30,5 @@
   padding-top: 14px;
 }
 .elective-registration h3 {
-  font-size: 14px;
+  font-size: 15px;
 }

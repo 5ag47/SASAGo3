@@ -27,7 +27,7 @@ const { default: TaskGamePanel } = await vite.ssrLoadModule(
   '/src/features/year-game/TaskGamePanel.jsx',
 );
 const { default: TaskEditor } = await vite.ssrLoadModule('/tools/task-editor/TaskEditor.jsx');
-const { StoryScene } = await vite.ssrLoadModule('/src/features/year-game/EventScene.jsx');
+const { default: StoryPanel } = await vite.ssrLoadModule('/src/features/year-game/StoryPanel.jsx');
 const { default: Scene } = await vite.ssrLoadModule('/src/features/year-game/Scene.jsx');
 const { CoursesPanel } = await vite.ssrLoadModule('/src/features/year-game/CoursesPanel.jsx');
 const { default: Setup } = await vite.ssrLoadModule('/src/features/year-game/Setup.jsx');
@@ -160,7 +160,7 @@ test('story UI resumes a saved page, allows skipping and replays without changin
   const chapter = availableChapters(state)[0];
   const props = () => ({
     state,
-    chapterId: chapter.id,
+    chapter,
     onProgress(action) {
       calls++;
       state = transition(state, { type: 'story', chapter: chapter.id, action });
@@ -171,38 +171,30 @@ test('story UI resumes a saved page, allows skipping and replays without changin
     },
     onNavigate() {},
   });
-  const button = (label) =>
-    [...document.querySelectorAll('.story-actions button')].find((b) =>
-      b.textContent.includes(label),
-    );
-  const location = () => document.querySelector('.story-location').textContent;
-  await render(StoryScene, { ...props(), busy: true });
-  assert.equal(button('다음').disabled, true);
-  assert.ok(document.querySelector('.event-stage .event-scene-art img'));
-  await render(StoryScene, props());
-  assert.equal(button('이전').disabled, true);
-  await click(button('다음'));
-  await render(StoryScene, props());
-  assert.match(location(), /2 \/ 4/);
-  // Going back is local: it shows the earlier page without sending a command.
-  const beforeBack = calls;
-  await click(button('이전'));
-  assert.match(location(), /1 \/ 4/);
-  await click(button('다음'));
-  assert.match(location(), /2 \/ 4/);
-  assert.equal(calls, beforeBack);
+  await render(StoryPanel, { ...props(), busy: true });
+  assert.equal(document.querySelector('.vn-controls .vn-next').disabled, true);
+  await render(StoryPanel, props());
+  await click(document.querySelector('.vn-controls .vn-next'));
   await render(null);
   state = JSON.parse(JSON.stringify(state));
-  await render(StoryScene, props());
-  assert.match(location(), /2 \/ 4/);
-  await click(button('넘기기'));
+  await render(StoryPanel, props());
+  assert.match(document.querySelector('.vn-progress').textContent, /2 \/ 4/);
+  // 이전 shows the earlier line without touching the saved progress.
+  const beforeBack = calls;
+  await click(document.querySelector('.vn-controls button'));
+  assert.match(document.querySelector('.vn-progress').textContent, /1 \/ 4/);
+  assert.equal(calls, beforeBack);
+  await click(document.querySelector('.vn-controls .vn-next'));
+  assert.equal(calls, beforeBack);
+  assert.match(document.querySelector('.vn-progress').textContent, /2 \/ 4/);
+  await click(document.querySelector('.vn-controls .vn-skip'));
   assert.equal(closed, 1);
   assert.equal(state.story[chapter.id].read, true);
   const priorCalls = calls;
   await render(null);
-  await render(StoryScene, props());
-  assert.match(location(), /1 \/ 4/);
-  await click(button('다음'));
+  await render(StoryPanel, props());
+  assert.match(document.querySelector('.vn-progress').textContent, /1 \/ 4/);
+  await click(document.querySelector('.vn-controls .vn-next'));
   assert.equal(calls, priorCalls);
 });
 test('pattern task UI responds immediately, resumes and confirms completion at planned time', async (t) => {
@@ -300,21 +292,30 @@ test('first-week coach advances only when the player does each step, and can be 
   await click(document.querySelector('.modal [aria-label="닫기"]'));
   assert.match(note(), /1\/4/);
   await click(document.querySelector('.lobby-schedule'));
-  assert.ok(document.querySelector('.schedule-workspace'));
+  assert.ok(document.querySelector('.planner2'));
   // The first plan is filled by hand: the math subject is highlighted, three slots needed.
   assert.match(note(), /2\/4.*직접 채워.*0\/3/);
-  const math = document.querySelector('.palette-items [data-math]');
+  const math = document.querySelector('.planner2-brushes [data-math]');
   assert.ok(math.classList.contains('coach-target'));
   await click(math);
+  const cells = [...document.querySelectorAll('.planner2-cell')].filter(
+    (cell) => !cell.disabled && / 1자 /.test(cell.getAttribute('aria-label')),
+  );
+  const paint = async (cell) =>
+    act(async () => {
+      cell.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, button: 0 }));
+      window.dispatchEvent(new window.MouseEvent('pointerup', { bubbles: true }));
+    });
+  await paint(cells[0]);
   assert.match(note(), /1\/3/);
-  await click(document.querySelector('.palette-items [data-math]'));
-  await click(document.querySelector('.palette-items [data-math]'));
+  await paint(cells[1]);
+  await paint(cells[2]);
   assert.match(note(), /3\/4.*한 주 시작/);
   await click(
     [...document.querySelectorAll('.coach-note button')].find((b) => b.textContent === '안내 끄기'),
   );
   assert.equal(document.querySelector('.coach-note'), null);
-  await click(document.querySelector('.schedule-footer button'));
+  await click(document.querySelector('.planner2-footer .subtle'));
   await click(document.querySelector('.guide-reopen'));
   assert.match(note(), /1\/4/);
 });
@@ -325,6 +326,8 @@ test('ordinary play automatically completes scheduled report work without a mini
   state.pending = [];
   // This test is about task work; the Sunday placement test is covered separately.
   state.flags.eventDeliveries = { ...state.flags.eventDeliveries, story_initial_test: true };
+  state.plan[1] = { activity: 'task', target: 'practice-report' };
+  state.plan[2] = { activity: 'task', target: 'practice-report' };
   localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   await render(YearGame);
   await click(document.querySelector('.week-start'));
@@ -453,10 +456,10 @@ test('lobby character and bubble both change dialogue without changing game stat
     before = structuredClone(state);
   await render(Scene, { state, night: false, onOpen() {}, onTask() {} });
   // The bubble is hidden until the character is tapped.
-  assert.equal(document.querySelector('.lobby-speech'), null);
-  await click(document.querySelector('.avatar'));
+  assert.equal(document.querySelector('.lobby-speech.show'), null);
   const first = document.querySelector('.lobby-speech').textContent;
   await click(document.querySelector('.avatar'));
+  assert.ok(document.querySelector('.lobby-speech.show'));
   assert.notEqual(document.querySelector('.lobby-speech').textContent, first);
   const second = document.querySelector('.lobby-speech').textContent;
   await click(document.querySelector('.lobby-speech'));
@@ -521,25 +524,38 @@ test('lobby shows the character first and opens a complete planner only through 
   assert.equal(document.querySelector('.schedule-grid'), null);
   assert.doesNotMatch(document.querySelector('.game-menu').textContent, /진로|동아리|진학실/);
   await click(document.querySelector('.lobby-schedule'));
-  assert.equal(document.querySelectorAll('.schedule-cell').length, 28);
+  const cells = [...document.querySelectorAll('.planner2-cell')];
+  assert.equal(cells.length, 28);
+  assert.ok(cells.filter((cell) => cell.classList.contains('is-empty')).length >= 14);
   assert.equal(document.querySelector('dialog select'), null);
+  assert.ok(document.querySelector('.planner2-presets'));
+  assert.equal(document.querySelector('.preset-buttons'), null);
   await click([...document.querySelectorAll('[role="tab"]')].find((b) => b.textContent === '휴식'));
-  const rest = [...document.querySelectorAll('.palette-items button')].find((b) =>
+  const rest = [...document.querySelectorAll('.planner2-brushes button')].find((b) =>
     b.textContent.includes('휴식'),
   );
   await click(rest);
-  assert.match(document.querySelector('.schedule-palette h3').textContent, /월요일 2자/);
-  await click(rest);
-  assert.match(document.querySelector('.schedule-palette h3').textContent, /화요일 1자/);
-  const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
-  assert.equal(saved.plan[1].activity, 'sleep');
-  assert.equal(saved.plan[2].activity, 'sleep');
+  const paint = (cell) =>
+    act(async () =>
+      cell.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, button: 0 })),
+    );
+  // DOM order is row by row: Monday 1자 is the 8th cell, Monday 2자 the 15th, Monday 아침 the 1st.
+  await paint(cells[7]);
+  await paint(cells[14]);
+  await paint(cells[0]);
+  assert.match(cells[7].textContent, /휴식/);
+  assert.doesNotMatch(cells[0].textContent, /휴식/);
+  assert.equal(JSON.parse(localStorage.getItem(SAVE_KEY)).plan[1].activity, 'free');
   await click(
-    [...document.querySelectorAll('.schedule-footer button')].find((b) =>
+    [...document.querySelectorAll('.planner2-footer button')].find((b) =>
       b.textContent.includes('신청 완료'),
     ),
   );
-  assert.equal(document.querySelector('.schedule-workspace'), null);
+  assert.equal(document.querySelector('.planner2'), null);
+  const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+  assert.equal(saved.plan[1].activity, 'sleep');
+  assert.equal(saved.plan[2].activity, 'sleep');
+  assert.equal(saved.plan[0].activity, 'skip');
 });
 
 test('the study recruitment waits out the practice week, then plays a story line before its choices', async (t) => {
@@ -647,6 +663,9 @@ test('developer mode applies stats, skips weekly applications and opens actual e
   assert.equal(JSON.parse(localStorage.getItem(DEVELOPER_SAVE_KEY)).week, 1);
   await click(button('자동 진행하고 최종 결과 보기'));
   assert.equal(JSON.parse(localStorage.getItem(DEVELOPER_SAVE_KEY)).week, 41);
+  assert.equal(button('재도전'), undefined);
+  await click(button('결과 확인하기'));
+  assert.ok(document.querySelector('.outcome-result'));
   assert.ok(button('재도전'));
   await click(button('재도전'));
   assert.match(document.querySelector('.ending-ribbon').textContent, /재도전/);

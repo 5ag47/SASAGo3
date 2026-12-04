@@ -1,6 +1,7 @@
 import { CHARACTERS, courses, ELECTIVES, MAJORS, roles } from '../catalog.js';
 import { baseState } from '../state.js';
 import { TEST_GOAL_GAIN } from '../campaign-state.js';
+import { emptyPlan } from '../auto-plan.js';
 import { applyEffects } from '../random.js';
 import { beginWeek } from '../events.js';
 import { enrollCourses } from '../course-progress.js';
@@ -54,6 +55,7 @@ export function createGame(profile, seed = 20261013) {
   enrollCourses(state);
   // The first week starts empty: the tutorial asks the player to plan it themselves.
   beginWeek(state);
+  state.plan = emptyPlan(state);
   return state;
 }
 export const profileCommands = {

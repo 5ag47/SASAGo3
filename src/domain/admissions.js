@@ -50,14 +50,15 @@ export function admissionProjection(state, profile = 'korea_university') {
 export const admissionScore = (state, profile) => admissionProjection(state, profile).score;
 export function resolveAdmission(state, event) {
   if (event.kind === 'creative') {
-    const chance = clamp((gpa(state) / 4.3) * 0.8, 0.05, 0.9);
+    // Positively tied to the 3-1 GPA but steep: a lottery must not reward a neglected term.
+    const chance = clamp((Math.max(0, gpa(state) - 3.4) / 0.9) ** 2 * 0.85, 0.01, 0.9);
     const accepted = gpa(state) >= 4.3 || random(state) < chance;
     state.admissions.push({
       name: event.name,
       score: Math.round((gpa(state) / 4.3) * 100),
       accepted,
       week: state.week,
-      reason: `1학기 학점 ${gpa(state).toFixed(2)} · 합격 확률 ${gpa(state) >= 4.3 ? 100 : Math.round(chance * 100)}%`,
+      reason: `1학기 학점 ${gpa(state).toFixed(2)}`,
     });
     return accepted;
   }

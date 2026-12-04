@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024">
+  <!-- No drawn snow shapes: piles/roof snow need hand-drawn art in the 원화 style. Only the window glass of 배경낮/밤.png (x147-698, y238-418); the hanging plant stays untouched. -->
+  <defs>
+    <clipPath id="glass">
+      <path clip-rule="evenodd" d="M147 238H698V418H147Z M166 238H264V418H166Z"/>
+    </clipPath>
+    <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef3f9" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".08"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#glass)">
+    <rect x="147" y="238" width="551" height="180" fill="url(#haze)"/>
+    <g fill="#fff">
+      <circle cx="300" cy="262" r="3"/><circle cx="352" cy="300" r="2.4"/><circle cx="410" cy="250" r="2.8"/>
+      <circle cx="470" cy="330" r="2.2"/><circle cx="520" cy="276" r="3"/><circle cx="585" cy="318" r="2.6"/>
+      <circle cx="640" cy="258" r="2.2"/><circle cx="676" cy="352" r="2.8"/><circle cx="286" cy="350" r="2.2"/>
+      <circle cx="430" cy="372" r="2.6"/><circle cx="560" cy="372" r="2.2"/><circle cx="660" cy="300" r="2"/>
+      <circle cx="160" cy="300" r="2.4"/><circle cx="330" cy="236" r="2"/>
+    </g>
+  </g>
+</svg>

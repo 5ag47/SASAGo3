@@ -32,19 +32,19 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 13px;
+  font-size: 15px;
 }
 .interview-review p,
 .interview-review span {
   display: block;
   margin: 7px 0 0;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .interview-review span,
 .minigame-status {
   color: #667985;
-  font-size: 12px;
+  font-size: 14px;
 }
 .card-scoreboard {
   display: flex;
@@ -69,11 +69,11 @@
 .card-scoreboard small,
 .card-scoreboard p,
 .card-scoreboard span {
-  font-size: 12px;
+  font-size: 14px;
   color: #64716f;
 }
 .card-scoreboard em {
-  font-size: 12px;
+  font-size: 14px;
   margin-left: 3px;
   font-style: normal;
 }
@@ -105,7 +105,7 @@
   box-shadow: 0 2px 3px #0002;
 }
 .flower-card span {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
 }
 .flower-card i {
@@ -130,7 +130,7 @@
   padding: 2px 5px;
   background: #f4df94;
   color: #574923;
-  font-size: 10px;
+  font-size: 13px;
 }
 .card-hand {
   display: flex;
@@ -155,12 +155,12 @@
 .card-hand-title {
   margin: 16px 0 10px;
   text-align: center;
-  font-size: 14px;
+  font-size: 15px;
 }
 .card-hand-title small {
   display: block;
   margin-top: 5px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 400;
   color: #6b7577;
 }
@@ -175,7 +175,7 @@
 }
 .card-decision p,
 .card-result p {
-  font-size: 13px;
+  font-size: 15px;
 }
 .card-decision > div {
   display: flex;
@@ -186,7 +186,7 @@
   display: block;
   margin-top: 10px;
   color: #796a56;
-  font-size: 11px;
+  font-size: 14px;
 }
 .card-result {
   margin: 20px 0;
@@ -197,13 +197,13 @@
   padding: 10px 10px 10px 24px;
   border-radius: 8px;
   background: #f1eee6;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.8;
   color: #53615f;
 }
 .card-rules {
   margin-top: 12px;
-  font-size: 12px;
+  font-size: 14px;
   color: #63716b;
 }
 .card-rules summary {

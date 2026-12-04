@@ -12,7 +12,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 7px 0;
-  font-size: 12px;
+  font-size: 14px;
   border-bottom: 1px solid #e3dfd5;
   color: #8a8e8a;
 }
@@ -24,7 +24,7 @@
   color: #7d947a;
 }
 .task-stages b {
-  font-size: 11px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

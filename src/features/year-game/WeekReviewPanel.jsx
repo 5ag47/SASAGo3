@@ -75,9 +75,7 @@ export default function WeekReviewPanel({
               </span>
             </button>
           ))}
-          <p className="review-warning">
-            체력 고갈이나 극심한 스트레스는 회복 후에도 다음 주 피로로 남을 수 있습니다.
-          </p>
+          <p className="review-warning">무리하면 다음 주까지 피로가 남아요</p>
         </section>
       )}
       {exams.length > 0 && (
@@ -88,7 +86,7 @@ export default function WeekReviewPanel({
       {review.missingGroup && (
         <p className="review-warning">스터디 배정 없음 · 불참 벌금 최대 500원</p>
       )}
-      {review.recovery === 0 && <p className="review-warning">회복 활동을 배정하지 않았습니다.</p>}
+      {review.recovery === 0 && <p className="review-warning">쉬는 칸 없음</p>}
       {tutorialLeft > 0 && (
         <p className="review-note">
           연습 단원 {tutorialLeft}개가 남았어요. 진행해도 {TUTORIAL_UNTIL}까지 이어서 할 수 있어요.

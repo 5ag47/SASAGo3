@@ -1,6 +1,6 @@
 import { createGame } from '../../domain/engine.js';
 import { StatList } from './ui.jsx';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, LockKeyhole } from 'lucide-react';
 import { dayRoom } from '../../assets.js';
 import CharacterPicker from './CharacterPicker.jsx';
@@ -18,10 +18,23 @@ export default function Setup({
   seed = 20261013,
 }) {
   const [step, setStep] = useState(0);
-  const [priorGpa, setPriorGpa] = useState('');
-  const gpaValid =
-    priorGpa === '' ||
-    (Number.isFinite(Number(priorGpa)) && Number(priorGpa) >= 0 && Number(priorGpa) <= 4.3);
+  // Earlier terms are dealt at random, like a draw — the player plays the hand they get.
+  const [priorGpa] = useState(() => {
+    const roll = (Math.random() + Math.random() + Math.random()) / 3;
+    return Math.round((3.2 + roll * 0.95) * 100) / 100;
+  });
+  const [shownGpa, setShownGpa] = useState(0);
+  useEffect(() => {
+    if (step !== 1) return;
+    let frame = 0;
+    const timer = setInterval(() => {
+      frame++;
+      setShownGpa(frame >= 14 ? priorGpa : Math.round((2.5 + Math.random() * 1.8) * 100) / 100);
+      if (frame >= 14) clearInterval(timer);
+    }, 55);
+    return () => clearInterval(timer);
+  }, [step, priorGpa]);
+  const gpaValid = true;
   const [profile, setProfile] = useState({
     name: '',
     character: 'boy',
@@ -103,20 +116,11 @@ export default function Setup({
                   stats={preview.stats}
                   keys={['hp', 'reputation', 'stress', 'math', 'science']}
                 />
-                <label className="prior-gpa">
-                  이전 학점 <small>기본 4.00 / 4.30</small>
-                  <input
-                    aria-label="이전 학점"
-                    type="number"
-                    min="0"
-                    max="4.3"
-                    step="0.01"
-                    value={priorGpa}
-                    placeholder="4.00"
-                    onChange={(e) => setPriorGpa(e.target.value)}
-                  />
-                </label>
-                {!gpaValid && <p role="alert">0.00~4.30 사이로 입력하세요.</p>}
+                <div className="prior-gpa-roll" aria-live="polite">
+                  <span>1·2학년 학점</span>
+                  <b className={shownGpa === priorGpa ? 'settled' : ''}>{shownGpa.toFixed(2)}</b>
+                  <small>/ 4.30</small>
+                </div>
               </>
             )}
             {step === 2 && (
@@ -134,17 +138,31 @@ export default function Setup({
                           aria-pressed={profile.major === id}
                           onClick={() => change('major', id)}
                         >
-                          <b>{major.icon}</b>
                           <span>{id === 'math' ? '수학·물리' : major.name}</span>
                           {profile.major === id && <Check size={18} />}
                         </button>
                       ))}
                   </div>
                 </fieldset>
-                <div className="course-preview">
-                  <b>수강 과목</b>
-                  <p>{MAJORS[profile.major].courses.map((id) => courses[id].name).join(' · ')}</p>
-                  <small>공통 필수 · {REQUIRED.map((id) => courses[id].name).join(' · ')}</small>
+                <div className="course-groups" aria-label="수강 과목">
+                  <div>
+                    <b>전공</b>
+                    <ul>
+                      {MAJORS[profile.major].courses.map((id) => (
+                        <li key={id}>{courses[id].name}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <b>필수</b>
+                    <ul>
+                      {REQUIRED.map((id) => (
+                        <li key={id} className="required">
+                          {courses[id].name}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
                 <fieldset className="elective-cards" disabled={busy}>
                   <legend>선택 교양</legend>
@@ -154,8 +172,7 @@ export default function Setup({
                     aria-pressed={!profile.electives.length}
                     onClick={() => change('electives', [])}
                   >
-                    <b>추가하지 않기</b>
-                    <span>필수 과목에 집중</span>
+                    <b>신청 안 함</b>
                     {!profile.electives.length && <Check size={20} />}
                   </button>
                   {ELECTIVES.map((id) => (
@@ -167,7 +184,7 @@ export default function Setup({
                       onClick={() => change('electives', [id])}
                     >
                       <b>{courses[id].name}</b>
-                      <span>{courses[id].credits}학점 · 별도 과제 없음</span>
+                      <span>{courses[id].credits}학점</span>
                       {profile.electives.includes(id) && <Check size={20} />}
                     </button>
                   ))}
@@ -192,9 +209,7 @@ export default function Setup({
                 <button
                   className="primary"
                   disabled={busy || !gpaValid}
-                  onClick={() =>
-                    onCreate({ ...profile, priorGpa: priorGpa === '' ? 4 : Number(priorGpa) })
-                  }
+                  onClick={() => onCreate({ ...profile, priorGpa })}
                 >
                   수강신청 완료 <ArrowRight size={17} />
                 </button>
@@ -202,7 +217,7 @@ export default function Setup({
             </div>
           </>
         )}
-        {developer && <p className="test-mode-label">테스트 게임 · 일반 저장과 분리됩니다.</p>}
+        {developer && <p className="test-mode-label">테스트 모드</p>}
         {developerAvailable && (
           <a className="developer-entry" href={developer ? '/' : '?developer=1'}>
             {developer ? '일반 모드로 돌아가기' : '개발자 테스트 모드'}

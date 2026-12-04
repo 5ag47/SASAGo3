@@ -12,13 +12,17 @@ import {
   Wallet,
 } from 'lucide-react';
 import Modal from '../../components/Modal.jsx';
-import { dayRoom, nightRoom } from '../../assets.js';
+import { roomImage } from '../../assets.js';
+import { isVacation } from '../../domain/senior-year.js';
+import { cumulativeGpa, snuCutoff } from '../../domain/campaign-outcomes.js';
+import { gpa } from '../../domain/grades.js';
+import StoryPanel from './StoryPanel.jsx';
+import WinterWindow from './WinterWindow.jsx';
 import { choiceDeadline, DAYS, period } from '../../domain/catalog.js';
 import { ENDINGS } from '../../domain/engine.js';
 import { availableChapters, chapterProgress, currentChapters } from '../../domain/story.js';
-import { weekDate } from '../../domain/calendar-date.js';
 import { winterDate, winterIndex, winterLabel } from '../../domain/winter.js';
-import { seasonAt } from '../../domain/senior-year.js';
+import { weekDate } from '../../domain/calendar-date.js';
 import { developerTime } from '../../domain/game-time.js';
 import useGame from './useGame.js';
 import useAudio from './useAudio.js';
@@ -28,7 +32,7 @@ import Setup from './Setup.jsx';
 import Scene from './Scene.jsx';
 import Planner from './Planner.jsx';
 import SettingsPanel from './SettingsPanel.jsx';
-import EventScene, { AftermathScene, StoryScene } from './EventScene.jsx';
+import EventScene, { AftermathScene } from './EventScene.jsx';
 import { GamePanel, panelDefinition, NAV } from './panels/index.jsx';
 
 export default function YearGame() {
@@ -63,9 +67,9 @@ export default function YearGame() {
     modal?.type !== 'planner'
       ? null
       : coach === 'fill'
-        ? '.palette-items [data-math]'
+        ? '.planner2-brushes [data-math]'
         : coach === 'start'
-          ? '.schedule-footer .primary'
+          ? '.planner2-footer .primary'
           : null,
   );
   const close = () => {
@@ -78,26 +82,24 @@ export default function YearGame() {
       setCoachStep('open');
       return setModal(null);
     }
-    if (type === 'planner' && coach === 'open') setCoachStep('fill');
+    if (type === 'planner' && coach === 'open') {
+      setPlaced(0);
+      setCoachStep('fill');
+    }
     tutorial.observe(type);
     setModal({ type });
   }
-  // The first plan is filled by hand: three slots placed one by one, not a preset.
+  // The first plan is filled by hand: a few slots painted one by one, not a preset.
   const [placed, setPlaced] = useState(0);
-  async function plannerSend(command) {
-    const next = await send(command);
-    if (next && coach === 'fill' && command.type === 'plan') {
-      setPlaced(placed + 1);
-      if (placed + 1 >= COACH_SLOTS) setCoachStep('start');
-    }
-    return next;
+  function onPlaced(count) {
+    if (coach !== 'fill') return;
+    const total = placed + count;
+    setPlaced(total);
+    if (total >= COACH_SLOTS) setCoachStep('start');
   }
   const winter = state.week === 0;
   const weekKey = `${state.week}-${winterIndex(state)}`;
   const weekLabel = winter ? winterLabel(winterIndex(state)) : period(state.week).label;
-  // Season mood: exam and application weeks look tense, vacations relaxed.
-  const season = seasonAt(state.week);
-  const mood = season.vacation ? 'vacation' : season.pressure >= 1.4 ? 'crunch' : 'normal';
   const gameDay = Math.min(6, Math.floor((state.weekRun?.cursor ?? 0) / 3));
   const gameDate = (
     winter ? winterDate(winterIndex(state), gameDay) : weekDate(state.week, gameDay)
@@ -201,6 +203,24 @@ export default function YearGame() {
     if (newEvent && !autoShown[weekKey])
       setAutoShown((shown) => ({ ...shown, [weekKey]: newEvent }));
   }, [newEvent, weekKey, autoShown]);
+  const vacation = isVacation(Math.min(state.week, 40));
+  const room = roomImage(vacation, night);
+  const openSlots = state.plan.filter((slot) => slot.activity === 'free').length;
+  const coaching = state.week <= 2 && !state.weekRun && !state.ending && !coach;
+  const nextAction = !coaching ? null : openSlots > 6 ? 'planner' : 'start';
+  const term1 = gpa(state);
+  const goal =
+    state.week >= 25 && state.campaign.applications?.snu
+      ? {
+          label: `서울대 ${state.campaign.applications.snu}`,
+          need: snuCutoff(state, state.campaign.applications.snu),
+          have: cumulativeGpa(state),
+        }
+      : {
+          label: term1 ? '1학기 학점' : '1·2학년 학점',
+          need: null,
+          have: term1 || state.campaign.priorGpa,
+        };
   if (!state.created || (game.mode === 'server' && !game.user))
     return (
       <>
@@ -234,29 +254,42 @@ export default function YearGame() {
     );
   return (
     <div
-      className={`year-app immersive game-hud v2-game season-${mood} ${night ? 'world-night' : ''}`}
-      style={{ '--world-bg': `url("${night ? nightRoom : dayRoom}")` }}
+      className={`year-app immersive game-hud v2-game ${night ? 'world-night' : ''} `}
+      style={{ '--world-bg': `url("${room}")` }}
     >
+      {state.week === 0 && <WinterWindow />}
       <main className="game-main">
         <section className={`game-window ${state.week >= 37 ? 'christmas' : ''}`}>
           <header className="window-toolbar">
             <div className="player-heading">
               <strong>{state.name}</strong>
               <span>{weekLabel}</span>
-              {mood !== 'normal' && season.label && (
-                <em className={`season-badge ${mood}`}>{season.label}</em>
-              )}
               <b>
                 {gameDate} {DAYS[gameDay]}
               </b>
               {game.developer && <em>TEST · {developerTime(state).slice(11)}</em>}
+              {!state.ending && state.week <= 40 && (
+                <span className="goal-chip" title="목표">
+                  <em>{goal.label}</em>
+                  {goal.have ? goal.have.toFixed(2) : '—'}
+                  {goal.need !== null && (
+                    <i className={goal.have >= goal.need ? 'ok' : 'short'}>
+                      작년 1차 컷 약 {goal.need.toFixed(2)}
+                    </i>
+                  )}
+                </span>
+              )}
             </div>
             <div className="hud-tools">
               <span className="wallet">
                 <Wallet size={19} />
                 <b>{state.money.toLocaleString()}원</b>
               </span>
-              <button onClick={() => open('notices')} aria-label="알림">
+              <button
+                className={state.pending.length ? 'has-news' : ''}
+                onClick={() => open('notices')}
+                aria-label="알림"
+              >
                 <Bell size={22} />
                 {state.pending.length > 0 && <i>!</i>}
               </button>
@@ -291,13 +324,18 @@ export default function YearGame() {
             />
             <aside className="lobby-actions">
               <button
-                className="lobby-schedule"
+                className={`lobby-schedule ${nextAction === 'planner' ? 'ds-next' : ''}`}
                 data-tutorial="schedule"
                 onClick={() => open('planner')}
               >
                 <PencilLine size={27} />
                 <span>
-                  자습 신청<small>이번 주 시간표</small>
+                  자습 신청
+                  {openSlots > 0 && !state.weekRun ? (
+                    <small className="alert">빈 칸 {openSlots}</small>
+                  ) : (
+                    <small>이번 주 시간표</small>
+                  )}
                 </span>
                 <ChevronRight size={21} />
               </button>
@@ -306,7 +344,11 @@ export default function YearGame() {
                 <span>학사 달력</span>
               </button>
               <div className="lobby-space" />
-              <button className="week-start" disabled={busy} onClick={start}>
+              <button
+                className={`week-start ${nextAction === 'start' ? 'ds-next' : ''}`}
+                disabled={busy}
+                onClick={start}
+              >
                 <Play size={26} fill="currentColor" />
                 <span>
                   {state.ending || state.week > 40
@@ -317,14 +359,7 @@ export default function YearGame() {
                 </span>
               </button>
             </aside>
-            {!modal && !newEvent && (
-              <WeekSplash
-                key={weekKey}
-                title={weekLabel}
-                season={mood !== 'normal' && season.label}
-              />
-            )}
-            {coach && COACH[coach].lobby && !modal && !newEvent && (
+            {coach && COACH[coach].lobby && !modal && !newEvent && !aftermath && (
               <CoachNote step={coach} onSkip={() => setCoachStep(null)} />
             )}
           </div>
@@ -359,6 +394,7 @@ export default function YearGame() {
         <AftermathScene
           state={state}
           night={night}
+          vacation={vacation}
           lines={aftermath.lines}
           onDone={finishAftermath}
         />
@@ -369,23 +405,27 @@ export default function YearGame() {
           busy={busy}
           night={night}
           eventId={newEvent}
+          vacation={vacation}
           onChoose={choose}
           onDone={close}
         />
       )}
-      {modal?.type === 'story' && !newEvent && (
-        <StoryScene
-          state={state}
-          busy={busy}
-          night={night}
-          chapterId={modal.chapterId}
-          onProgress={(action) => send({ type: 'story', chapter: modal.chapterId, action })}
-          onNavigate={(target) => open(target === 'tutorial' ? 'planner' : target)}
-          onClose={close}
-        />
-      )}
+      {modal?.type === 'story' &&
+        !newEvent &&
+        availableChapters(state).some((chapter) => chapter.id === modal.chapterId) && (
+          <StoryPanel
+            key={modal.chapterId}
+            state={state}
+            night={night}
+            chapter={availableChapters(state).find((chapter) => chapter.id === modal.chapterId)}
+            busy={busy}
+            onProgress={(action) => send({ type: 'story', chapter: modal.chapterId, action })}
+            onNavigate={(target) => open(target === 'tutorial' ? 'planner' : target)}
+            onClose={close}
+          />
+        )}
       {modal && modal.type !== 'story' && !newEvent && (
-        <div className={modal.type === 'events' ? 'narrative-overlay' : ''}>
+        <div className={['story', 'events'].includes(modal.type) ? 'narrative-overlay' : ''}>
           <Modal
             title={modal.type === 'planner' ? '자습 신청' : panelDefinition(modal.type).title}
             onClose={close}
@@ -396,15 +436,18 @@ export default function YearGame() {
                 {['fill', 'start'].includes(coach) && (
                   <CoachNote
                     step={coach}
-                    progress={coach === 'fill' ? `${placed}/${COACH_SLOTS}` : null}
+                    progress={
+                      coach === 'fill' ? `${Math.min(placed, COACH_SLOTS)}/${COACH_SLOTS}` : null
+                    }
                     onSkip={() => setCoachStep(null)}
                   />
                 )}
                 <Planner
                   state={state}
                   busy={busy}
+                  send={send}
                   initialTab={coach === 'fill' ? 'study' : 'task'}
-                  send={plannerSend}
+                  onPlaced={onPlaced}
                   onStart={start}
                   onClose={close}
                 />
@@ -451,25 +494,10 @@ export default function YearGame() {
 
 const COACH = {
   open: { n: 1, lobby: true, text: '자습 신청을 눌러 이번 주 계획을 짜 보자!' },
-  fill: { n: 2, text: '칸을 고르고 오른쪽 수학 과목을 눌러 직접 채워 보자!' },
+  fill: { n: 2, text: '과목 목록에서 수학을 고르고 칸을 눌러 직접 채워 보자!' },
   start: { n: 3, text: '준비 끝! 한 주 시작!' },
   result: { n: 4, text: '+, − 가 이번 주 능력치 변화예요.' },
 };
-// A title card that sweeps across the lobby when a new week begins, then gets out of the way.
-function WeekSplash({ title, season }) {
-  const [shown, setShown] = useState(true);
-  useEffect(() => {
-    const timer = setTimeout(() => setShown(false), 1900);
-    return () => clearTimeout(timer);
-  }, []);
-  if (!shown) return null;
-  return (
-    <div className="week-splash" aria-hidden="true">
-      <b>{title.replace('겨울방학 · ', '')}</b>
-      {season && <small>{season}</small>}
-    </div>
-  );
-}
 const COACH_SLOTS = 3;
 function CoachNote({ step, progress, onSkip }) {
   return (

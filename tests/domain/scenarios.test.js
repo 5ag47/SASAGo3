@@ -143,7 +143,7 @@ test('three JSON work slots charge configured effects once and record the assess
   assert.equal(state.stats.hp, hp - 6);
   assert.equal(state.stats.stress, stress + 6);
   // Positive growth follows the game's diminishing-return curve.
-  assert.equal(state.stats.reputation, rep + 0.9);
+  assert.equal(state.stats.reputation, rep + 0.6);
   const grade = state.assessments.find((a) => a.id === reportId);
   assert.equal(grade.assessmentId, 'physics_lab_report_01');
   assert.equal(grade.kind, 'project');
@@ -187,7 +187,8 @@ test('JSON deadline expires at the specified day end and partial credit is recor
   expireTasks(state, [], 6);
   assert.equal(state.tasks[reportId].status, 'expired');
   assert.equal(state.stats.reputation, rep - 3);
-  assert.equal(state.assessments.find((a) => a.id === reportId).score, 18);
+  // Partial credit (18) is lifted to the missed-work floor of 50.
+  assert.equal(state.assessments.find((a) => a.id === reportId).score, 50);
   expireTasks(state, [], 6);
   assert.equal(state.assessments.filter((a) => a.id === reportId).length, 1);
 });

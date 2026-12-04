@@ -1,84 +1,49 @@
-/* School story pages are shown inside the full-screen narrative stage (.event-stage). */
 .story-scene {
-  color: #18344f;
+  color: var(--sasa-ink);
+  background: var(--sasa-paper);
 }
 .story-location {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #4c6381;
-  font-size: 15px;
+  color: var(--sasa-muted);
+  font-size: 14px;
 }
 .story-location small {
   margin-left: auto;
-  font-size: 15px;
+}
+.story-scene h2 {
+  font-size: 23px;
+  font-weight: 500;
+  margin: 22px 0;
 }
 .story-dialogue {
-  display: block;
-  width: 100%;
-  min-height: 150px;
-  margin-top: 10px;
-  padding: 6px 4px 10px;
-  text-align: left;
-  font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  position: relative;
+  min-height: 195px;
+  padding: 22px;
+  background: var(--sasa-cream);
+  border: 1px solid var(--sasa-line);
+  border-radius: 7px;
 }
-.story-dialogue:disabled {
-  cursor: default;
-  opacity: 1;
+.story-dialogue > b {
+  display: inline-block;
+  font-size: 14px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: var(--sasa-navy);
+  color: var(--sasa-paper);
 }
 .story-dialogue p {
-  margin: 12px 0 0;
-  font-size: 22px;
-  line-height: 1.75;
-  word-break: keep-all;
-}
-.story-more {
-  position: absolute;
-  right: 8px;
-  bottom: 4px;
-  color: #2456ac;
+  margin: 15px 0 0;
   font-size: 16px;
-  animation: story-more-bob 1s ease-in-out infinite;
-}
-@keyframes story-more-bob {
-  50% {
-    transform: translateY(4px);
-  }
+  line-height: 1.9;
+  word-break: keep-all;
 }
 .story-actions {
   display: flex;
   gap: 12px;
   justify-content: flex-end;
-  align-items: center;
-  margin-top: 10px;
+  margin-top: 22px;
   flex-wrap: wrap;
-}
-.story-actions button:first-child {
-  margin-right: auto;
-}
-.story-actions button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 46px;
-  padding: 8px 18px;
-  font-size: 18px;
-}
-.event-scene-art img {
-  transition: filter 0.25s;
-}
-.event-scene-art.listening img {
-  filter: brightness(0.7) saturate(0.85);
-}
-@media (prefers-reduced-motion: reduce) {
-  .story-more {
-    animation: none;
-  }
 }
 .story-library {
   border: 1px solid var(--sasa-line);
@@ -112,4 +77,16 @@
   margin-left: auto;
   color: var(--sasa-muted);
   white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .story-dialogue {
+    min-height: 215px;
+    padding: 17px;
+  }
+  .story-dialogue p {
+    font-size: 16px;
+  }
+  .story-scene h2 {
+    font-size: 20px;
+  }
 }

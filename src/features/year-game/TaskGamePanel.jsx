@@ -76,14 +76,14 @@ export default function TaskGamePanel({
         <p>일정에 배정한 시간에 작업합니다.</p>
       ) : !canPlay ? (
         <>
-          <p>자습시간에 배정한 뒤 한 주를 진행하면 해당 시간에 작업을 시작합니다.</p>
+          <p>자습 칸에 넣으면 그 시간에 진행</p>
           <button className="primary full" disabled={busy} onClick={onAssign}>
             일정에 넣기
           </button>
         </>
       ) : task.moduleData && taskGameStatus(task) === 'failure' ? (
         <>
-          <p>이번 도전은 마치지 못했습니다. 진척은 오르지 않았습니다.</p>
+          <p>이번엔 실패</p>
           <p>다시 도전 · {effectText(costs)}</p>
           <button
             className="primary full"

@@ -18,7 +18,7 @@ button,
 input,
 select,
 textarea {
-  font-family: 'Malgun Gothic', 'Segoe UI', sans-serif;
+  font-family: inherit;
   font-size: 17px;
   letter-spacing: -0.025em;
   color: var(--ink);
@@ -115,7 +115,7 @@ button.primary:hover:not(:disabled) {
 }
 .v2-game .player-heading em {
   color: #9d4b08;
-  font-size: 15px;
+  font-size: 16px;
 }
 .v2-game .hud-tools {
   display: flex;
@@ -139,7 +139,7 @@ button.primary:hover:not(:disabled) {
   height: 19px;
   color: white;
   background: #d85e42;
-  font-size: 14px;
+  font-size: 15px;
 }
 .v2-game .wallet {
   gap: 8px;
@@ -235,12 +235,12 @@ button.primary:hover:not(:disabled) {
   font-weight: 700;
 }
 .v2-game .paper-task small {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
   color: #596b84;
 }
 .v2-game .paper-all {
-  font-size: 14px;
+  font-size: 15px;
   min-height: 30px;
   margin-top: 7px;
   padding: 0;
@@ -355,7 +355,7 @@ button.primary:hover:not(:disabled) {
 }
 .lobby-schedule small {
   display: block;
-  font-size: 14px;
+  font-size: 15px;
   margin-top: 5px;
   color: #e4edff;
 }
@@ -408,98 +408,36 @@ button.primary:hover:not(:disabled) {
   background: transparent;
   border: 0;
 }
-.coach-note {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 18px;
-  margin-bottom: 14px;
-  background: #fff3cd;
-  border: 3px solid #d39a1f;
-  border-radius: 12px;
-  box-shadow: 0 4px 14px #233e6333;
-  font-size: 19px;
-  font-weight: 600;
-  color: #3d2a05;
-  /* Above the spotlight dimming so the instruction stays readable. */
-  position: relative;
-  z-index: 40;
-}
-.coach-note.lobby {
+.lobby-guide {
   position: absolute;
   top: 18px;
   left: 310px;
   right: 250px;
-  margin: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  background: #fff9df;
+  border: 2px solid #c69b43;
+  box-shadow: 0 4px 12px #233e6322;
+  border-radius: 12px;
+  font-size: 16px;
 }
-.coach-note b {
+.lobby-guide b {
   white-space: nowrap;
   font-size: 15px;
-  color: #fff;
-  background: #c4800f;
-  border-radius: 999px;
-  padding: 4px 12px;
+  color: #8a5b14;
 }
-.coach-note span {
+.lobby-guide span {
   flex: 1;
 }
-.coach-note .coach-progress {
-  font-style: normal;
-  font-weight: 800;
-  color: #b8600a;
-}
-.coach-note button {
+.lobby-guide button {
   flex-shrink: 0;
-  min-height: 36px;
-  padding: 4px 12px;
+  min-height: 34px;
+  padding: 4px 10px;
   background: #fff;
-  font-size: 15px;
-}
-/* Spotlight: dims everything else, rings the target in gold and points at it. */
-.coach-target {
-  position: relative;
-  z-index: 30;
-  outline: 5px solid #ffd23f !important;
-  outline-offset: 4px;
-  box-shadow:
-    0 0 0 9px #ff9d00,
-    0 0 0 9999px #030c23a6 !important;
-  animation: coach-pulse 1s ease-in-out infinite;
-}
-.coach-target::after {
-  content: '▲ 여기!';
-  position: absolute;
-  left: 50%;
-  top: calc(100% + 16px);
-  transform: translateX(-50%);
-  padding: 6px 14px;
-  white-space: nowrap;
-  font-size: 18px;
-  font-weight: 800;
-  color: #3d2600;
-  background: #ffd23f;
-  border: 3px solid #8a5d00;
-  border-radius: 999px;
-  box-shadow: 0 3px 0 #8a5d00;
-  pointer-events: none;
-  animation: coach-bounce 0.8s ease-in-out infinite;
-}
-@keyframes coach-pulse {
-  50% {
-    outline-color: #fff2b3;
-    outline-offset: 8px;
-  }
-}
-@keyframes coach-bounce {
-  50% {
-    transform: translate(-50%, -6px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .coach-target,
-  .coach-target::after {
-    animation: none;
-  }
+  font-size: 16px;
 }
 .ending-ribbon {
   position: fixed;
@@ -549,7 +487,7 @@ button.primary:hover:not(:disabled) {
   line-height: 1.7;
 }
 .modal small {
-  font-size: 14px;
+  font-size: 15px;
 }
 .modal input {
   min-height: 44px;
@@ -576,38 +514,12 @@ button.primary:hover:not(:disabled) {
   margin-bottom: 18px;
 }
 .schedule-top > span {
-  font-size: 15px;
+  font-size: 16px;
   color: #4c6381;
 }
 .preset-buttons {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   gap: 8px;
-}
-.preset-buttons > b {
-  font-size: 17px;
-  color: #1f3f73;
-  margin-right: 4px;
-}
-.preset-buttons button.saved {
-  background: #fff4d6;
-  color: #7a5200;
-  border-color: #e0b85a;
-}
-.palette-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 6px;
-  padding-top: 10px;
-  border-top: 1px dashed #b9c9e0;
-}
-.palette-chips button {
-  padding: 7px 11px;
-  font-size: 14px;
-  background: #eef4ea;
-  color: #2f5a3a;
 }
 .preset-buttons button {
   display: flex;
@@ -654,7 +566,7 @@ button.primary:hover:not(:disabled) {
   color: #273e5d;
   background: #edf3fb;
   border-radius: 9px;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.4;
   box-shadow: 0 2px 0 #bfcede;
 }
@@ -704,7 +616,7 @@ button.primary:hover:not(:disabled) {
 }
 .schedule-palette h3 small {
   font-weight: 400;
-  font-size: 14px;
+  font-size: 15px;
 }
 .palette-tabs {
   display: grid;
@@ -715,7 +627,7 @@ button.primary:hover:not(:disabled) {
 }
 .palette-tabs button {
   padding: 5px;
-  font-size: 15px;
+  font-size: 16px;
   min-height: 36px;
   border: 0;
   background: transparent;
@@ -745,7 +657,7 @@ button.primary:hover:not(:disabled) {
 }
 .palette-items small {
   flex-basis: 100%;
-  font-size: 14px;
+  font-size: 15px;
   color: #5d7090;
   font-weight: 400;
 }
@@ -765,7 +677,7 @@ button.primary:hover:not(:disabled) {
 }
 .personal-presets {
   flex: 1;
-  font-size: 15px;
+  font-size: 16px;
 }
 .personal-presets > div {
   display: flex;
@@ -786,7 +698,6 @@ button.primary:hover:not(:disabled) {
   border: 0;
   margin: 0;
   padding: 0;
-  overflow: hidden;
   color: white;
   background:
     linear-gradient(0deg, #10213bc9, #10213b11 70%),
@@ -797,10 +708,21 @@ button.primary:hover:not(:disabled) {
 }
 .event-scene-art {
   position: absolute;
-  inset: 3% 0 38%;
+  inset: 6% 0 24%;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.event-scene-art > span {
+  position: absolute;
+  top: 16px;
+  left: 5%;
+  font-weight: 700;
+  color: white;
+  background: #173e80;
+  border: 1px solid #b1caee;
+  border-radius: 7px;
+  padding: 10px 20px;
 }
 .event-scene-art img {
   height: 100%;
@@ -812,7 +734,7 @@ button.primary:hover:not(:disabled) {
   bottom: 4%;
   left: 8%;
   right: 8%;
-  max-height: 56%;
+  max-height: 68%;
   overflow-y: auto;
   background: #f8faff;
   color: #18344f;
@@ -881,9 +803,6 @@ button.primary:hover:not(:disabled) {
 .activity-outcome.failure {
   color: #a8433c;
 }
-.activity-outcome.rest {
-  color: #3f7a52;
-}
 .replay-delta,
 .delta-chip {
   font-size: 18px;
@@ -927,7 +846,7 @@ button.primary:hover:not(:disabled) {
   font-size: 18px;
 }
 .setup-card .role-grid button small {
-  font-size: 14px;
+  font-size: 15px;
 }
 .setup-card .major-grid {
   display: grid;
@@ -974,7 +893,7 @@ button.primary:hover:not(:disabled) {
   margin: 8px 0;
 }
 .setup-card .course-preview small {
-  font-size: 14px;
+  font-size: 15px;
 }
 .setup-card .elective-cards {
   display: grid;
@@ -993,7 +912,7 @@ button.primary:hover:not(:disabled) {
 }
 .elective-cards button span {
   font-weight: 400;
-  font-size: 15px;
+  font-size: 16px;
 }
 .elective-cards button svg {
   position: absolute;
@@ -1015,18 +934,18 @@ button.primary:hover:not(:disabled) {
   border-radius: 8px;
 }
 .prior-gpa small {
-  font-size: 14px;
+  font-size: 15px;
   color: #536b87;
 }
 .developer-entry {
   display: block;
   margin-top: 18px;
-  font-size: 15px;
+  font-size: 16px;
   text-align: center;
   color: #47668d;
 }
 .test-mode-label {
-  font-size: 15px;
+  font-size: 16px;
   color: #9d4b08;
 }
 .setup-card .setup-submit {
@@ -1078,7 +997,7 @@ button.primary:hover:not(:disabled) {
 .setup-card .stat-line,
 .setup-card .stat-line b,
 .setup-card .stat-line span {
-  font-size: 15px;
+  font-size: 16px;
 }
 .setup-card .setup-submit button {
   font-size: 18px;
@@ -1127,11 +1046,11 @@ button.primary:hover:not(:disabled) {
   color: #273e5d;
 }
 .modal .choice-help {
-  font-size: 14px;
+  font-size: 15px;
   color: #4d627b;
 }
 .event-dialogue .choice-help {
-  font-size: 15px;
+  font-size: 16px;
   margin: 12px 0;
 }
 .event-dialogue > .primary {

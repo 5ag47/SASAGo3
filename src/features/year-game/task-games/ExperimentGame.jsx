@@ -8,7 +8,7 @@ export default function ExperimentGame({ data, busy, onAction }) {
     );
   return (
     <>
-      <p>바꿀 조건을 골라 실험하고, 결과를 바꾸는 원인을 찾으세요.</p>
+      <p>조건을 하나씩 바꿔 원인 찾기</p>
       <div className="task-experiment-vars">
         {data.variables.map((label, index) => (
           <button

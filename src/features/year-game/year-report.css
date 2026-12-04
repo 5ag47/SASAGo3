@@ -4,7 +4,7 @@
 }
 .year-report h4 {
   margin: 24px 0 10px;
-  font-size: 13px;
+  font-size: 15px;
   color: #526a7a;
 }
 .year-report-summary {
@@ -28,13 +28,13 @@
 }
 .year-report-summary small,
 .year-report-summary span {
-  font-size: 11px;
+  font-size: 14px;
   color: #6f7b7c;
 }
 .year-report table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 14px;
 }
 .year-report th,
 .year-report td {
@@ -55,7 +55,7 @@
   grid-template-columns: 95px 1fr 46px;
   gap: 8px;
   align-items: center;
-  font-size: 11px;
+  font-size: 14px;
 }
 .year-activity-bars i {
   display: block;
@@ -79,9 +79,9 @@
   gap: 12px;
   padding: 8px 0;
   border-bottom: 1px solid #e4e0d6;
-  font-size: 12px;
+  font-size: 14px;
 }
 .year-report p {
-  font-size: 12px;
+  font-size: 14px;
   color: #6e7878;
 }

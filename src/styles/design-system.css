@@ -1,0 +1,318 @@
+/* SASAGo3 design system — "스티커 카툰". Spec: docs/design-system.md
+   Loaded last; selectors are prefixed with `html` so later feature CSS cannot undercut them. */
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+
+:root {
+  --ink: #2b3448;
+  --ink-2: #46516a;
+  --ink-3: #5e687a;
+  --paper: #fffaf0;
+  --paper-2: #f4ecdc;
+  --navy: #3c5a8c;
+  --navy-deep: #2a4270;
+  --sky: #dfeaf7;
+  --wood: #e3c69d;
+  --wood-deep: #a8774d;
+  --honey: #ffd36b;
+  --good: #23683a;
+  --good-bg: #dcf0e0;
+  --bad: #a8352b;
+  --bad-bg: #fbe1dd;
+  --warn: #7a5000;
+  --warn-bg: #fff0c4;
+  --line: 3px;
+  --line-s: 2px;
+  --r-l: 16px;
+  --r-m: 12px;
+  --r-s: 8px;
+  --drop: 0 4px 0 rgb(43 52 72 / 22%);
+  --press: 0 4px 0 var(--ink);
+  --fs-cap: 13px;
+  --fs-sm: 15px;
+  --fs-body: 17px;
+  --fs-lg: 20px;
+  --fs-title: 24px;
+  --fs-display: 32px;
+  --font: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  /* One typeface everywhere (Pretendard); hierarchy comes from size and weight only. */
+  --display: var(--font);
+  /* legacy aliases used across feature CSS */
+  --sasa-font: var(--font);
+  --sasa-display: var(--display);
+  --sasa-ink: var(--ink);
+  --sasa-navy: var(--navy);
+  --sasa-muted: var(--ink-3);
+  --muted: var(--ink-3);
+  --ink-legacy: var(--ink);
+  --sasa-paper: var(--paper);
+  font-family: var(--font);
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+html body,
+html button,
+html input,
+html select,
+html textarea {
+  font-family: var(--font);
+}
+html body {
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+html :is(h1, h2, h3, h4) {
+  font-family: var(--font);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+html :is(b, strong, td, th, .tabular) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- panels ---------- */
+html dialog.modal {
+  background: var(--paper);
+  border: var(--line) solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 6px 0 rgb(43 52 72 / 35%);
+  color: var(--ink);
+  animation: ds-pop 0.18s ease-out;
+}
+html dialog.modal::backdrop {
+  background: #14203599;
+  backdrop-filter: none;
+  animation: ds-fade 0.2s ease-out;
+}
+html .modal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: var(--line-s) dashed #c9bda5;
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+}
+html .modal-heading h2 {
+  margin: 0;
+  font-size: 28px;
+  color: var(--navy-deep);
+}
+html .modal-heading .icon-button {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: var(--line-s) solid var(--ink);
+  border-radius: var(--r-m);
+  background: #fff;
+  box-shadow: 0 3px 0 var(--ink);
+}
+html dialog.modal :is(p, label) {
+  font-size: var(--fs-body);
+  line-height: 1.55;
+}
+html dialog.modal small {
+  font-size: var(--fs-sm);
+}
+
+/* ---------- buttons ---------- */
+html :is(button.primary, .primary) {
+  font-weight: 800;
+  font-size: 19px;
+  color: #fff;
+  background: var(--navy);
+  border: var(--line-s) solid var(--ink);
+  border-radius: var(--r-m);
+  box-shadow: var(--press);
+  padding: 11px 20px;
+}
+html :is(button.subtle, .subtle) {
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--ink);
+  background: #fff;
+  border: var(--line-s) solid var(--ink);
+  border-radius: var(--r-m);
+  box-shadow: 0 3px 0 var(--ink);
+  padding: 10px 18px;
+  opacity: 1;
+}
+html :is(button.primary, button.subtle, .ds-button):active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+html button:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+html .choice-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  border: var(--line-s) solid var(--ink);
+  border-radius: var(--r-m);
+  box-shadow: 0 3px 0 rgb(43 52 72 / 30%);
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+html .choice-row > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+html .choice-row b {
+  font-size: 19px;
+  font-weight: 700;
+}
+html .choice-row small {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+html .choice-row.selected,
+html .choice-row[aria-pressed='true'] {
+  background: var(--sky);
+  border-color: var(--navy-deep);
+  box-shadow: 0 3px 0 var(--navy-deep);
+}
+html .choice-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  border: var(--line-s) solid var(--ink);
+  background: var(--paper-2);
+}
+html .choice-row.selected .choice-mark {
+  background: var(--navy);
+  color: #fff;
+}
+
+/* ---------- deltas & chips ---------- */
+html .delta.good {
+  color: var(--good);
+}
+html .delta.bad {
+  color: var(--bad);
+}
+html .ds-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--r-s);
+  font-size: var(--fs-cap);
+  font-weight: 700;
+}
+
+/* ---------- toast: messenger bubble ---------- */
+html .toast {
+  position: fixed;
+  top: 84px;
+  right: 24px;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  z-index: 50;
+  max-width: 360px;
+  padding: 12px 16px 12px 48px;
+  background: #fff;
+  color: var(--ink);
+  border: var(--line-s) solid var(--ink);
+  border-radius: 18px 18px 4px 18px;
+  box-shadow: var(--drop);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  animation: ds-drop-in 0.25s ease-out;
+}
+html .toast::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  border-radius: 9px;
+  background: var(--honey)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b3448' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9'/%3E%3Cpath d='M10.3 21a1.94 1.94 0 0 0 3.4 0'/%3E%3C/svg%3E")
+    center/16px no-repeat;
+  border: var(--line-s) solid var(--ink);
+}
+
+/* ---------- empty state ---------- */
+html .empty-state p {
+  color: var(--ink-2);
+}
+
+/* ---------- motion ---------- */
+@keyframes ds-pop {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+@keyframes ds-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ds-drop-in {
+  from {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
+}
+@keyframes ds-flash {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.ds-blackout {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #0d1424;
+  pointer-events: none;
+  animation: ds-blackout 1.1s ease-in-out forwards;
+}
+@keyframes ds-blackout {
+  0% {
+    opacity: 0;
+  }
+  45%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.ds-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: #fff;
+  pointer-events: none;
+  animation: ds-flash 0.45s ease-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

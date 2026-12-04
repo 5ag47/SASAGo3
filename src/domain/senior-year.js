@@ -20,6 +20,7 @@ export const MORNING_ACTIVITIES = Object.freeze([
   'csat_study',
   'research',
   'essay',
+  'free',
 ]);
 export const WORK_ACTIVITIES = Object.freeze([
   'study',

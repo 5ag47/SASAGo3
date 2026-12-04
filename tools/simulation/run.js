@@ -3,6 +3,7 @@ import { choiceOptions } from '../../src/domain/choices.js';
 import { bestInterviewAnswers, interviewSpec } from '../../src/domain/interview.js';
 import { courses, events, quizzes } from '../../src/domain/catalog.js';
 import { gpa } from '../../src/domain/grades.js';
+import { cumulativeGpa, finalOutcome } from '../../src/domain/campaign-outcomes.js';
 import { lockedSlots } from '../../src/domain/schedule.js';
 import { solveActiveTaskGames, runPlannedWeek } from './task-games.js';
 
@@ -14,6 +15,7 @@ export const STRATEGIES = {
   rest: '회복 우선',
   academy: '할 일·유료 여름 특강',
   overwork: '회복 없는 공부',
+  grades: '내신 집중(쉬는 칸 유지)',
 };
 const normalChoices = {
   academy_offer: 'self',
@@ -95,10 +97,28 @@ export function simulateYear({
       type: 'preset',
       preset: ['essay', 'overwork'].includes(strategy)
         ? 'balanced'
-        : ['academy', 'portfolio'].includes(strategy)
+        : ['academy', 'portfolio', 'grades'].includes(strategy)
           ? 'tasks'
           : strategy,
     });
+    if (strategy === 'grades') {
+      // Fill spare rest slots with the weakest courses, keeping two breaks.
+      const rest = state.plan
+        .map((slot, index) => ({ slot, index }))
+        .filter(
+          ({ slot, index }) => !lockedSlots(state)[index] && index % 3 && slot.activity === 'sleep',
+        );
+      const order = [...state.courses].sort(
+        (a, b) => (state.courseMastery[a] ?? 0) - (state.courseMastery[b] ?? 0),
+      );
+      for (const [n, { index }] of rest.slice(2).entries())
+        state = transition(state, {
+          type: 'plan',
+          index,
+          activity: 'study',
+          target: order[n % order.length],
+        });
+    }
     if (['essay', 'overwork'].includes(strategy)) {
       const math = state.courses.find((id) => courses[id].ability === 'math');
       const writing = state.courses.filter((id) => courses[id].ability === 'writing');
@@ -176,6 +196,11 @@ export function simulateYear({
     money: state.money,
     minimumMoney,
     admissions: state.admissions.filter((a) => a.accepted).length,
+    cumulative: cumulativeGpa(state),
+    outcome: finalOutcome(state).school,
+    department: finalOutcome(state).department,
+    life: finalOutcome(state).life.split(' · ')[0],
+    snuApplied: state.campaign.applications?.snu ?? null,
     admissionDetails: state.admissions,
     endings: ['university', 'work', 'startup', 'retry', 'prison'].filter((id) =>
       endingAvailable(state, id),

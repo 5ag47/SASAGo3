@@ -17,7 +17,7 @@ export default function RecommendationPanel({ state, onSchedule }) {
       />
       {review.status === 'preparing' && (
         <>
-          <p>자습시간에 해당 선생님과의 상담을 배정하세요.</p>
+          <p>선생님 상담을 자습 칸에 넣기</p>
           {onSchedule && (
             <button className="subtle full" onClick={onSchedule}>
               상담 시간 잡기

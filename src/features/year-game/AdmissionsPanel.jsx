@@ -54,9 +54,7 @@ export function AdmissionsPanel({ state, busy, onEnding, onDirection, onSchedule
         ))}
       </div>
       <p className="submission-state">
-        {state.documents
-          ? '원서 제출 완료'
-          : '자소서·서류 점검·지원 방향을 모두 준비하면 제출됩니다.'}
+        {state.documents ? '원서 제출 완료' : '자소서 · 서류 점검 · 지원 방향 준비 중'}
       </p>
       {!state.documents && state.recommendation && state.recommendation.status !== 'ready' && (
         <p className="submission-state">추천서 준비 중</p>
@@ -106,9 +104,6 @@ export function AdmissionsPanel({ state, busy, onEnding, onDirection, onSchedule
                       ))}
                     </tbody>
                   </table>
-                  <small>
-                    게임용 평가 · 실전 변동 ±6점 · 서류는 제출 시점의 기록으로 평가합니다.
-                  </small>
                 </details>
               </article>
             );
@@ -197,9 +192,9 @@ export function AdmissionsPanel({ state, busy, onEnding, onDirection, onSchedule
                     : id === 'university'
                       ? '전형 합격이 필요해요.'
                       : id === 'startup'
-                        ? '과학 70·평판 55 이상, 외부 수상 1회가 필요해요.'
+                        ? '조건 미달'
                         : id === 'prison'
-                          ? '위험한 편법·반복된 규칙 위반 시 등장해요.'
+                          ? '—'
                           : '현재 선택할 수 없어요.'
                 }
                 disabled={busy || !endingAvailable(state, id)}

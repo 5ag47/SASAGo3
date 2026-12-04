@@ -23,7 +23,7 @@
       {
         "id": "self",
         "label": "내 속도로 자습하기",
-        "detail": "집중력 +3",
+        "detail": "집중력 ▲▲",
         "effect": {}
       }
     ]
@@ -37,7 +37,7 @@
       {
         "id": "lab",
         "label": "탐구·코딩 동아리",
-        "detail": "과학 +3 · 동아리 활동 시 과학 보너스",
+        "detail": "과학 ▲▲ · 동아리 활동 시 과학 보너스",
         "effect": {
           "science": 3
         },
@@ -48,7 +48,7 @@
       {
         "id": "art",
         "label": "공연·영상 동아리",
-        "detail": "매력 +4 · 동아리 활동 시 서술력 보너스",
+        "detail": "매력 ▲▲ · 동아리 활동 시 서술력 보너스",
         "effect": {
           "charm": 4
         },
@@ -59,7 +59,7 @@
       {
         "id": "none",
         "label": "이번에는 자습에 집중",
-        "detail": "집중력 +3",
+        "detail": "집중력 ▲▲",
         "effect": {}
       }
     ],
@@ -69,7 +69,7 @@
     "week": 4,
     "kind": "choice",
     "name": "복도에서 만난 아재개그 퀴즈",
-    "description": "세상에서 가장 뜨거운 바다는? 정답이면 스트레스가 조금 내려가요. 성적에는 반영되지 않아요.",
+    "description": "세상에서 가장 뜨거운 바다는?",
     "options": [
       {
         "id": "hot",
@@ -102,7 +102,7 @@
     "week": 5,
     "kind": "notice",
     "name": "1회고사까지 3주",
-    "description": "4월 3주차 말, 수강 과목 전체 중간고사예요. 능력치 80이면 기본 100점, 65면 90점, 50이면 80점 수준. 난이도·체력·스트레스가 점수를 조정해요."
+    "description": "4월 3주차 말, 전 과목 중간고사."
   },
   "chat_incident": {
     "week": 6,
@@ -113,7 +113,7 @@
       {
         "id": "help",
         "label": "유포를 멈추고 친구를 챙긴다",
-        "detail": "평판 +4 · 스트레스 +2",
+        "detail": "평판 ▲▲ · 스트레스 ▲",
         "effect": {
           "reputation": 4,
           "stress": 2
@@ -122,7 +122,7 @@
       {
         "id": "mute",
         "label": "알림을 끄고 거리를 둔다",
-        "detail": "스트레스 -3",
+        "detail": "스트레스 ▼▼",
         "effect": {
           "stress": -3
         }
@@ -138,7 +138,7 @@
       {
         "id": "dinner",
         "label": "친구들과 회식",
-        "detail": "4,000원 · 스트레스 -20 · 평판 +3",
+        "detail": "4,000원 · 스트레스 ▼▼▼ · 평판 ▲▲",
         "cost": 4000,
         "effect": {
           "stress": -20,
@@ -148,7 +148,7 @@
       {
         "id": "sleep",
         "label": "알람 없이 푹 자기",
-        "detail": "체력 +20 · 스트레스 -12",
+        "detail": "체력 ▲▲▲ · 스트레스 ▼▼▼",
         "effect": {
           "hp": 20,
           "stress": -12
@@ -157,7 +157,7 @@
       {
         "id": "game",
         "label": "밤새 게임 한 판 더",
-        "detail": "스트레스 -25 · 체력 -8",
+        "detail": "스트레스 ▼▼▼ · 체력 ▼▼▼",
         "effect": {
           "stress": -25,
           "hp": -8
@@ -174,7 +174,7 @@
       {
         "id": "stage",
         "label": "축제 무대에 올라가기",
-        "detail": "이번 주 첫 2칸 행사 · 매력 +8 · 평판 +5",
+        "detail": "이번 주 첫 2칸 행사 · 매력 ▲▲▲ · 평판 ▲▲",
         "effect": {
           "charm": 8,
           "reputation": 5,
@@ -187,7 +187,7 @@
       {
         "id": "audience",
         "label": "관객으로 가볍게 즐기기",
-        "detail": "스트레스 -8 · 매력 +2",
+        "detail": "스트레스 ▼▼▼ · 매력 ▲",
         "effect": {
           "stress": -8,
           "charm": 2
@@ -196,7 +196,7 @@
       {
         "id": "study",
         "label": "자습실 지키기",
-        "detail": "집중력 +5 · 스트레스 +4",
+        "detail": "집중력 ▲▲ · 스트레스 ▲▲",
         "effect": {
           "stress": 4
         }
@@ -262,13 +262,13 @@
     "week": 13,
     "kind": "recommendation",
     "name": "추천서를 부탁드릴 선생님",
-    "description": "상담으로 쌓은 친밀도가 추천서의 힘이 돼요. 6월 말까지 해당 선생님과 상담해 보세요."
+    "description": "추천서를 부탁드릴 선생님을 정해야 한다. 6월 말까지."
   },
   "summer_place": {
     "week": 17,
     "kind": "choice",
     "name": "여름방학, 나의 공부 베이스캠프",
-    "description": "8주 동안 공부 효율과 주간 비용이 달라져요. 잔액이 부족하면 그 주는 집에서 공부해요.",
+    "description": "방학 8주를 어디서 공부할까.",
     "options": [
       {
         "id": "home",
@@ -289,7 +289,7 @@
       {
         "id": "managed",
         "label": "관리형 스터디카페",
-        "detail": "매주 9,000원 · 효율 ×1.4 · 스트레스 +3",
+        "detail": "매주 9,000원 · 효율 ×1.4 · 스트레스 ▲▲",
         "flags": {
           "environment": "managed"
         }
@@ -300,7 +300,7 @@
     "week": 18,
     "kind": "choice",
     "name": "방학 특강 시간표",
-    "description": "학원 비중이 높아지면 자유롭게 계획할 자습시간이 줄어요. 특강도 칸마다 수업료가 들어요.",
+    "description": "여름 학원 특강 시간표가 나왔다.",
     "options": [
       {
         "id": "heavy",
@@ -332,7 +332,7 @@
     "week": 20,
     "kind": "choice",
     "name": "외부 탐구대회에 도전할까?",
-    "description": "3칸의 준비가 필요해요. 실력에 따라 수상 확률이 달라져요. 일부 전형은 외부 수상 실적을 반영하지 않아요.",
+    "description": "외부 대회 공고가 붙었다.",
     "options": [
       {
         "id": "enter",
@@ -345,7 +345,7 @@
       {
         "id": "pass",
         "label": "지금은 내실을 다지기",
-        "detail": "집중력 +3",
+        "detail": "집중력 ▲▲",
         "effect": {}
       }
     ]
@@ -360,7 +360,7 @@
     "week": 25,
     "kind": "choice",
     "name": "원서 시즌, 나의 선택",
-    "description": "성적·연구·자소서·추천서·면접을 함께 평가해요. 실제 대학 합격을 예측하는 모델이 아닌 게임 속 가상 전형이에요.",
+    "description": "원서 접수 시즌. 어디에 낼지 정해야 한다.",
     "options": [
       {
         "id": "dream",
@@ -406,7 +406,7 @@
       {
         "id": "question",
         "label": "면접 문제를 직접 만들기",
-        "detail": "구술력 +5 · 수학 +2 · 체력 -3",
+        "detail": "구술력 ▲▲ · 수학 ▲ · 체력 ▼▼",
         "effect": {
           "speech": 5,
           "math": 2,
@@ -428,7 +428,7 @@
       {
         "id": "answer",
         "label": "지원자로 모의면접 보기",
-        "detail": "구술력 +4 · 스트레스 +3",
+        "detail": "구술력 ▲▲ · 스트레스 ▲▲",
         "effect": {
           "speech": 4,
           "stress": 3
@@ -445,7 +445,7 @@
       {
         "id": "lecture",
         "label": "연논·심층 특강 듣기",
-        "detail": "6,000원 · 수학 +8 · 서술력 +4 · 스트레스 +5",
+        "detail": "6,000원 · 수학 ▲▲▲ · 서술력 ▲▲ · 스트레스 ▲▲",
         "cost": 6000,
         "effect": {
           "math": 8,
@@ -456,7 +456,7 @@
       {
         "id": "rest",
         "label": "가족과 쉬어가기",
-        "detail": "체력 +15 · 스트레스 -18 · 용돈 +5,000원",
+        "detail": "체력 ▲▲▲ · 스트레스 ▼▼▼ · 용돈 +5,000원",
         "income": 5000,
         "effect": {
           "hp": 15,
@@ -475,7 +475,7 @@
       {
         "id": "report",
         "label": "차단하고 선생님께 알리기",
-        "detail": "평판 +4",
+        "detail": "평판 ▲▲",
         "effect": {
           "reputation": 4
         }
@@ -483,7 +483,7 @@
       {
         "id": "ignore",
         "label": "읽지 않고 지우기",
-        "detail": "스트레스 -2",
+        "detail": "스트레스 ▼",
         "effect": {
           "stress": -2
         }
@@ -491,7 +491,7 @@
       {
         "id": "cheat",
         "label": "위험한 편법에 기대기",
-        "detail": "10,000원 · 징계 +5 · 평판 -20 · 위험 엔딩",
+        "detail": "10,000원 · 징계 ▲▲ · 평판 ▼▼▼ · 들키면 끝",
         "cost": 10000,
         "effect": {
           "reputation": -20,
@@ -506,26 +506,26 @@
     "kind": "admission",
     "name": "연논 · 논술 실전",
     "track": "논술",
-    "description": "수학과 서술력을 함께 평가해요. 결과는 진학실에 남아요."
+    "description": "연세대 논술 시험 날."
   },
   "creative_challenge": {
     "week": 30,
     "kind": "creative",
     "name": "창의도전 전형 발표",
-    "description": "1학기 학점 4.3이면 합격. 그 외에는 학점에 비례한 확률로 결정돼요."
+    "description": "창의도전 전형 결과 발표."
   },
   "interview_day": {
     "week": 33,
     "kind": "interview",
     "name": "면접실 문 앞에서",
-    "description": "3개의 질문에 답해 보세요. 정답뿐 아니라 모르는 것을 다루는 태도도 평가해요."
+    "description": "면접실 문 앞. 질문은 세 개."
   },
   "csat": {
     "week": 34,
     "kind": "admission",
     "name": "수능, 긴 하루의 끝",
     "track": "수능",
-    "description": "수능 준비를 정한 경우에만 응시해요. 등급은 고대 최저 기준과 정시에 쓰여요."
+    "description": "수능 날."
   },
   "top_interview": {
     "week": 35,
@@ -533,13 +533,13 @@
     "name": "서울대 종합 평가",
     "track": "종합",
     "externalAwards": false,
-    "description": "학점·능력치·연구·서류·추천서·면접을 종합해 평가해요.",
+    "description": "서울대 종합 평가 결과.",
     "profile": "top_interview"
   },
   "final_letter": {
     "week": 37,
     "kind": "notice",
     "name": "12월, 결과를 기다리는 시간",
-    "description": "진학실에서 전형 결과와 나의 기록을 확인해 보세요. 마지막 4주를 보내면 한 해의 결말을 선택할 수 있어요."
+    "description": "전형 결과가 모두 나왔다. 남은 4주를 보내면 한 해가 끝난다."
   }
 }

@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { characterImage, dayRoom, nightRoom } from '../../assets.js';
+import { characterImage, roomImage } from '../../assets.js';
 import { events } from '../../domain/catalog.js';
-import { availableChapters } from '../../domain/story.js';
 import { publicText } from './public-text.js';
 import EventDialog from './EventDialog.jsx';
-import StoryPanel, { playerSpeaks, useStoryPage } from './StoryPanel.jsx';
+import WinterWindow from './WinterWindow.jsx';
 
-// Full-screen visual-novel stage: room background, the player's character large in the
-// middle and a dialogue box at the bottom. Events and school stories share it.
-function NarrativeStage({ state, night, label, dim, children }) {
+// Full-screen visual-novel stage: room background, the player's character and a dialogue
+// box at the bottom. Events and choice aftermaths share it.
+function NarrativeStage({ state, night, vacation, label, children }) {
   const ref = useRef(null);
   useEffect(() => {
     ref.current?.showModal();
@@ -16,12 +15,13 @@ function NarrativeStage({ state, night, label, dim, children }) {
   return (
     <dialog
       ref={ref}
-      className="event-stage"
+      className={`event-stage ${night && !vacation ? 'is-night' : ''}`}
       aria-label={label}
       onCancel={(event) => event.preventDefault()}
-      style={{ '--event-bg': `url("${night ? nightRoom : dayRoom}")` }}
+      style={{ '--event-bg': `url("${roomImage(vacation, night)}")` }}
     >
-      <div className={`event-scene-art ${dim ? 'listening' : ''}`}>
+      {state.week === 0 && <WinterWindow fixed={false} />}
+      <div className="event-scene-art">
         <img src={characterImage(state.character)} alt="" />
       </div>
       <section className="event-dialogue">{children}</section>
@@ -29,9 +29,17 @@ function NarrativeStage({ state, night, label, dim, children }) {
   );
 }
 
-export default function EventScene({ state, busy, night, eventId, onChoose, onDone }) {
+export default function EventScene({
+  state,
+  busy,
+  night,
+  vacation = false,
+  eventId,
+  onChoose,
+  onDone,
+}) {
   return (
-    <NarrativeStage state={state} night={night} label="새로운 이야기">
+    <NarrativeStage state={state} night={night} vacation={vacation} label="새로운 이야기">
       <EventFlow
         key={eventId}
         state={state}
@@ -77,12 +85,12 @@ function EventFlow({ state, busy, eventId, onChoose, onDone }) {
 }
 
 // The outcome of a choice, read like the next lines of the scene.
-export function AftermathScene({ state, night, lines, onDone }) {
+export function AftermathScene({ state, night, vacation = false, lines, onDone }) {
   const [index, setIndex] = useState(0);
   const line = lines[index];
   const last = index === lines.length - 1;
   return (
-    <NarrativeStage state={state} night={night} label="선택의 결과">
+    <NarrativeStage state={state} night={night} vacation={vacation} label="선택의 결과">
       <button
         type="button"
         className="event-intro"
@@ -95,39 +103,6 @@ export function AftermathScene({ state, night, lines, onDone }) {
         </span>
         <span className="sr-only">{last ? '계속' : '다음'}</span>
       </button>
-    </NarrativeStage>
-  );
-}
-
-export function StoryScene({ state, busy, night, chapterId, onProgress, onNavigate, onClose }) {
-  const chapter = availableChapters(state).find((item) => item.id === chapterId);
-  if (!chapter) return null;
-  return (
-    <StoryStage
-      key={chapterId}
-      {...{ state, busy, night, chapter, onProgress, onNavigate, onClose }}
-    />
-  );
-}
-
-function StoryStage({ state, busy, night, chapter, onProgress, onNavigate, onClose }) {
-  const story = useStoryPage(state, chapter);
-  return (
-    <NarrativeStage
-      state={state}
-      night={night}
-      label={chapter.title}
-      dim={!playerSpeaks(story.page)}
-    >
-      <StoryPanel
-        state={state}
-        chapter={chapter}
-        story={story}
-        busy={busy}
-        onProgress={onProgress}
-        onNavigate={onNavigate}
-        onClose={onClose}
-      />
     </NarrativeStage>
   );
 }

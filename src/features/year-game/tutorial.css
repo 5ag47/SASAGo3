@@ -3,7 +3,7 @@
 .tutorial-intro {
   margin: 0 0 20px;
   color: #52614b;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.8;
 }
 .tutorial-recap {
@@ -18,7 +18,7 @@
   border-radius: 8px;
   background: #f2f6eb;
   color: #52614b;
-  font-size: 13px;
+  font-size: 15px;
 }
 .context-hint {
   position: relative;
@@ -29,7 +29,7 @@
 }
 .context-hint b {
   color: #758d60;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 500;
   display: block;
 }
@@ -39,7 +39,7 @@
   align-items: center;
   padding: 7px 0 0;
   color: #7a9565;
-  font-size: 10px;
+  font-size: 13px;
 }
 .hint-dismiss {
   position: absolute;
@@ -54,7 +54,7 @@
   color: #f4f8ee;
   border-radius: 4px;
   padding: 5px 8px !important;
-  font-size: 10px;
+  font-size: 13px;
 }
 .tutorial-course-heading {
   display: flex;
@@ -70,7 +70,7 @@
   color: #637b53;
 }
 .tutorial-return {
-  font-size: 10px;
+  font-size: 13px;
   color: #7d9468;
   margin: -8px 0 18px;
   padding: 5px 0;
@@ -93,7 +93,7 @@
   gap: 8px;
   text-align: left;
   padding: 10px 9px;
-  font-size: 11px;
+  font-size: 14px;
   color: #849778;
   border: 1px solid transparent;
   border-radius: 6px;
@@ -124,7 +124,7 @@
   line-height: 1.6;
 }
 .lesson-content > p {
-  font-size: 13px;
+  font-size: 15px;
   line-height: 2.1;
   color: #7b906a;
   margin: 0;
@@ -135,19 +135,19 @@
   padding-top: 18px;
 }
 .lesson-practice b {
-  font-size: 10px;
+  font-size: 13px;
   color: #91a17e;
   font-weight: 500;
 }
 .lesson-practice p {
-  font-size: 12px;
+  font-size: 14px;
   color: #7c916a;
   line-height: 2;
   margin-top: 10px;
 }
 .lesson-content .primary {
   margin-top: 12px;
-  font-size: 12px;
+  font-size: 14px;
 }
 .tutorial-workbook .lesson-content {
   min-width: 0;
@@ -163,21 +163,21 @@
     gap: 5px;
   }
   .tutorial-workbook nav button {
-    font-size: 10px;
+    font-size: 13px;
     padding: 9px 6px;
   }
   .lesson-content h4 {
     font-size: 20px;
   }
   .lesson-content > p {
-    font-size: 12px;
+    font-size: 14px;
   }
   .lesson-practice {
     margin: 20px 0;
   }
 }
 .tutorial-course-heading > span {
-  font-size: 12px;
+  font-size: 14px;
   color: #8da378;
 }
 .lesson-complete {
@@ -194,7 +194,7 @@
 }
 @media (max-width: 600px) {
   .tutorial-badge {
-    font-size: 8px;
+    font-size: 13px;
     padding: 4px 5px !important;
   }
 }

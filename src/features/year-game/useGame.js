@@ -33,6 +33,7 @@ async function withSaveLock(saveKey, fn) {
     );
   return fn();
 }
+const IGNORED_INPUT = new Set(['TASK_GAME_ACTION', 'MORNING_STUDY_ONLY', 'SLOT_INVALID']);
 export default function useGame({
   serverMode = SERVER_MODE,
   readAuth = getFirebaseAuth,
@@ -126,7 +127,7 @@ export default function useGame({
         fromRevision: source.revision,
         toRevision: next.revision,
         week: next.week,
-        ...(['plan', 'preset', 'copy_day'].includes(command.type)
+        ...(['plan', 'plan_week', 'preset', 'copy_day'].includes(command.type)
           ? { scheduleChanges: scheduleChanges(source, next) }
           : {}),
         before: {
@@ -176,6 +177,8 @@ export default function useGame({
         week: source.week,
         trace: error.trace,
       });
+      // A press on the wrong card or cell is part of play, not a failure: ignore it quietly.
+      if (IGNORED_INPUT.has(code)) return false;
       notify(
         error instanceof GameError
           ? `${error.message}${error.trace ? ` (요청 ID: ${error.trace})` : ''}`

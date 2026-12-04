@@ -11,7 +11,7 @@
 }
 .record-summary span,
 .route-comparison article > span {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--sasa-muted);
 }
 .school-record-panel {
@@ -29,15 +29,15 @@
 }
 .recommendation-panel h3 {
   margin-top: 0;
-  font-size: 14px;
+  font-size: 15px;
 }
 .recommendation-panel p {
-  font-size: 12px;
+  font-size: 14px;
 }
 .school-record-panel summary,
 .route-comparison summary {
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
 }
 .record-scores {
   display: grid;
@@ -51,14 +51,14 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 11px;
+  font-size: 14px;
 }
 .school-record-panel table,
 .route-comparison table {
   border-collapse: collapse;
   width: 100%;
   margin-top: 10px;
-  font-size: 11px;
+  font-size: 14px;
 }
 .school-record-panel td,
 .school-record-panel th,
@@ -95,13 +95,13 @@
   border-radius: var(--sasa-radius);
 }
 .route-comparison h3 {
-  font-size: 14px;
+  font-size: 15px;
   margin: 0 0 7px;
 }
 .route-comparison p,
 .school-record-panel p,
 .submission-state {
-  font-size: 12px;
+  font-size: 14px;
 }
 .route-comparison details {
   margin-top: 12px;
@@ -141,19 +141,19 @@
 }
 .classmate-list b,
 .classmate-results b {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--sasa-ink);
 }
 .classmate-list small,
 .classmate-results small {
   font-weight: 400;
   color: var(--sasa-muted);
-  font-size: 10px;
+  font-size: 13px;
 }
 .classmate-list p,
 .classmate-results p {
   margin: 3px 0 0;
-  font-size: 11px;
+  font-size: 14px;
   color: #6f7a77;
 }
 .classmate-results li {
@@ -164,7 +164,7 @@
   grid-column: 1 / -1;
 }
 .classmate-results span {
-  font-size: 10px;
+  font-size: 13px;
   padding: 2px 7px;
   border-radius: 10px;
   align-self: start;
@@ -181,7 +181,7 @@
   width: 100%;
   border-collapse: collapse;
   margin-bottom: 14px;
-  font-size: 11px;
+  font-size: 14px;
 }
 .application-board th {
   text-align: left;

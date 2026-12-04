@@ -1,0 +1,348 @@
+/* First-week coach, event lead-in lines and the sticky result button (integrated_1201 features on the claude design). */
+.coach-note {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  background: #fff3cd;
+  border: 3px solid #d39a1f;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px #233e6333;
+  font-size: 19px;
+  font-weight: 600;
+  color: #3d2a05;
+  /* Above the spotlight dimming so the instruction stays readable. */
+  position: relative;
+  z-index: 40;
+}
+.coach-note.lobby {
+  position: absolute;
+  top: 18px;
+  left: 310px;
+  right: 250px;
+  margin: 0;
+}
+.coach-note b {
+  white-space: nowrap;
+  font-size: 15px;
+  color: #fff;
+  background: #c4800f;
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+.coach-note span {
+  flex: 1;
+}
+.coach-note .coach-progress {
+  font-style: normal;
+  font-weight: 800;
+  color: #b8600a;
+}
+.coach-note button {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 4px 12px;
+  background: #fff;
+  font-size: 15px;
+}
+/* Spotlight: dims everything else, rings the target in gold and points at it. */
+.coach-target {
+  position: relative;
+  z-index: 30;
+  outline: 5px solid #ffd23f !important;
+  outline-offset: 4px;
+  box-shadow:
+    0 0 0 9px #ff9d00,
+    0 0 0 9999px #030c23a6 !important;
+  animation: coach-pulse 1s ease-in-out infinite;
+}
+.coach-target::after {
+  content: '▲ 여기!';
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 16px);
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  white-space: nowrap;
+  font-size: 18px;
+  font-weight: 800;
+  color: #3d2600;
+  background: #ffd23f;
+  border: 3px solid #8a5d00;
+  border-radius: 999px;
+  box-shadow: 0 3px 0 #8a5d00;
+  pointer-events: none;
+  animation: coach-bounce 0.8s ease-in-out infinite;
+}
+@keyframes coach-pulse {
+  50% {
+    outline-color: #fff2b3;
+    outline-offset: 8px;
+  }
+}
+@keyframes coach-bounce {
+  50% {
+    transform: translate(-50%, -6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coach-target,
+  .coach-target::after {
+    animation: none;
+  }
+}
+/* ---------- Event lead-in line ---------- */
+.event-stage .event-intro {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  padding: 4px 4px 24px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+.event-stage .event-intro:hover:not(:disabled) {
+  background: transparent;
+}
+.event-stage .event-intro p {
+  margin: 14px 0 0;
+  font-size: 23px;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.year-app .sticky-confirm {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: 12px;
+}
+/* Test scores of the week, shown as cards in the week result. */
+.exam-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+.exam-card {
+  display: grid;
+  justify-items: center;
+  min-width: 130px;
+  padding: 8px 14px;
+  background: #fff;
+  border: 3px solid #4a7fd4;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 #2d5aa0;
+}
+.exam-card small {
+  font-size: 14px;
+  font-weight: 700;
+  color: #3e5a85;
+}
+.exam-card b {
+  font-size: 26px;
+  color: #1d2b45;
+}
+.exam-card.great {
+  border-color: #2f9a5a;
+  box-shadow: 0 3px 0 #1d6b3b;
+}
+.exam-card.low {
+  border-color: #d9443a;
+  box-shadow: 0 3px 0 #8d2019;
+}
+.story-more {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  color: #2456ac;
+  font-size: 16px;
+  animation: story-more-bob 1s ease-in-out infinite;
+}
+@keyframes story-more-bob {
+  50% {
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-more {
+    animation: none;
+  }
+}
+
+/* ---------- Week replay (raising-sim style) ---------- */
+.year-app .activity-replay {
+  display: block;
+  padding: 0;
+  margin: 0 0 14px;
+  background: none;
+  border: 0;
+}
+.year-app .replay-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 18px;
+  align-items: center;
+  padding: 14px 18px;
+  background: linear-gradient(180deg, #ffffff, #eef4ff);
+  border: 3px solid #123b85;
+  border-radius: 16px;
+  box-shadow: 0 4px 0 #0c2a63;
+  animation: chip-in 0.25s ease-out;
+}
+.year-app .replay-figure {
+  position: relative;
+  height: 150px;
+  display: grid;
+  place-items: end center;
+  background: radial-gradient(circle at 50% 70%, #dbe8ff 0 55%, transparent 56%);
+}
+.year-app .replay-figure img {
+  height: 140px;
+  object-fit: contain;
+}
+.year-app .replay-icon {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: #fff;
+  background: #1f5fc8;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 3px 0 #0c2a63;
+}
+.year-app .replay-when {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1f5fc8;
+}
+.year-app .replay-body h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 6px;
+  font-size: 28px;
+  color: #10284a;
+}
+.year-app .replay-stamp {
+  font-size: 17px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  color: #fff;
+  background: #2e9b57;
+  transform: rotate(-4deg);
+}
+.year-app .replay-stamp.failure {
+  background: #d4473d;
+}
+.year-app .replay-stamp.rest {
+  background: #6c84a8;
+}
+.year-app .replay-note {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: #3e5a85;
+}
+.year-app .replay-deltas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.year-app .replay-delta {
+  padding: 4px 12px;
+  font-size: 19px;
+  font-weight: 800;
+  background: #fff;
+  border: 2px solid #b9cdee;
+  border-radius: 999px;
+  color: #10284a;
+}
+.year-app .replay-delta .delta.good {
+  color: #2e9b57;
+}
+.year-app .replay-delta .delta.bad {
+  color: #d4473d;
+}
+.year-app .replay-delta.neutral {
+  color: #6c84a8;
+}
+.year-app .replay-skip {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  min-height: 0;
+  padding: 4px 12px;
+  font-size: 14px;
+  background: #fff;
+  border: 2px solid #b9cdee;
+}
+.year-app .replay-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(26px, 1fr));
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.year-app .replay-strip button {
+  width: 100%;
+  min-height: 0;
+  height: 26px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: #8ea2c2;
+  background: #e8eef8;
+  border: 0;
+  border-radius: 6px;
+}
+.year-app .replay-strip .past button {
+  color: #fff;
+  background: #6f95d6;
+}
+.year-app .replay-strip .past.failure button {
+  background: #d98a84;
+}
+.year-app .replay-strip .now button {
+  color: #0c2a63;
+  background: #ffc83d;
+  outline: 2px solid #b8800a;
+}
+.year-app .run-alert {
+  padding: 14px 18px;
+  margin-bottom: 12px;
+  background: #fff6d8;
+  border: 3px solid #b8800a;
+  border-radius: 14px;
+}
+.year-app .run-alert small {
+  color: #8a5d00;
+  font-weight: 700;
+}
+.year-app .run-alert h3 {
+  margin: 2px 0 4px;
+  font-size: 22px;
+  color: #10284a;
+}
+.year-app .run-alert p {
+  margin: 0;
+}

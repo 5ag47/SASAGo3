@@ -188,10 +188,13 @@ test('calendar and week resolution share assessment dates', () => {
   assert.equal(nextAssessments(5)[0].week, 6);
   assert.deepEqual(nextAssessments(41), []);
 });
-test('all six endings are reachable with their stated conditions', () => {
-  for (const ending of Object.keys(ENDINGS)) {
+test('every selectable ending is reachable; 휴학 was removed and is rejected', () => {
+  const leave = fresh();
+  leave.week = 3;
+  assert.throws(() => transition(leave, { type: 'ending', ending: 'leave' }));
+  for (const ending of Object.keys(ENDINGS).filter((id) => id !== 'leave')) {
     const state = fresh();
-    state.week = ending === 'leave' ? 3 : 41;
+    state.week = 41;
     state.stats.science = 70;
     state.stats.reputation = 60;
     state.awards = 1;

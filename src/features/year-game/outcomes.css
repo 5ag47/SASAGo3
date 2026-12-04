@@ -1,0 +1,221 @@
+.outcomes {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  color: var(--ink);
+}
+.outcome-hero {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  align-items: center;
+  gap: 22px;
+  padding: 18px 24px;
+  border-radius: 20px;
+  background: var(--paper-2);
+}
+.outcome-hero img {
+  height: 190px;
+  object-fit: contain;
+}
+.outcome-thanks {
+  margin: 0 0 10px !important;
+  font-weight: 800;
+  font-size: 26px !important;
+  color: var(--navy-deep);
+}
+.outcome-open {
+  font-size: 22px !important;
+  padding: 14px 28px !important;
+  background: var(--honey) !important;
+  color: var(--ink) !important;
+}
+.outcome-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  animation: outcome-stamp 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.outcome-result b {
+  font-weight: 800;
+  font-size: 44px;
+  color: var(--ink);
+}
+.outcome-result span {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.outcome-result em {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 22px;
+  padding: 4px 14px;
+  border: 3px solid currentColor;
+  border-radius: 10px;
+  transform: rotate(-6deg);
+}
+.outcome-result.pass em {
+  color: #c23a2c;
+}
+.outcome-result.retry em {
+  color: var(--navy);
+}
+@keyframes outcome-stamp {
+  from {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+.outcome-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.outcome-card {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #fff;
+  border: 2px solid #e2d6bf;
+}
+.outcome-card h3 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  color: var(--navy-deep);
+}
+.outcome-card h3:not(:first-child) {
+  margin-top: 18px;
+}
+.outcome-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.outcome-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 0;
+  border-bottom: 2px dashed #eee3cf;
+}
+.outcome-list li:last-child {
+  border-bottom: 0;
+}
+.outcome-list span {
+  display: flex;
+  flex-direction: column;
+}
+.outcome-list b {
+  font-size: 18px;
+}
+.outcome-list small {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.outcome-list i {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 15px;
+  padding: 3px 10px;
+  border-radius: 8px;
+}
+.outcome-list i.pass {
+  color: var(--good);
+  background: var(--good-bg);
+}
+.outcome-list i.fail {
+  color: var(--bad);
+  background: var(--bad-bg);
+}
+.outcome-list .why {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.outcome-exam {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0 0 !important;
+  font-size: 16px !important;
+}
+.outcome-empty {
+  color: var(--ink-2);
+}
+.outcome-life {
+  display: flex;
+  flex-direction: column;
+  margin: 0 !important;
+}
+.outcome-life b {
+  font-weight: 800;
+  font-size: 28px;
+}
+.outcome-life span {
+  color: var(--ink-2);
+  font-size: 16px;
+}
+.outcome-gpa {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+}
+.outcome-gpa div {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--paper-2);
+  text-align: center;
+}
+.outcome-gpa dt {
+  font-size: 14px;
+  color: var(--ink-2);
+  font-weight: 700;
+}
+.outcome-gpa dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.outcome-stats {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.outcome-stats div {
+  display: grid;
+  grid-template-columns: 64px 1fr 34px;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.outcome-stats i {
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  background: #efe7d6;
+  overflow: hidden;
+}
+.outcome-stats u {
+  display: block;
+  height: 100%;
+}
+.outcome-stats b {
+  text-align: right;
+}
+.outcome-next h3 {
+  margin: 0 0 10px;
+  font-size: 20px;
+}
+.outcome-next > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (max-width: 860px) {
+  .outcome-grid {
+    grid-template-columns: 1fr;
+  }
+}

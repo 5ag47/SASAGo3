@@ -1,7 +1,7 @@
 import ActivityReplay from './ActivityReplay.jsx';
 import { useEffect, useState } from 'react';
 import { ArrowRight, Check, ChevronDown, Clock, Sparkles } from 'lucide-react';
-import { courses, DAYS, events, period, STATS } from '../../domain/catalog.js';
+import { courses, DAYS, events, STATS } from '../../domain/catalog.js';
 import { Delta, Empty, activityName, SESSIONS, PUBLIC_STATS } from './ui.jsx';
 import './academic.css';
 import { StoryLibrary } from './StoryPanel.jsx';
@@ -13,44 +13,45 @@ export function WeekResult({ entry, exams = [], character, onContinue, onRead, c
     onRead?.();
   }, [entry.week, onRead]);
   const number = (value) => (Number.isFinite(value) ? Math.round(value * 10) / 10 : '—');
-  // Key lines first: completed work, tests and results; routine lines stay in the log.
-  const key = entry.messages.filter((text) => /완료|테스트|합격|결과|마감|피로|번아웃/.test(text));
-  // The stat that improved the most this week gets a star (stress counts when it drops).
-  const gains = Object.entries(entry.delta)
-    .filter(([k]) => PUBLIC_STATS.includes(k))
-    .map(([k, v]) => [k, k === 'stress' ? -v : v]);
-  const best = gains.reduce((top, item) => (item[1] > (top?.[1] ?? 0) ? item : top), null)?.[0];
   return (
     <>
-      <div className="result-banner">
-        <small>{entry.label}</small>
-        <b>이번 주 결과</b>
-      </div>
-      <div className="stat-chips" role="list" aria-label="이번 주 능력치 변화">
-        {Object.entries(entry.delta)
-          .filter(([key]) => PUBLIC_STATS.includes(key))
-          .map(([key, value]) => (
-            <div className={`stat-chip ${key === best ? 'best' : ''}`} role="listitem" key={key}>
-              <span>
-                {key === best && '★ '}
-                {STATS[key].name}
-              </span>
-              <b>
-                <Delta value={value} stat={key} />
-              </b>
-              <small>
-                {number(entry.beforeStats?.[key])} → {number(entry.afterStats?.[key])}
-              </small>
-            </div>
-          ))}
-        <div className="stat-chip money" role="listitem">
-          <span>용돈</span>
-          <b>
-            {entry.moneyDelta > 0 ? '+' : ''}
-            {entry.moneyDelta.toLocaleString()}
-          </b>
-          <small>원</small>
-        </div>
+      <span className="event-kicker">{entry.label}</span>
+      <ActivityReplay
+        character={character}
+        actions={[...entry.actions, ...(entry.nightActions ?? [])].sort(
+          (a, b) => a.index - b.index,
+        )}
+      />
+      <table className="stat-change-table">
+        <thead>
+          <tr>
+            <th>능력치</th>
+            <th>이전 → 이후</th>
+            <th>변화</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Object.entries(entry.delta)
+            .filter(([key]) => PUBLIC_STATS.includes(key))
+            .map(([key, value]) => (
+              <tr key={key}>
+                <td>{STATS[key].name}</td>
+                <td>
+                  {number(entry.beforeStats?.[key])} → {number(entry.afterStats?.[key])}
+                </td>
+                <td>
+                  <Delta value={value} stat={key} />
+                </td>
+              </tr>
+            ))}
+        </tbody>
+      </table>
+      <div className="result-money">
+        용돈 변화{' '}
+        <b>
+          {entry.moneyDelta > 0 ? '+' : ''}
+          {entry.moneyDelta.toLocaleString()}원
+        </b>
       </div>
       {exams.length > 0 && (
         <div className="exam-cards" aria-label="이번 주 시험">
@@ -67,31 +68,18 @@ export function WeekResult({ entry, exams = [], character, onContinue, onRead, c
           ))}
         </div>
       )}
-      {key.length > 0 && (
-        <div className="result-messages">
-          {key.slice(0, 4).map((text, i) => (
-            <p key={i}>
-              <span>{text.startsWith('완료') ? <Check size={14} /> : <Clock size={13} />}</span>
-              {publicText(text)}
-            </p>
-          ))}
-        </div>
-      )}
-      <details className="action-log">
-        <summary>
-          자세한 기록 보기 <ChevronDown size={14} />
-        </summary>
+      <div className="result-messages">
         {entry.messages.map((text, i) => (
-          <p key={`m${i}`} className="log-message">
+          <p key={i}>
+            <span>{text.startsWith('완료') ? <Check size={14} /> : <Clock size={13} />}</span>
             {publicText(text)}
           </p>
         ))}
-        <ActivityReplay
-          character={character}
-          actions={[...entry.actions, ...(entry.nightActions ?? [])].sort(
-            (a, b) => a.index - b.index,
-          )}
-        />
+      </div>
+      <details className="action-log">
+        <summary>
+          21칸 활동 기록 <ChevronDown size={14} />
+        </summary>
         {entry.actions.map((a) => (
           <div key={a.index}>
             <small>
@@ -148,9 +136,6 @@ export function RecordsPanel({ state, onRead, onStory }) {
       ) : (
         <>
           <StoryLibrary state={state} onOpen={onStory} />
-          <p className="dialog-lead">
-            내가 보낸 {state.history.length}주의 기록. 한 주를 눌러 활동별 결과와 이유를 확인하세요.
-          </p>
           <div className="records-list">
             {[...state.history.entries()].reverse().map(([position, h]) => (
               <button key={position} onClick={() => setSelected(position)}>
@@ -186,17 +171,10 @@ export function NoticesPanel({ state, onReview, onTask, onStory }) {
     <div className="notices-list">
       {notices.length
         ? notices.map((n) => (
-            <article key={n.id} className={`kind-${n.kind ?? 'info'}`}>
-              <small>
-                {period(n.week).label} ·{' '}
-                {n.kind === 'choice'
-                  ? '선택 이벤트'
-                  : n.kind === 'event'
-                    ? '결과'
-                    : n.kind === 'rumor'
-                      ? '소문'
-                      : '안내'}
-              </small>
+            <article key={n.id} className={`notice-${n.kind ?? 'info'}`}>
+              <span className="notice-kind">
+                {{ choice: '선택', event: '결과', rumor: '소문' }[n.kind] ?? '안내'}
+              </span>
               <h3>{n.title}</h3>
               <p>{publicText(n.text)}</p>
               {n.chapter && onStory && (
