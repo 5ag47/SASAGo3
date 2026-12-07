@@ -48,18 +48,24 @@ function slipAndInterview(state, option) {
   return state;
 }
 
-test('exhibition: the prologue is one winter week, then March', () => {
-  assert.equal(WINTER_WEEKS, 1);
-  const state = playWeek(createGame(profile(true)), { activity: 'sleep', target: null });
+// The whole winter prologue, as a visitor who rests through it.
+function prologue(state) {
+  for (let w = 0; w < WINTER_WEEKS; w++)
+    state = playWeek(state, { activity: 'sleep', target: null });
+  return state;
+}
+
+test('exhibition: the full winter prologue, then March', () => {
+  const state = prologue(createGame(profile(true)));
   assert.equal(state.week, 1);
+  assert.equal(state.history.length, WINTER_WEEKS);
 });
 
 test('exhibition: a rising math trend passes SNU after the interview mini-game', () => {
-  let state = createGame(profile(true));
+  let state = prologue(createGame(profile(true)));
   const math = studyCourses(state).find(
     (id) => courses[id].ability === 'math' && !courses[id].gradeOnly,
   );
-  state = playWeek(state, { activity: 'study', target: math });
   state = playWeek(state, { activity: 'study', target: math });
   const trend = academicTrend(state);
   assert.ok(trend.perWeek > 0);
@@ -71,8 +77,7 @@ test('exhibition: a rising math trend passes SNU after the interview mini-game',
 });
 
 test('exhibition: a flat or falling trend is not accepted even with a great interview', () => {
-  let state = createGame(profile(true));
-  state = playWeek(state, { activity: 'game', target: null });
+  let state = prologue(createGame(profile(true)));
   state = playWeek(state, { activity: 'game', target: null });
   assert.ok(academicTrend(state).perWeek <= 0);
   state = slipAndInterview(state, 'aim_perfect');
@@ -82,9 +87,8 @@ test('exhibition: a flat or falling trend is not accepted even with a great inte
 });
 
 test('exhibition: March skips the study recruit and plays the fun school events', () => {
-  let state = createGame(profile(true));
+  let state = prologue(createGame(profile(true)));
   assert.ok(!state.pending.includes('winter_study'));
-  state = playWeek(state, { activity: 'sleep', target: null });
   assert.equal(state.week, 1);
   assert.ok(!state.pending.includes('academy_offer'));
   assert.equal(timeSlipStage(state), null);
@@ -96,15 +100,14 @@ test('exhibition: March skips the study recruit and plays the fun school events'
 });
 
 test('time slip is only for the exhibition build', () => {
-  let state = playWeek(createGame(profile(false)), { activity: 'sleep', target: null });
+  let state = prologue(createGame(profile(false)));
   state = playWeek(state, { activity: 'sleep', target: null });
   assert.equal(timeSlipStage(state), null);
   assert.throws(() => transition(state, { type: 'time_slip' }), /타임슬립/);
 });
 
 test('선대 is grade-only: studying it raises the course, not 수학 능력', () => {
-  let state = createGame(profile(false));
-  state = playWeek(state, { activity: 'sleep', target: null });
+  let state = prologue(createGame(profile(false)));
   const before = state.stats.math,
     mastery = state.courseMastery.linear_algebra;
   state = playWeek(state, { activity: 'study', target: 'linear_algebra' });

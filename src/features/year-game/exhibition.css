@@ -1,47 +1,4 @@
 /* 전시 모드 (?exhibition=1) booth screens. */
-.ex-steps {
-  display: flex;
-  flex: none;
-  gap: 4px;
-  margin: 0 auto;
-  padding: 0;
-  list-style: none;
-}
-.ex-steps li {
-  display: flex;
-  flex: none;
-  white-space: nowrap;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px 4px 4px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #8a8a99;
-  background: #ffffffb0;
-  border-radius: 999px;
-}
-.ex-steps li i {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  font-style: normal;
-  color: #fff;
-  background: #c4c4d0;
-  border-radius: 50%;
-}
-.ex-steps li.done i {
-  background: #4caf6a;
-}
-.ex-steps li.now {
-  color: #3b2a7a;
-  background: #fff;
-  box-shadow: 0 0 0 2px #7b4bd6;
-}
-.ex-steps li.now i {
-  background: #7b4bd6;
-}
-
 .ex-cards-overlay,
 .ex-souvenir-overlay,
 .ex-idle,
@@ -349,9 +306,4 @@ html .setup-card p.exhibition-mode-label {
   color: #fff;
   background: #7b4bd6;
   border-radius: 999px;
-}
-@media (max-width: 1100px) {
-  .ex-steps li:not(.now) span {
-    display: none;
-  }
 }

@@ -55,7 +55,7 @@ test('the Sunday weekly test shows score and rank, and rewards a week of math st
   assert.equal(rested.flags.weekly_test_pass, false);
 });
 
-test('the winter prologue is one week, then school starts in March', () => {
+test('winter break plays several weeks with their own chapters before school starts', () => {
   let state = createGame(profile);
   const titles = [];
   for (let w = 0; w < WINTER_WEEKS; w++) {
@@ -65,8 +65,9 @@ test('the winter prologue is one week, then school starts in March', () => {
   }
   assert.equal(state.week, 1);
   assert.equal(state.history.length, WINTER_WEEKS);
-  assert.ok(state.history[0].label.startsWith('겨울방학 · '));
-  assert.deepEqual(titles, ['겨울방학의 시작']);
+  assert.equal(WINTER_WEEKS, 4);
+  assert.ok(state.history[0].label.startsWith('겨울방학 · 1월'));
+  assert.deepEqual(titles, ['겨울방학의 시작', '방학 숙제', '멍한 오후', '방학의 끝']);
   assert.deepEqual(
     currentChapters(state).map((c) => c.title),
     ['개학'],

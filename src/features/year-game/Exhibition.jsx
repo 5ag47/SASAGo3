@@ -8,27 +8,6 @@ import './exhibition.css';
 // 전시 모드 (?exhibition=1) only: the booth flow around the normal game screens.
 // Every result here comes from the engine; these components only show it and send commands.
 
-const STEPS = ['프롤로그', '3월', '면접', '발표', '엔딩'];
-export function exhibitionStep(state) {
-  if (state.ending) return 4;
-  if (state.week > 40) return 3;
-  if (state.week >= 35) return 2;
-  return state.week >= 1 ? 1 : 0;
-}
-export function ExhibitionSteps({ state }) {
-  const current = exhibitionStep(state);
-  return (
-    <ol className="ex-steps" aria-label="체험 진행">
-      {STEPS.map((label, i) => (
-        <li key={label} className={i < current ? 'done' : i === current ? 'now' : ''}>
-          <i aria-hidden="true">{i < current ? '✓' : i + 1}</i>
-          <span>{label}</span>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
 // The March week as three big cards; each fills the timetable with an engine preset.
 const CARDS = [
   { preset: 'math', icon: '📚', title: '열공', text: '수학세미나 위주로 빡빡하게' },

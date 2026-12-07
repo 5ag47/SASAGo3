@@ -36,13 +36,7 @@ import Planner from './Planner.jsx';
 import SettingsPanel from './SettingsPanel.jsx';
 import EventScene, { AftermathScene } from './EventScene.jsx';
 import { GamePanel, panelDefinition, NAV } from './panels/index.jsx';
-import {
-  ExhibitionSteps,
-  IdleReset,
-  ResultReveal,
-  SouvenirCard,
-  WeekCards,
-} from './Exhibition.jsx';
+import { IdleReset, ResultReveal, SouvenirCard, WeekCards } from './Exhibition.jsx';
 
 export default function YearGame() {
   const game = useGame();
@@ -341,8 +335,7 @@ export default function YearGame() {
                 {gameDate} {DAYS[gameDay]}
               </b>
               {game.developer && <em>TEST · {developerTime(state).slice(11)}</em>}
-              {booth && <ExhibitionSteps state={state} />}
-              {!booth && !state.ending && state.week <= 40 && (
+              {!state.ending && state.week <= 40 && (
                 <span className="goal-chip" title="목표">
                   <em>{goal.label}</em>
                   {goal.have ? goal.have.toFixed(2) : '—'}
