@@ -6,8 +6,11 @@ import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
 import { createApi } from './api.js';
 import { createFirebaseVerifier } from './firebase-auth.js';
+import { createSupabaseVerifier } from './supabase-auth.js';
 import { SqliteStore } from './sqlite-store.js';
 import { securityHeaders, contentSecurityPolicy } from './security.js';
+import { supabasePublicSettings } from '../src/platform/supabase-config.js';
+import { authProvider } from '../tools/auth-env.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const port = Number(process.env.API_PORT ?? 4174);
@@ -15,21 +18,27 @@ const host = process.env.HOST ?? '127.0.0.1';
 const origin = process.env.PUBLIC_ORIGIN ?? 'http://localhost:5173';
 const projectId = process.env.FIREBASE_PROJECT_ID ?? process.env.VITE_FIREBASE_PROJECT_ID;
 const apiKey = process.env.FIREBASE_API_KEY ?? process.env.VITE_FIREBASE_API_KEY;
-if (!projectId || !apiKey) {
-  console.error(
-    'Google 로그인 설정이 필요합니다. docs/firebase-setup.md와 .env.example을 확인하세요.',
-  );
-  process.exit(1);
-}
+const provider =
+  process.env.VITE_AUTH_PROVIDER ??
+  authProvider((key) => Boolean(process.env[key])) ??
+  (projectId &&
+  apiKey &&
+  !process.env.VITE_SUPABASE_URL &&
+  !process.env.VITE_SUPABASE_PUBLISHABLE_KEY
+    ? 'firebase'
+    : null);
+if (!['firebase', 'supabase'].includes(provider))
+  throw new Error('Google 로그인 설정이 필요합니다. docs/supabase-vercel.md를 확인하세요.');
+const supabase = provider === 'supabase' ? supabasePublicSettings(process.env) : null;
 const production = process.env.NODE_ENV === 'production';
 if (production && (!origin.startsWith('https://') || !process.env.PLAYER_ID_SECRET))
   throw new Error('Production requires HTTPS PUBLIC_ORIGIN and PLAYER_ID_SECRET.');
-if (
-  production &&
-  (!existsSync(resolve(root, 'dist/build-mode.json')) ||
-    JSON.parse(readFileSync(resolve(root, 'dist/build-mode.json'), 'utf8')).mode !== 'server')
-)
-  throw new Error('Run npm run build:secure before production startup.');
+if (production) {
+  const marker = resolve(root, 'dist/build-mode.json');
+  const build = existsSync(marker) ? JSON.parse(readFileSync(marker, 'utf8')) : null;
+  if (build?.mode !== 'server' || (build.authProvider ?? 'firebase') !== provider)
+    throw new Error('Run npm run build:secure with the matching auth provider before startup.');
+}
 if (!production && !['127.0.0.1', 'localhost', '::1'].includes(host))
   throw new Error('Development API must bind to loopback.');
 mkdirSync(resolve(root, '.local'), { recursive: true });
@@ -40,10 +49,13 @@ if (!secret) {
     writeFileSync(secretFile, randomBytes(32).toString('hex'), { mode: 0o600 });
   secret = readFileSync(secretFile, 'utf8').trim();
 }
-const store = new SqliteStore(process.env.GAME_DB_PATH ?? resolve(root, '.local', 'game.sqlite'));
+const sqliteName = supabase ? 'game-supabase.sqlite' : 'game.sqlite';
+const store = new SqliteStore(process.env.GAME_DB_PATH ?? resolve(root, '.local', sqliteName));
 const api = createApi({
   store,
-  authenticate: createFirebaseVerifier({ projectId, apiKey }),
+  authenticate: supabase
+    ? createSupabaseVerifier(supabase)
+    : createFirebaseVerifier({ projectId, apiKey }),
   secret,
   origin,
 });
@@ -104,7 +116,7 @@ const server = createServer(async (req, res) => {
     res.writeHead(200, {
       ...securityHeaders,
       'Content-Type': types[extname(path)] ?? 'application/octet-stream',
-      'Content-Security-Policy': contentSecurityPolicy(),
+      'Content-Security-Policy': contentSecurityPolicy(supabase?.url),
       ...(production ? { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } : {}),
     });
     res.end(req.method === 'HEAD' ? '' : readFileSync(path));

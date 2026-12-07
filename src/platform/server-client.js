@@ -1,9 +1,9 @@
-import { idToken } from './auth.js';
+import { accessToken } from './auth.js';
 import { createApiTransport } from './api-transport.js';
 import { record } from './diagnostics.js';
 import { applyServerUpdate } from './server-updates.js';
 export const SERVER_MODE = import.meta.env?.VITE_SERVER_MODE === 'true';
-const transport = createApiTransport({ getToken: idToken, onTrace: record });
+const transport = createApiTransport({ getToken: accessToken, onTrace: record });
 const request = transport.request;
 export const clearServerSession = transport.clear;
 export async function serverLoad() {

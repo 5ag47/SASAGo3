@@ -17,7 +17,7 @@ import {
   serverReset,
   clearServerSession,
 } from '../../platform/server-client.js';
-import { getFirebaseAuth, loginGoogle, logoutGoogle } from '../../platform/auth.js';
+import { readGoogleAuth, loginGoogle, logoutGoogle } from '../../platform/auth.js';
 import { withDeadline } from '../../platform/deadline.js';
 import {
   minigameSummary,
@@ -36,7 +36,7 @@ async function withSaveLock(saveKey, fn) {
 const IGNORED_INPUT = new Set(['TASK_GAME_ACTION', 'MORNING_STUDY_ONLY', 'SLOT_INVALID']);
 export default function useGame({
   serverMode = SERVER_MODE,
-  readAuth = getFirebaseAuth,
+  readAuth = readGoogleAuth,
   readServer = serverLoad,
   bootTimeoutMs = 15000,
 } = {}) {
@@ -226,6 +226,7 @@ export default function useGame({
     setBusy(true);
     try {
       const result = await loginGoogle();
+      if (result.redirecting) return;
       const next = await readServer();
       setUser(result.user.uid);
       current.current = next;

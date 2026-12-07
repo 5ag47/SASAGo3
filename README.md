@@ -17,7 +17,7 @@
 **Windows: 더블클릭**
 
 - `SASAGo3 실행.cmd` — 로그인 없이 바로 시작합니다. 기록은 이 브라우저에만 저장됩니다.
-- `SASAGo3 실행 (Google 로그인).cmd` — 공개 버전과 같은 Google 로그인·서버 계산 모드입니다. `.env.local`에 Firebase 설정이 없으면 로그인 없는 모드로 대신 실행합니다.
+- `SASAGo3 실행 (Google 로그인).cmd` — Google 로그인과 서버 계산을 사용합니다. `.env.local`에 로그인 설정이 없으면 로그인 없는 모드로 대신 실행합니다.
 
 **macOS·Linux 또는 터미널**
 
@@ -33,7 +33,7 @@ npm run play:login    # Google 로그인
 - 같은 모드의 게임이 이미 켜져 있으면 새로 띄우지 않고 그 주소를 엽니다.
 - 준비가 끝나면 브라우저를 엽니다. 끌 때는 실행 창에서 `Ctrl+C`를 누릅니다.
 
-로그인 없는 모드(`127.0.0.1`)와 로그인 모드(`localhost`)는 서로 다른 주소라 저장도 따로입니다. 기존 개발 명령 `npm run dev`, `npm run dev:secure`도 그대로 쓸 수 있습니다. Firebase 설정을 처음 만드는 경우 [단계별 안내](docs/firebase-setup.md)를 보세요.
+로그인 없는 모드(`127.0.0.1`)와 로그인 모드(`localhost`)는 서로 다른 주소라 저장도 따로입니다. 개발 명령은 `npm run dev`, `npm run dev:secure`입니다. 새 Google 로그인 설정은 [Supabase·Vercel 설정](docs/supabase-vercel.md)을 보세요.
 
 ## 구현된 게임
 
@@ -74,12 +74,12 @@ npm run play:login    # Google 로그인
 주간 계획은 중요한 선택에서 멈추며, 과제는 시간 배정으로 자동 진행·완료합니다. 작업 시간·비용·마감·보상·성적은 JSON과 엔진이 계산합니다. [날짜별 달력 일정 작성](docs/calendar-authoring.md), [진행·성능 검증](docs/diagnostics/2026-10-28-game-flow.md)을 참고하세요.
 
 - 로컬 모드: `sasago3-year-v1`에 자동 저장, 직전 백업·파일 내보내기/복원, 버전·범위 검증, 탭 충돌 감지
-- 서버 모드: Google Firebase ID 토큰 서명·프로젝트·만료·Google 제공업체·계정 비활성화/폐기 검사, 서버에서만 결과 계산
+- 서버 모드: Supabase Auth로 Google 세션을 검증하고 서버에서 게임 결과를 계산합니다. 기존 Cloudflare 배포는 Firebase Auth를 사용합니다.
 - 서버는 UID·점수·저장 상태를 클라이언트로부터 받아 덮어쓰지 않습니다. 행동 명령·revision·중복 방지 키만 받습니다.
 - 원자적 DB 저장, 요청 중복 방지, 사용자 기록 격리, Origin·CSRF 검사, 본문 크기·요청 빈도 제한
 - 진단 보고서 다운로드 및 요청 ID가 포함된 구조화 서버 로그. 인증 토큰·이메일은 기록하지 않습니다.
 
-공개 서버는 **Cloudflare Workers + D1**에 저장합니다. 로컬 개발 서버 DB는 `.local/game.sqlite`이며 별도 기록입니다. **Firebase는 Google 인증을 담당하며 게임 기록을 Firestore에 저장하지 않습니다.** 브라우저 방문 안내 기록은 계정·게임별로 분리하고 서버 점수와 연결하지 않습니다. 로컬 저장은 직접 수정을 막을 수 없으며 절대적인 보안이나 모든 부정행위 방지를 보장하지 않습니다.
+새 공개 배포 경로는 **Vercel Functions + Supabase Postgres**입니다. 기존 Cloudflare 배포의 저장소는 D1입니다. 로컬 Supabase 로그인은 `.local/game-supabase.sqlite`에 저장하고, 기존 Firebase 로그인은 `.local/game.sqlite`를 사용합니다. 브라우저 방문 안내 기록은 계정·게임별로 분리하고 서버 점수와 연결하지 않습니다.
 
 ## 검증과 빌드
 
@@ -90,9 +90,9 @@ npm run build
 npm audit --audit-level=high
 ```
 
-서버용 배포 빌드는 공개 Firebase 설정을 넣은 `.env.local`을 준비한 뒤 `npm run build:secure`를 사용합니다. 이 빌드는 브라우저 저장으로 자동 우회하지 않습니다.
+Vercel 빌드는 `npm run build:vercel`을 사용합니다. 필요한 환경 변수와 초기 DB 스키마는 [Supabase·Vercel 설정](docs/supabase-vercel.md)을 따릅니다.
 
-공개 서버 갱신은 `npm run cloud:deploy`, 실제 D1 저장 제약 확인은 `npm run smoke:d1`입니다. 저장소 전용 훅은 test_hannah 외 커밋·push와 로컬 비밀 파일 커밋을 막고, `npm run check`에서 데이터·모듈 경계·미선언 변수를 검사합니다. 자세한 운영 범위는 아래 문서를 확인합니다.
+기존 Cloudflare 서버 갱신은 `npm run cloud:deploy`, D1 저장 제약 확인은 `npm run smoke:d1`입니다. 저장소 전용 훅은 `integrated_1201`에서만 커밋·푸시를 허용하고 로컬 비밀 파일의 커밋을 막습니다. `npm run check`에서 데이터·모듈 경계·미선언 변수를 검사합니다.
 
 ## 문서
 
@@ -105,8 +105,9 @@ npm audit --audit-level=high
 - [협업·충돌 대응](docs/collaboration.md)
 - [UI 연구·사례·수용 판단](docs/ui-research.md)
 - [구현 검증 결과와 미검증 범위](docs/validation.md)
-- [Firebase 처음 설정하기](docs/firebase-setup.md)
+- [Supabase·Vercel과 Google 로그인 설정](docs/supabase-vercel.md)
+- [기존 Firebase 설정](docs/firebase-setup.md)
 - [보안 범위](docs/security.md)
-- [외부 배포 준비](docs/deployment.md)
+- [기존 Cloudflare 배포·운영 기록](docs/deployment.md)
 
 기존 React 초안과 Godot 폴더는 보존했습니다. 기존 README는 [초안 기록](docs/legacy-prototype.md)에 보관했습니다. 예전 브라우저 저장 키 `sasago3-save-v1`도 변경하지 않습니다.

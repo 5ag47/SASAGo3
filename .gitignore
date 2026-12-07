@@ -2,10 +2,14 @@ node_modules/
 dist/
 .vite/
 .wrangler/
+.vercel/
+supabase/.temp/
 *.local
 *.log
 .DS_Store
 .env
+.env.local
+.env_old.local
 .env.*
 !.env.example
 .local/

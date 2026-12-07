@@ -7,16 +7,11 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { authProvider } from './auth-env.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const SESSION_FILE = join(root, '.local', 'play-session.json');
 const LOCK_STAMP = join(root, 'node_modules', '.sasago3-lock-hash');
-const FIREBASE_KEYS = [
-  'VITE_FIREBASE_API_KEY',
-  'VITE_FIREBASE_AUTH_DOMAIN',
-  'VITE_FIREBASE_PROJECT_ID',
-  'VITE_FIREBASE_APP_ID',
-];
 const LOCAL_PORTS = [5173, 5174, 5175, 5176, 5177, 5178, 5179, 5180];
 const LOGIN = { url: 'http://localhost:5173/', ports: [5173, 4174] };
 
@@ -41,9 +36,8 @@ export function presentEnvKeys(text) {
   return keys;
 }
 export function loginConfigured(path = join(root, '.env.local')) {
-  if (!existsSync(path)) return false;
-  const keys = presentEnvKeys(readFileSync(path, 'utf8'));
-  return FIREBASE_KEYS.every((key) => keys.has(key));
+  const keys = existsSync(path) ? presentEnvKeys(readFileSync(path, 'utf8')) : new Set();
+  return Boolean(authProvider((key) => Boolean(process.env[key] ?? keys.has(key))));
 }
 
 const lockHash = () =>
@@ -151,8 +145,8 @@ async function main() {
     );
   let mode = args.has('--login') ? 'login' : 'local';
   if (mode === 'login' && !loginConfigured()) {
-    say('.env.local에 Firebase 설정 4개가 없어 로그인 없는 모드로 실행해요.');
-    say('로그인 모드 설정 방법은 docs/firebase-setup.md에 있어요.');
+    say('Google 로그인 설정이 없어 로그인 없는 모드로 실행해요.');
+    say('로그인 모드 설정 방법은 docs/supabase-vercel.md에 있어요.');
     mode = 'local';
   }
 
