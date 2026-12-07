@@ -71,6 +71,33 @@ export function exhibitionPasses(state) {
   // A great interview cannot rescue a body that has already given out.
   return keep > 0 && projected >= BORDER_PROJECTION && score >= BORDER_INTERVIEW;
 }
+// The other schools a visitor can apply to at the 9월 원서 step. They follow the same "이대로
+//하면" projection with lower bars: 카이스트 also weighs the interview (the SNU one stands in for
+// it), 연세대 논술 needs no interview.
+export const EXHIBITION_APPLY_EVENTS = [
+  'story_apply_snu',
+  'story_apply_yonsei',
+  'story_apply_kaist',
+];
+const OTHER_SCHOOLS = {
+  kaist: { projection: 55, interview: 40 },
+  yonsei: { projection: 50, interview: 0 },
+};
+export function exhibitionSchoolPasses(state, school) {
+  if (school === 'snu') return exhibitionPasses(state);
+  const rule = OTHER_SCHOOLS[school];
+  return trendOf(state).projected >= rule.projection && interviewOf(state) >= rule.interview;
+}
+export function exhibitionSchoolReason(state, school) {
+  if (school === 'snu') return exhibitionReason(state);
+  const { projected, condition } = trendOf(state),
+    rule = OTHER_SCHOOLS[school];
+  if (projected >= rule.projection) return '면접 부족';
+  if (condition === 'collapsed') return '공부만 하다 쓰러짐 · 이대로면 1년을 못 버팀';
+  if (condition === 'burnout') return '번아웃 · 이대로면 실력이 더 오르지 않음';
+  if (condition === 'tired') return '피로 누적 · 이대로면 곧 쓰러짐';
+  return `이대로면 11월 수학 ${projected} · 학업 부족`;
+}
 export function exhibitionReason(state) {
   const { projected, condition } = trendOf(state);
   if (projected < PASS_PROJECTION && condition === 'collapsed')

@@ -20,7 +20,10 @@ export function ResultReveal({ state, busy, onEnding }) {
   const [opened, setOpened] = useState(false);
   const outcome = finalOutcome(state);
   const passed = Boolean(outcome.best);
-  const snu = state.admissions.find((a) => a.profile === 'top_interview');
+  // Every school the visitor applied to at the 9월 원서 step, SNU first.
+  const results = ['top_interview', 'kaist_postech', 'yonsei']
+    .map((id) => state.admissions.find((a) => a.profile === id))
+    .filter((a) => a?.applied);
   const trend = state.flags.exhibitionTrend;
   const score = state.flags[`${EXHIBITION_INTERVIEW_EVENT}_score`];
   return (
@@ -37,16 +40,31 @@ export function ResultReveal({ state, busy, onEnding }) {
       {!opened ? (
         <button className="ex-envelope" onClick={() => setOpened(true)}>
           <span className="flap" aria-hidden="true" />
-          <b>서울대학교 입학처</b>
-          <small>{state.name} 님 · 최종 합격자 발표</small>
+          <b>입시 결과 발표</b>
+          <small>
+            {state.name} 님 · 지원한 {results.length}개 학교
+          </small>
           <em>눌러서 열어 보기</em>
         </button>
       ) : (
         <section className="ex-letter">
-          <small>서울대학교 {snu?.department ?? ''}</small>
+          <small>
+            {passed ? `${outcome.school} ${outcome.department ?? ''}` : '2027학년도 수시'}
+          </small>
           <h2>{passed ? '최종 합격을 축하합니다!' : '아쉽지만, 이번에는…'}</h2>
           <div className={`ex-stamp ${passed ? 'pass' : 'fail'}`}>{passed ? '합격' : '불합격'}</div>
           {!passed && <p className="ex-joke">교수님: "자네, 내년에 다시 보세."</p>}
+          <ul className="ex-schools">
+            {results.map((a) => (
+              <li key={a.profile} className={a.accepted ? 'pass' : 'fail'}>
+                <b>
+                  {a.school} {a.department}
+                </b>
+                <span>{a.accepted ? '합격' : '불합격'}</span>
+                {!a.accepted && <small>{a.reason}</small>}
+              </li>
+            ))}
+          </ul>
           <dl className="ex-why">
             {trend && (
               <>
@@ -67,12 +85,6 @@ export function ResultReveal({ state, busy, onEnding }) {
               <>
                 <dt>면접</dt>
                 <dd>{score}점</dd>
-              </>
-            )}
-            {!passed && snu?.reason && (trend?.keep ?? 1) > 0 && (
-              <>
-                <dt>이유</dt>
-                <dd>{snu.reason}</dd>
               </>
             )}
           </dl>

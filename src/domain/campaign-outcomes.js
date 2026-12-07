@@ -2,7 +2,12 @@ import { gpa } from './academic-grades.js';
 import { notice } from './notifications.js';
 import { events } from './catalog.js';
 import { balance } from './balance.js';
-import { exhibitionPasses, exhibitionReason } from './exhibition-rules.js';
+import {
+  exhibitionPasses,
+  exhibitionReason,
+  exhibitionSchoolPasses,
+  exhibitionSchoolReason,
+} from './exhibition-rules.js';
 // 3-1 weighs more than any single earlier term, but five earlier terms still count.
 export function cumulativeGpa(state) {
   const current = gpa(state, 1);
@@ -86,28 +91,38 @@ export function finalCampaignResults(state) {
       'kaist_postech',
       '카이스트',
       apps.kaist,
-      (state.flags.hannah_first_round_kaist ?? grade > 3.6) &&
-        s.hp > 20 &&
-        s.reputation > 45 &&
-        s.math > 55 &&
-        s.science > 35 &&
-        (state.flags.story_interview_kaist_score ?? state.interviewScore) >= 50,
-      !state.flags.hannah_first_round_kaist
-        ? '1차 불합격'
-        : s.math <= 55
-          ? '수학 부족'
-          : s.science <= 35
-            ? '과학 부족'
-            : s.hp <= 20
-              ? '건강 악화'
-              : '면접 부족',
+      state.flags.exhibition
+        ? exhibitionSchoolPasses(state, 'kaist')
+        : (state.flags.hannah_first_round_kaist ?? grade > 3.6) &&
+          s.hp > 20 &&
+          s.reputation > 45 &&
+          s.math > 55 &&
+          s.science > 35 &&
+          (state.flags.story_interview_kaist_score ?? state.interviewScore) >= 50,
+      state.flags.exhibition
+        ? exhibitionSchoolReason(state, 'kaist')
+        : !state.flags.hannah_first_round_kaist
+          ? '1차 불합격'
+          : s.math <= 55
+            ? '수학 부족'
+            : s.science <= 35
+              ? '과학 부족'
+              : s.hp <= 20
+                ? '건강 악화'
+                : '면접 부족',
     ],
     [
       'yonsei',
       '연세대',
       apps.yonsei,
-      s.math > 60 && state.flags.ai_glasses_caught !== true,
-      state.flags.ai_glasses_caught ? '부정행위 적발' : '수학 부족',
+      state.flags.exhibition
+        ? exhibitionSchoolPasses(state, 'yonsei')
+        : s.math > 60 && state.flags.ai_glasses_caught !== true,
+      state.flags.exhibition
+        ? exhibitionSchoolReason(state, 'yonsei')
+        : state.flags.ai_glasses_caught
+          ? '부정행위 적발'
+          : '수학 부족',
     ],
   ];
   for (const [id, school, department, passes, reason] of specifications) {

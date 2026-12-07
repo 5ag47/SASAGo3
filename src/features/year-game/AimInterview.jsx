@@ -5,13 +5,14 @@ import './aim-interview.css';
 // runs along the bar. Stop it at the centre to send the answer straight to the professor's heart.
 // The player's timing picks one of the event's options; the engine scores the interview.
 export const AIM_ROUNDS = 3;
-const HIT = 0.88,
+const HIT = 0.86,
   NEAR = 0.6;
 const verdict = (accuracy) => (accuracy >= HIT ? 'hit' : accuracy >= NEAR ? 'near' : 'miss');
 const LABEL = { hit: '명중!', near: '아깝다!', miss: '빗나감…' };
 export function aimOption(accuracies) {
   const mean = accuracies.reduce((sum, value) => sum + value, 0) / accuracies.length;
-  return mean >= 0.83 ? 'aim_perfect' : mean >= 0.55 ? 'aim_good' : 'aim_miss';
+  // "완벽" needs the average of a hit, so three 아깝다 never add up to a perfect answer.
+  return mean >= HIT ? 'aim_perfect' : mean >= 0.55 ? 'aim_good' : 'aim_miss';
 }
 // One sweep across the bar takes longer with more 수학 능력 (수세 공부가 심층면접을 돕는다).
 // 12-08: a little harder (about 15% faster, slightly tighter marks).

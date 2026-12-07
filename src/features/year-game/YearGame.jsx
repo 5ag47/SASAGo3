@@ -179,7 +179,7 @@ export default function YearGame() {
         { id: 'ending-life', title: '그리고', text: outcome.life.replace(' · ', ' — ') },
       ]
     : [];
-  // 전시용 체험판: jump to the final interview, then to the results.
+  // 전시용 체험판: jump to the 9월 applications, the final interview, then the results.
   const slipStage = game.exhibition ? timeSlipStage(state) : null;
   async function slip() {
     const stage = slipStage;
@@ -234,8 +234,12 @@ export default function YearGame() {
   // The winter practice week is for learning to plan; the study-group recruitment waits
   // until March (it stays answerable from 알림, and its deadline is week 4).
   const deferred = (id) => state.week === 0 && id === 'winter_study';
+  // 전시 모드 9월 원서: the schools come one after another, like one application form.
   const spaced = (id) =>
-    !autoShown[weekKey] || autoShown[weekKey] === id || choiceDeadline(id, state) <= state.week;
+    !autoShown[weekKey] ||
+    autoShown[weekKey] === id ||
+    choiceDeadline(id, state) <= state.week ||
+    (booth && id.startsWith('story_apply_'));
   const firstEvent = state.pending.find((id) => !deferred(id) && spaced(id));
   const newEvent =
     !game.developer &&
@@ -411,7 +415,15 @@ export default function YearGame() {
                   <FastForward size={24} />
                   <span>
                     타임슬립
-                    <small>{slipStage === 'interview' ? '서울대 면접 날로' : '결과 발표로'}</small>
+                    <small>
+                      {
+                        {
+                          applications: '9월 원서 시즌으로',
+                          interview: '서울대 면접 날로',
+                          results: '결과 발표로',
+                        }[slipStage]
+                      }
+                    </small>
                   </span>
                 </button>
               )}

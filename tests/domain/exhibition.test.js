@@ -5,6 +5,7 @@ import { courses, studyCourses } from '../../src/domain/catalog.js';
 import { academicTrend, PASS_PROJECTION } from '../../src/domain/exhibition-rules.js';
 import { timeSlipStage } from '../../src/domain/exhibition.js';
 import { finalOutcome } from '../../src/domain/campaign-outcomes.js';
+import { choiceOptions } from '../../src/domain/choices.js';
 import { WINTER_WEEKS } from '../../src/domain/winter.js';
 import { EVENT_POOL } from '../../src/domain/events.js';
 
@@ -37,7 +38,30 @@ function playWeek(state, slot) {
   state.pending = [];
   return state;
 }
-function slipAndInterview(state, option) {
+// 9월 원서: the first SNU department the visitor may apply to; other schools only if asked.
+function slipAndApply(state, others = {}) {
+  assert.equal(timeSlipStage(state), 'applications');
+  state = transition(state, { type: 'time_slip' });
+  assert.equal(state.week, 25);
+  assert.deepEqual(state.pending, ['story_apply_snu', 'story_apply_yonsei', 'story_apply_kaist']);
+  assert.equal(timeSlipStage(state), null, 'applications come first');
+  const snu = choiceOptions(state, 'story_apply_snu');
+  assert.ok(!snu.some((o) => o.id === 'none'), 'SNU is required in the booth');
+  state = transition(state, {
+    type: 'choose',
+    event: 'story_apply_snu',
+    option: snu.find((o) => !o.locked).id,
+  });
+  for (const school of ['yonsei', 'kaist'])
+    state = transition(state, {
+      type: 'choose',
+      event: `story_apply_${school}`,
+      option: others[school] ?? 'none',
+    });
+  return state;
+}
+function slipAndInterview(state, option, others) {
+  state = slipAndApply(state, others);
   assert.equal(timeSlipStage(state), 'interview');
   state = transition(state, { type: 'time_slip' });
   assert.equal(state.week, 35);
@@ -110,7 +134,7 @@ test('exhibition: March skips the study recruit and gives one fun event after ea
   const pooled = Object.keys(seen).filter((id) => Object.hasOwn(EVENT_POOL, id));
   assert.equal(pooled.length, 1, 'one event after the first week, no year-long spread');
   assert.ok(!seen.winter_study && !seen.academy_offer);
-  assert.equal(timeSlipStage(state), 'interview');
+  assert.equal(timeSlipStage(state), 'applications');
 });
 
 test('time slip is only for the exhibition build', () => {
@@ -187,4 +211,20 @@ test('the 보건실 collapse never happens outside the exhibition', () => {
   state = playWeek(state, { activity: 'study', target: mathCourse(state) });
   state = playWeek(state, { activity: 'study', target: mathCourse(state) });
   assert.equal(state.flags.exhibitionCollapsed, undefined);
+});
+
+test('exhibition: other schools written at the 9월 step are in the final result too', () => {
+  // A balanced pace: each school follows the same projection with its own bar.
+  let state = presetWeek(prologue(createGame(profile(true))), 'balanced');
+  const projected = academicTrend(state).projected;
+  state = slipAndInterview(state, 'aim_miss', { yonsei: '0', kaist: '0' });
+  const result = (id) => state.admissions.find((a) => a.profile === id);
+  for (const id of ['top_interview', 'yonsei', 'kaist_postech']) assert.ok(result(id).applied, id);
+  assert.equal(result('yonsei').accepted, projected >= 50);
+  if (!result('top_interview').accepted && result('yonsei').accepted)
+    assert.equal(finalOutcome(state).school, '연세대학교');
+  assert.equal(
+    result('kaist_postech').accepted,
+    projected >= 55 && state.flags.story_interview_snu_score >= 40,
+  );
 });

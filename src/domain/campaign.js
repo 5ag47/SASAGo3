@@ -140,7 +140,8 @@ export function departmentOptions(state, school) {
         requirement: `현재 ${rank}위 · 지원 범위 밖`,
       })),
     ),
-    none,
+    // 전시 모드: the booth ends in the SNU interview, so SNU always gets an application.
+    ...(state.flags.exhibition ? [] : [none]),
   ];
 }
 export function applyCampaignChoice(state, id, selected) {
@@ -166,7 +167,10 @@ export function applyCampaignChoice(state, id, selected) {
     notice(
       state,
       '학과 원서 접수',
-      state.campaign.applications[school] + ' 지원을 기록했습니다. 자소서·원서 과제도 마쳐 주세요.',
+      state.campaign.applications[school] +
+        (state.flags.exhibition
+          ? ' 원서를 냈다!'
+          : ' 지원을 기록했습니다. 자소서·원서 과제도 마쳐 주세요.'),
       'event',
     );
     finishChoice(state, id, selected);
