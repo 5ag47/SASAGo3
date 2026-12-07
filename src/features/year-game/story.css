@@ -90,3 +90,16 @@
     font-size: 20px;
   }
 }
+
+/* Typed quiz answer inside the event dialogue box. */
+.quiz-answer {
+  display: grid;
+  gap: 10px;
+}
+.quiz-answer input {
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 18px;
+  border: 2px solid #2a2140;
+  border-radius: 10px;
+}

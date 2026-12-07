@@ -61,7 +61,15 @@ function chooseWeek(state, strategy, target) {
         option = Object.keys(state.teachers).sort(
           (a, b) => state.teachers[b] - state.teachers[a],
         )[0];
-      if (event.kind === 'quiz') option = String(quizzes[event.quiz].correct ?? 0);
+      if (event.kind === 'quiz') {
+        // Quizzes are typed: the simulated player says the first accepted answer.
+        state = transition(state, {
+          type: 'choose',
+          event: id,
+          option: quizzes[event.quiz].answers[0],
+        });
+        continue;
+      }
       const available = choiceOptions(state, id);
       option =
         available.find(

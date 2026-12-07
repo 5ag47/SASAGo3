@@ -3,7 +3,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, transition, endingAvailable, planPreset } from '../../src/domain/engine.js';
 import { baseState, validateState } from '../../src/domain/state.js';
-import { activities, courses, events, MAJORS, REQUIRED, roles } from '../../src/domain/catalog.js';
+import {
+  activities,
+  courses,
+  events,
+  MAJORS,
+  quizzes,
+  REQUIRED,
+  roles,
+} from '../../src/domain/catalog.js';
 import { choiceOptions, INTERVIEW_QUESTIONS } from '../../src/domain/choices.js';
 import { beginWeek } from '../../src/domain/events.js';
 import { courseGrades, gpa, assess } from '../../src/domain/grades.js';
@@ -28,6 +36,12 @@ function decide(state) {
         type: 'choose',
         event,
         answers: INTERVIEW_QUESTIONS.map((q) => q.correct),
+      });
+    else if (events[event].kind === 'quiz')
+      state = transition(state, {
+        type: 'choose',
+        event,
+        option: quizzes[events[event].quiz].answers[0],
       });
     else {
       const option = choiceOptions(state, event).find((o) => !o.locked && !(o.cost > 0));

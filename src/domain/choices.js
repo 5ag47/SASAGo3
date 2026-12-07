@@ -32,17 +32,28 @@ import { submitStudyApplication } from './study-applications.js';
 import { choiceResultText, statChangeText } from './choice-results.js';
 export { INTERVIEW_QUESTIONS, INTERVIEW_LENGTH } from './interview.js';
 
+// Typed quiz answers: spaces and case do not matter. A quiz with no fixed answer (the card
+// colour) draws one from the seed when the player answers.
+const normalize = (text) =>
+  String(text ?? '')
+    .replace(/\s+/g, '')
+    .toLowerCase();
+export function quizAnswerCorrect(state, quizId, typed) {
+  const quiz = quizzes[quizId];
+  if (quiz.correct === null)
+    return (
+      normalize(quiz.options[Math.floor(random(state) * quiz.options.length)]) === normalize(typed)
+    );
+  return quiz.answers.some((answer) => normalize(answer) === normalize(typed));
+}
+
 export function choiceOptions(state, id) {
   const event = events[id];
   if (!event) return [];
   if (id.startsWith('story_apply_')) return departmentOptions(state, id.slice(12));
   if (id === 'dorm_cards' && state.minigames.cards) return cardOptions(state.minigames.cards);
-  if (event.kind === 'quiz')
-    return quizzes[event.quiz].options.map((label, index) => ({
-      id: String(index),
-      label,
-      detail: '',
-    }));
+  // Quizzes are answered by typing; the command checks the text itself.
+  if (event.kind === 'quiz') return [];
   if (event.kind === 'study')
     return [
       ...Object.entries(GROUPS)
@@ -118,15 +129,15 @@ export function applyChoice(state, id, selected, answers) {
     return;
   }
   if (event.kind === 'quiz') {
-    const quiz = quizzes[event.quiz];
-    const answer =
-      quiz.correct === null ? Math.floor(random(state) * quiz.options.length) : quiz.correct;
-    const correct = Number(selected) === answer;
+    const correct = quizAnswerCorrect(state, event.quiz, selected);
+    const before = { ...state.stats };
     applyEffects(state, { stress: correct ? -6 : 1, reputation: correct ? 1 : 0 });
+    const quiz = quizzes[event.quiz];
+    const change = statChangeText(before, state.stats, state.money, state.money);
     notice(
       state,
-      `${event.name} · ${correct ? '정답' : '오답'}`,
-      `정답: ${quiz.options[answer]}. ${quiz.explanation}`,
+      `${event.name} · ${correct ? '정답!' : '오답…'}`,
+      `${correct ? quiz.right : quiz.wrong}${change ? ` (${change})` : ''}`,
       'event',
     );
   } else if (event.kind === 'interview') {

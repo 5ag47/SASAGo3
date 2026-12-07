@@ -80,3 +80,35 @@ test('saves from the test build drop the removed fun events', async () => {
   old.pending = ['fun_bug', 'academy_offer'];
   assert.deepEqual(migrateState(old).pending, ['academy_offer']);
 });
+
+test('quizzes are answered by typing, ignoring spaces, and a blank answer is refused', async () => {
+  const { offerPoolEvent } = await import('../../src/domain/events.js');
+  const quiz = (answer) => {
+    const state = at(createGame(profile, 5), 6);
+    offerPoolEvent(state, 'dad_joke');
+    return transition(state, { type: 'choose', event: 'dad_joke', option: answer });
+  };
+  assert.match(quiz(' 열 바다 ').notices[0].title, /정답!/);
+  assert.match(quiz('동해').notices[0].title, /오답/);
+  assert.throws(() => quiz('   '), /정답을 입력/);
+  assert.ok(!/머리를 식힐/.test(JSON.stringify(events)));
+});
+
+test('a random event with nothing to answer plays as a scene line with its changes', () => {
+  // The booth draws every week, so the one event left is sure to come.
+  let state = at(createGame(profile, 2), 3);
+  state.pending = [];
+  state.flags.exhibition = true;
+  Object.assign(state.stats, { hp: 50, stress: 50 });
+  state.flags.eventDeliveries = Object.fromEntries(
+    Object.keys(EVENT_POOL)
+      .filter((id) => id !== 'story_lobster')
+      .map((id) => [id, true]),
+  );
+  state = transition(state, { type: 'preset', preset: 'balanced' });
+  state = transition(state, { type: 'advance', skipTask: true });
+  while (state.weekRun && !state.weekRun.waiting?.scene)
+    state = transition(state, { type: 'advance', skipTask: true });
+  assert.equal(state.weekRun.waiting.title, events.story_lobster.name);
+  assert.match(state.weekRun.waiting.text, /스트레스/);
+});

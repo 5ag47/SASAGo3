@@ -67,36 +67,10 @@
   },
   "dad_joke": {
     "week": 4,
-    "kind": "choice",
-    "name": "복도에서 만난 아재개그 퀴즈",
-    "description": "세상에서 가장 뜨거운 바다는?",
-    "options": [
-      {
-        "id": "hot",
-        "label": "열바다!",
-        "detail": "감으로 찍어 보기",
-        "effect": {
-          "stress": 1
-        }
-      },
-      {
-        "id": "passion",
-        "label": "열정의 바다?",
-        "detail": "선생님 취향을 추리해 보기",
-        "effect": {
-          "stress": -6,
-          "reputation": 1
-        }
-      },
-      {
-        "id": "skip",
-        "label": "웃고 지나가기",
-        "detail": "가볍게 인사하기",
-        "effect": {
-          "charm": 1
-        }
-      }
-    ]
+    "kind": "quiz",
+    "quiz": "dad_joke",
+    "name": "복도에서 만난 아재개그",
+    "description": "복도에서 마주친 선생님이 씩 웃으며 물으셨다. “세상에서 가장 뜨거운 바다는 어디게?”"
   },
   "midterm_notice": {
     "week": 5,

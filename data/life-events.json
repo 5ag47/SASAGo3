@@ -58,7 +58,7 @@
     "kind": "quiz",
     "quiz": "common_knowledge",
     "name": "쉬는 시간 상식 퀴즈",
-    "description": "성적에 반영되지 않는 짧은 퀴즈다."
+    "description": "쉬는 시간, 친구가 휴대폰을 보다가 고개를 들었다. “야, 호주 수도가 어디게?”"
   },
   "may_union_study": {
     "week": 10,
@@ -232,14 +232,14 @@
     "kind": "quiz",
     "quiz": "sphinx",
     "name": "친구의 수수께끼",
-    "description": "잠깐 머리를 식힐 문제다."
+    "description": "자습 끝나고 돌아오는 길, 친구가 수수께끼를 냈다. “어릴 때는 네 발, 자라서는 두 발, 늙어서는 세 발로 걷는 건?”"
   },
   "card_guess": {
     "week": 23,
     "kind": "quiz",
     "quiz": "guess_card",
     "name": "감으로 찍기",
-    "description": "이번에는 추리할 단서가 없다."
+    "description": "친구가 카드 한 장을 뒤집어 놓고 씩 웃었다. “무슨 색게? 빨강, 파랑, 초록 중 하나.”"
   },
   "dorm_visit": {
     "week": 29,

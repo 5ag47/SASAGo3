@@ -1,4 +1,5 @@
 import { closeCampaignWeek, runNight, queueStory } from './campaign.js';
+import { statChangeText } from './choice-results.js';
 import {
   activities,
   activeTasks,
@@ -599,6 +600,7 @@ function closeRunDay(state, day) {
   const beforePending = new Set(state.pending);
   dispatchDayEvents(state, day, 'end');
   // The week's one pool event comes after the whole schedule has run.
+  const beforePool = { stats: { ...state.stats }, money: state.money };
   const pooled = day === 6 ? weeklyEvent(state) : null;
   for (const event of state.pending.filter((id) => !beforePending.has(id)))
     run.alerts.push({
@@ -607,8 +609,16 @@ function closeRunDay(state, day) {
       text: events[event].description,
       event,
     });
-  if (pooled && !state.pending.includes(pooled))
-    run.alerts.push({ kind: 'notice', title: events[pooled].name, text: state.notices[0].text });
+  // A random event that needs no answer plays as a scene line (with what it changed).
+  if (pooled && !state.pending.includes(pooled)) {
+    const change = statChangeText(beforePool.stats, state.stats, beforePool.money, state.money);
+    run.alerts.push({
+      kind: 'notice',
+      scene: true,
+      title: events[pooled].name,
+      text: state.notices[0].text + (change ? ` (${change})` : ''),
+    });
+  }
   for (const exam of assessmentsOnDay(state.week, day)) {
     if (
       exam.kind === 'quiz' &&

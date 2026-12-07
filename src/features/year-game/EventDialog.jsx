@@ -13,6 +13,7 @@ const FILLER = '선택 결과는 이야기와 다음 일정에 반영됩니다.'
 // hideLead: the narrative stage already told the story line before the choices.
 export default function EventDialog({ state, busy, onChoose, onDone, eventId, hideLead }) {
   const [selection, setSelection] = useState(null);
+  const [typed, setTyped] = useState('');
   const id = eventId ?? state.pending[0];
   const savedGame =
     id === 'interview_day'
@@ -50,14 +51,34 @@ export default function EventDialog({ state, busy, onChoose, onDone, eventId, hi
         onFinish={(option) => onChoose({ event: id, option })}
       />
     );
-  const options = choiceOptions(state, id);
   const quiz = event.kind === 'quiz';
-  const lead =
-    quiz || !hideLead ? (
-      <p className="dialog-lead">
-        {publicText(quiz ? quizzes[event.quiz].question : event.description)}
-      </p>
-    ) : null;
+  // A quiz is a line of conversation (the scene already asked it), answered by typing.
+  if (quiz) {
+    const submit = (e) => {
+      e.preventDefault();
+      if (typed.trim()) onChoose({ event: id, option: typed.trim() });
+    };
+    return (
+      <form className="quiz-answer" onSubmit={submit}>
+        {!hideLead && <h3 className="event-title">{event.name}</h3>}
+        <p className="dialog-lead">{publicText(quizzes[event.quiz].question)}</p>
+        <input
+          type="text"
+          value={typed}
+          maxLength={30}
+          autoFocus
+          placeholder="정답을 입력해 봐"
+          aria-label="정답 입력"
+          onChange={(e) => setTyped(e.target.value)}
+        />
+        <button className="primary full" disabled={busy || !typed.trim()}>
+          정답 말하기
+        </button>
+      </form>
+    );
+  }
+  const options = choiceOptions(state, id);
+  const lead = !hideLead ? <p className="dialog-lead">{publicText(event.description)}</p> : null;
   // With only one possible answer there is nothing to change before confirming, so a
   // single button does it in one click.
   if (options.length === 1 && !options[0].locked)

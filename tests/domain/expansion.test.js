@@ -148,11 +148,11 @@ test('a life quiz changes no marks or cash and cannot be answered twice', () => 
   const after = transition(state, {
     type: 'choose',
     event: 'common_knowledge',
-    option: String(quizzes.common_knowledge.correct),
+    option: quizzes.common_knowledge.answers[0],
   });
   assert.equal(after.money, state.money);
   assert.deepEqual(after.assessments, state.assessments);
-  assert.ok(after.notices.some((notice) => notice.title.includes('정답')));
+  assert.ok(after.notices.some((notice) => notice.title.includes('정답!')));
   assert.throws(() =>
     transition(after, { type: 'choose', event: 'common_knowledge', option: '1' }),
   );

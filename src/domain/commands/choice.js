@@ -1,5 +1,6 @@
 import { applyChoice, choiceOptions, INTERVIEW_LENGTH } from '../choices.js';
 import { requireRule } from '../errors.js';
+import { events } from '../catalog.js';
 
 export const choiceCommands = {
   choose: {
@@ -21,6 +22,13 @@ export const choiceCommands = {
               command.answers.every((a) => Number.isInteger(a) && a >= 0 && a < 3)),
           'ANSWERS_INVALID',
           '현재 질문의 답변을 선택해 주세요.',
+        );
+      } else if (events[command.event]?.kind === 'quiz') {
+        const typed = typeof command.option === 'string' ? command.option.trim() : '';
+        requireRule(
+          typed.length > 0 && typed.length <= 30,
+          'ANSWER_INVALID',
+          '정답을 입력해 주세요.',
         );
       } else {
         const option = choiceOptions(state, command.event).find((o) => o.id === command.option);

@@ -123,10 +123,16 @@ assert.equal(
   'Duplicate story/life event ID',
 );
 for (const [id, quiz] of Object.entries(quizzes)) {
-  assert.ok(quiz.question && quiz.explanation && quiz.options.length >= 2, `${id}: invalid quiz`);
+  // Quizzes are answered by typing: answers are the accepted spellings.
+  assert.ok(quiz.question && quiz.explanation && quiz.right && quiz.wrong, `${id}: invalid quiz`);
   assert.ok(
-    quiz.correct === null ||
-      (Number.isInteger(quiz.correct) && quiz.correct >= 0 && quiz.correct < quiz.options.length),
+    quiz.answers?.length && quiz.answers.every((a) => typeof a === 'string' && a.trim()),
+    `${id}: quiz needs typed answers`,
+  );
+  assert.ok(
+    quiz.correct === null
+      ? quiz.options.length >= 2
+      : Number.isInteger(quiz.correct) && quiz.correct >= 0 && quiz.correct < quiz.options.length,
   );
 }
 function effects(value = {}) {

@@ -261,6 +261,11 @@ export default function YearGame() {
   const vacation = isVacation(Math.min(state.week, 40));
   const room = roomImage(vacation, night);
   const openSlots = state.plan.filter((slot) => slot.activity === 'free').length;
+  // A random event with nothing to answer plays as a scene line instead of a card.
+  const sceneAlert =
+    modal?.type === 'running' && !newEvent && !aftermath && state.weekRun?.waiting?.scene
+      ? state.weekRun.waiting
+      : null;
   const quiet = !modal && !newEvent && !aftermath;
   const showReveal = booth && quiet && state.week > 40 && !state.ending;
   const coaching = state.week <= 2 && !state.weekRun && !state.ending && !coach;
@@ -493,6 +498,17 @@ export default function YearGame() {
           onDone={finishAftermath}
         />
       )}
+      {sceneAlert && (
+        <AftermathScene
+          key={sceneAlert.title}
+          state={state}
+          night
+          vacation={vacation}
+          label="오늘의 일"
+          lines={[sceneAlert]}
+          onDone={() => !busy && advance()}
+        />
+      )}
       {newEvent && (
         <EventScene
           state={state}
@@ -518,7 +534,7 @@ export default function YearGame() {
             onClose={close}
           />
         )}
-      {modal && modal.type !== 'story' && !newEvent && !aftermath && (
+      {modal && modal.type !== 'story' && !newEvent && !aftermath && !sceneAlert && (
         <div className={['story', 'events'].includes(modal.type) ? 'narrative-overlay' : ''}>
           <Modal
             title={modal.type === 'planner' ? '자습 신청' : panelDefinition(modal.type).title}

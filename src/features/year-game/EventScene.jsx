@@ -66,7 +66,7 @@ function EventFlow({ state, busy, eventId, onChoose, onDone }) {
         <span className="story-more" aria-hidden="true">
           ▼
         </span>
-        <span className="sr-only">선택지 보기</span>
+        <span className="sr-only">{event.kind === 'quiz' ? '답하기' : '선택지 보기'}</span>
       </button>
     );
   return (
