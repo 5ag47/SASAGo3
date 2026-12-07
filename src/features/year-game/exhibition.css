@@ -343,7 +343,7 @@
 .exhibition-mode-label {
   background: #7b4bd6;
 }
-html .setup-card .exhibition-mode-label {
+html .setup-card p.exhibition-mode-label {
   justify-self: center;
   padding: 2px 12px;
   color: #fff;

@@ -1,7 +1,8 @@
 import { createGame } from '../../domain/engine.js';
 import { StatList } from './ui.jsx';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, LockKeyhole } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Dices, LockKeyhole, PencilLine } from 'lucide-react';
+import { PRIOR_GPA_MAX, rollPriorGpa, validPriorGpa } from '../../domain/prior-gpa.js';
 import { dayRoom } from '../../assets.js';
 import CharacterPicker from './CharacterPicker.jsx';
 import { MAJORS, REQUIRED, courses, roles, ELECTIVES } from '../../domain/catalog.js';
@@ -19,23 +20,32 @@ export default function Setup({
   seed = 20261013,
 }) {
   const [step, setStep] = useState(0);
-  // Earlier terms are dealt at random, like a draw — the player plays the hand they get.
-  const [priorGpa] = useState(() => {
-    const roll = (Math.random() + Math.random() + Math.random()) / 3;
-    return Math.round((3.2 + roll * 0.95) * 100) / 100;
-  });
+  // Earlier terms are dealt at random, like a draw. The player may roll again or type it.
+  const [priorGpa, setPriorGpa] = useState(() => rollPriorGpa());
+  const [rolls, setRolls] = useState(0);
+  const [typing, setTyping] = useState(null);
   const [shownGpa, setShownGpa] = useState(0);
   useEffect(() => {
-    if (step !== 1) return;
+    if (step !== 1 || typing !== null) return;
     let frame = 0;
     const timer = setInterval(() => {
       frame++;
-      setShownGpa(frame >= 14 ? priorGpa : Math.round((2.5 + Math.random() * 1.8) * 100) / 100);
+      setShownGpa(frame >= 14 ? priorGpa : Math.round((3.6 + Math.random() * 0.7) * 100) / 100);
       if (frame >= 14) clearInterval(timer);
     }, 55);
     return () => clearInterval(timer);
-  }, [step, priorGpa]);
-  const gpaValid = true;
+  }, [step, rolls]);
+  const reroll = () => {
+    setTyping(null);
+    setPriorGpa(rollPriorGpa());
+    setRolls((n) => n + 1);
+  };
+  const typeGpa = (text) => {
+    setTyping(text);
+    const value = Number(text);
+    if (text.trim() !== '' && validPriorGpa(value)) setPriorGpa(Math.round(value * 100) / 100);
+  };
+  const gpaValid = typing === null || (typing.trim() !== '' && validPriorGpa(Number(typing)));
   const [profile, setProfile] = useState({
     name: '',
     character: 'boy',
@@ -119,8 +129,38 @@ export default function Setup({
                 />
                 <div className="prior-gpa-roll" aria-live="polite">
                   <span>1·2학년 학점</span>
-                  <b className={shownGpa === priorGpa ? 'settled' : ''}>{shownGpa.toFixed(2)}</b>
+                  {typing === null ? (
+                    <b className={shownGpa === priorGpa ? 'settled' : ''}>{shownGpa.toFixed(2)}</b>
+                  ) : (
+                    <input
+                      className={gpaValid ? '' : 'invalid'}
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      max={PRIOR_GPA_MAX}
+                      step="0.01"
+                      value={typing}
+                      autoFocus
+                      aria-label="1·2학년 학점 직접 입력"
+                      onChange={(e) => typeGpa(e.target.value)}
+                    />
+                  )}
                   <small>/ 4.30</small>
+                  <div className="prior-gpa-tools">
+                    <button type="button" disabled={busy} onClick={reroll}>
+                      <Dices size={18} />
+                      다시 뽑기
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy || typing !== null}
+                      onClick={() => setTyping(priorGpa.toFixed(2))}
+                    >
+                      <PencilLine size={18} />
+                      직접 입력
+                    </button>
+                  </div>
+                  {!gpaValid && <em>0.00~4.30 사이로 입력해 주세요.</em>}
                 </div>
               </>
             )}

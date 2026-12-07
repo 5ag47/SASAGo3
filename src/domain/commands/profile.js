@@ -1,4 +1,5 @@
 import { CHARACTERS, courses, ELECTIVES, MAJORS, roles } from '../catalog.js';
+import { validPriorGpa } from '../prior-gpa.js';
 import { baseState } from '../state.js';
 import { TEST_GOAL_GAIN } from '../campaign-state.js';
 import { emptyPlan } from '../auto-plan.js';
@@ -24,7 +25,7 @@ export function createGame(profile, seed = 20261013) {
   );
   const priorGpa = profile.priorGpa === undefined ? 4 : profile.priorGpa;
   requireRule(
-    Number.isFinite(priorGpa) && priorGpa >= 0 && priorGpa <= 4.3,
+    validPriorGpa(priorGpa),
     'PROFILE_GPA',
     '이전 학점은 0.00~4.30 사이로 입력해 주세요.',
   );

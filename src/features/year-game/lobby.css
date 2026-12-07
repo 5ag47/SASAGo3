@@ -972,3 +972,45 @@ html .pending-notices small {
   font-weight: 700;
   color: var(--ink-2);
 }
+.prior-gpa-roll {
+  flex-wrap: wrap;
+}
+.prior-gpa-roll input {
+  width: 120px;
+  margin-left: auto;
+  padding: 2px 8px;
+  font-size: 30px;
+  font-weight: 800;
+  text-align: right;
+  border: var(--line-s) solid var(--ink);
+  border-radius: var(--r-m);
+  font-variant-numeric: tabular-nums;
+}
+.prior-gpa-roll input.invalid {
+  border-color: #c8352e;
+}
+.prior-gpa-tools {
+  display: flex;
+  flex-basis: 100%;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.prior-gpa-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  font-size: 15px;
+  font-weight: 700;
+  background: #fff;
+  border: var(--line-s) solid var(--ink);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.prior-gpa-roll em {
+  flex-basis: 100%;
+  font-style: normal;
+  font-size: 14px;
+  color: #c8352e;
+  text-align: right;
+}
