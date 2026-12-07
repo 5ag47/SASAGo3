@@ -17,18 +17,10 @@ const MIN_INTERVIEW = 30;
 
 // System events the visitor would not understand in a short visit.
 const SKIPPED = new Set(['winter_study', 'academy_offer']);
-// Fun school moments pulled into the first March week: [week, day].
-const SCHEDULE = {
-  story_delivery: [1, 1],
-  story_blackout: [1, 3],
-  story_lobster: [1, 5],
-};
-// undefined: normal timing. null: never in the exhibition. Otherwise the exhibition timing.
+// undefined: normal timing. null: never in the exhibition.
 export function exhibitionTiming(state, id) {
   if (!state.flags?.exhibition) return undefined;
-  if (SKIPPED.has(id)) return null;
-  const at = SCHEDULE[id];
-  return at ? { week: at[0], day: at[1] } : undefined;
+  return SKIPPED.has(id) ? null : undefined;
 }
 
 // "이대로 하면": a pace that ends the week worn out cannot be kept up for a year.

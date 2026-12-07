@@ -331,6 +331,15 @@ export const SAVE_MIGRATIONS = Object.freeze([
   },
   { id: 'weekly-planner-1117', apply: migratePlanner },
   {
+    // A 12-08 test build had invented fun_* events; they were removed again.
+    id: 'remove-fun-events-1208',
+    apply(next) {
+      const gone = (id) => String(id).startsWith('fun_');
+      if (!next.pending?.some(gone)) return next;
+      return { ...next, pending: next.pending.filter((id) => !gone(id)) };
+    },
+  },
+  {
     // 2026-12-08: the thesis task is just 「졸업논문」 (no "첫 질문부터 …" subtitle).
     id: 'thesis-name-1208',
     apply(next) {

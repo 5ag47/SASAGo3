@@ -17,7 +17,7 @@ export default function WeekReviewPanel({
   onNotices,
 }) {
   const review = reviewPlan(state);
-  const notices = state.pending.filter((id) => choiceDeadline(id) === state.week);
+  const notices = state.pending.filter((id) => choiceDeadline(id, state) === state.week);
   const exams = nextAssessments(state.week);
   return (
     <div className="week-review">

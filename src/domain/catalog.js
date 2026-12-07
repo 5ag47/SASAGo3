@@ -179,8 +179,11 @@ export function period(week) {
 }
 export const activeTasks = (state) =>
   Object.values(state.tasks).filter((t) => t.status === 'active');
-export function choiceDeadline(id) {
+// Pool events come after a week's schedule, so they stay open through the next week.
+export function choiceDeadline(id, state) {
   if (['story_handhold', 'story_kiss'].includes(id)) return 40;
+  const pooled = state?.flags?.poolDeadlines?.[id];
+  if (pooled !== undefined) return pooled;
   const original = events[id]?.week ?? 40;
   const deadline =
     {

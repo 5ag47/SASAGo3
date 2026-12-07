@@ -10,7 +10,7 @@ import {
   events,
 } from '../../src/domain/catalog.js';
 import { scenarioIssues, expandScenarios } from '../../src/domain/scenarios.js';
-import { dispatchDayEvents } from '../../src/domain/events.js';
+import { dispatchDayEvents, offerPoolEvent } from '../../src/domain/events.js';
 import { addTask, workTask, expireTasks } from '../../src/domain/tasks.js';
 import { migrateState, validateState, CONTENT_VERSION } from '../../src/domain/state.js';
 import { runPlannedWeek } from '../helpers/task-games.js';
@@ -235,7 +235,7 @@ test('JSON choices enforce costs, apply their seeded result and remain resolved 
   let state = fresh();
   state.week = 14;
   state.pending = [];
-  dispatchDayEvents(state, 0, 'start', scenarioEvents);
+  offerPoolEvent(state, 'story_delivery');
   state.money = 2000;
   assert.throws(() =>
     transition(state, { type: 'choose', event: 'story_delivery', option: 'try' }),
@@ -249,7 +249,7 @@ test('JSON choices enforce costs, apply their seeded result and remain resolved 
     transition(before, { type: 'choose', event: 'story_delivery', option: 'try' }),
   );
   const loaded = migrateState(JSON.parse(JSON.stringify(state)));
-  dispatchDayEvents(loaded, 0, 'start', scenarioEvents);
+  assert.equal(offerPoolEvent(loaded, 'story_delivery'), null);
   assert.ok(!loaded.pending.includes('story_delivery'));
 });
 

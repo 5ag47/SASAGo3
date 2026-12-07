@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, transition } from '../../src/domain/engine.js';
 import { migrateState, validateState } from '../../src/domain/state.js';
-import { beginWeek, dispatchDayEvents } from '../../src/domain/events.js';
+import { beginWeek, offerPoolEvent } from '../../src/domain/events.js';
 import { choiceOptions } from '../../src/domain/choices.js';
 import {
   recurringCampaignTasks,
@@ -187,34 +187,39 @@ test('all three essay stages unlock in sequence and never pay cash', () => {
 });
 test('romance branches stop after ignoring the crush', () => {
   let s = at(fresh(), 2);
+  offerPoolEvent(s, 'story_crush');
   s = choose(s, 'story_crush', 'study');
   at(s, 4);
-  assert.ok(!s.pending.includes('story_smile'));
+  assert.equal(offerPoolEvent(s, 'story_smile'), null);
   at(s, 8);
-  assert.ok(!s.pending.includes('story_drink'));
+  assert.equal(offerPoolEvent(s, 'story_drink'), null);
 });
 test('romance good choices unlock confession and weekly dates', () => {
   let s = at(fresh(), 2);
+  offerPoolEvent(s, 'story_crush');
   s = choose(s, 'story_crush', 'continue');
-  at(s, 4);
+  at(s, 6);
+  offerPoolEvent(s, 'story_smile');
   s = choose(s, 'story_smile', 'smile');
-  at(s, 8);
+  at(s, 10);
+  offerPoolEvent(s, 'story_drink');
   s = choose(s, 'story_drink', 'buy');
-  at(s, 16);
+  at(s, 25);
+  offerPoolEvent(s, 'story_avoid');
   s = choose(s, 'story_avoid', 'snack');
-  at(s, 20);
+  at(s, 29);
+  offerPoolEvent(s, 'story_confession');
   assert.ok(s.pending.includes('story_confession'));
   s = choose(s, 'story_confession', 'accept');
   assert.equal(s.campaign.relationship, 'dating');
-  assert.ok(s.tasks['date-20']);
+  assert.ok(s.tasks['date-29']);
 });
 test('confrontation unlocks an apology or a failed confession and cannot repeat', () => {
-  let s = at(fresh(), 16);
+  let s = at(fresh(), 25);
   s.flags.romance_open = true;
-  s.flags.eventDeliveries.story_avoid = false;
-  dispatchDayEvents(s, 0);
+  offerPoolEvent(s, 'story_avoid');
   s = choose(s, 'story_avoid', 'confront');
-  dispatchDayEvents(s, 1);
+  offerPoolEvent(s, 'story_apology');
   s = choose(s, 'story_apology', 'confess');
   assert.equal(s.flags.romance_open, false);
   assert.throws(() => choose(s, 'story_apology', 'confess'));

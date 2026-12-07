@@ -6,6 +6,7 @@ import { academicTrend, PASS_PROJECTION } from '../../src/domain/exhibition-rule
 import { timeSlipStage } from '../../src/domain/exhibition.js';
 import { finalOutcome } from '../../src/domain/campaign-outcomes.js';
 import { WINTER_WEEKS } from '../../src/domain/winter.js';
+import { EVENT_POOL } from '../../src/domain/events.js';
 
 const profile = (exhibition) => ({
   name: '전시',
@@ -98,7 +99,7 @@ test('exhibition: a flat or falling trend is not accepted even with a great inte
   assert.match(snu.reason, /학업 부족/);
 });
 
-test('exhibition: March skips the study recruit and plays the fun school events', () => {
+test('exhibition: March skips the study recruit and gives one fun event after each week', () => {
   let state = prologue(createGame(profile(true)));
   assert.ok(!state.pending.includes('winter_study'));
   assert.equal(state.week, 1);
@@ -106,7 +107,8 @@ test('exhibition: March skips the study recruit and plays the fun school events'
   assert.equal(timeSlipStage(state), null);
   state = playWeek(state, { activity: 'sleep', target: null });
   const seen = state.flags.eventDeliveries;
-  assert.ok(seen.story_delivery && seen.story_blackout && seen.story_lobster);
+  const pooled = Object.keys(seen).filter((id) => Object.hasOwn(EVENT_POOL, id));
+  assert.equal(pooled.length, 1, 'one event after the first week, no year-long spread');
   assert.ok(!seen.winter_study && !seen.academy_offer);
   assert.equal(timeSlipStage(state), 'interview');
 });

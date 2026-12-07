@@ -2,15 +2,24 @@
   "story_crush": {
     "week": 2,
     "name": "좋아하는 애가 생겼다",
-    "description": "자습실에서 자꾸 눈길이 가는 사람이 생겼다.",
+    "description": "정독실에서 자꾸 눈길이 가는 사람이 생겼다. 지정석이라 자리는 멀기만 하다.",
     "kind": "choice",
     "options": [
       {
         "id": "continue",
-        "label": "조금씩 알아가 보기",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다.",
+        "label": "그 애 정독실 자리에 몰래 간식을 둔다",
+        "detail": "들키지 않게, 하지만 알아채게…",
         "flags": {
           "romance_open": true
+        },
+        "chanceResult": {
+          "chance": 0.3,
+          "success": {
+            "stress": -5
+          },
+          "failure": {
+            "stress": 5
+          }
         }
       },
       {
@@ -27,7 +36,7 @@
     ]
   },
   "story_smile": {
-    "week": 4,
+    "week": 6,
     "name": "눈이 마주친 3초",
     "description": "교실에서 그 애와 눈이 마주쳤다.",
     "kind": "choice",
@@ -37,7 +46,7 @@
         "label": "눈웃음을 짓는다",
         "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다.",
         "chanceResult": {
-          "chance": 0.5,
+          "chance": 0.3,
           "success": {
             "hp": 18
           },
@@ -68,7 +77,7 @@
     }
   },
   "story_drink": {
-    "week": 8,
+    "week": 10,
     "name": "자판기 앞에서",
     "description": "스터디가 끝나고 돌아가는 길, 그 애가 음료를 고르고 있다.",
     "kind": "choice",
@@ -81,7 +90,16 @@
         "flags": {
           "romance_drink": true
         },
-        "lateRisk": 0.2
+        "lateRisk": 0.2,
+        "chanceResult": {
+          "chance": 0.3,
+          "success": {
+            "stress": -6
+          },
+          "failure": {
+            "stress": 4
+          }
+        }
       },
       {
         "id": "greet",
@@ -98,7 +116,7 @@
     }
   },
   "story_rival": {
-    "week": 12,
+    "week": 14,
     "name": "같은 전공 수석",
     "description": "좋아하는 애가 전공 수석과 둘이 공부하는 모습을 보았다.",
     "kind": "notice",
@@ -112,7 +130,7 @@
     }
   },
   "story_avoid": {
-    "week": 16,
+    "week": 25,
     "name": "나를 피하는 것 같다",
     "description": "요즘 눈을 마주치지 않는 그 애. 어떻게 할까?",
     "kind": "choice",
@@ -124,6 +142,15 @@
         "cost": 1500,
         "flags": {
           "romance_snack": true
+        },
+        "chanceResult": {
+          "chance": 0.3,
+          "success": {
+            "stress": -5
+          },
+          "failure": {
+            "stress": 6
+          }
         }
       },
       {
@@ -158,7 +185,7 @@
     }
   },
   "story_apology": {
-    "week": 16,
+    "week": 25,
     "name": "어색해진 대화",
     "description": "상대가 표정을 굳혔다. 다음 말을 고르자.",
     "kind": "choice",
@@ -185,17 +212,25 @@
         "cost": 1000,
         "flags": {
           "romance_snack": true
+        },
+        "chanceResult": {
+          "chance": 0.4,
+          "success": {
+            "reputation": 2
+          },
+          "failure": {
+            "stress": 5
+          }
         }
       }
     ],
-    "day": 1,
     "when": {
       "flag": "romance_confront",
       "equals": true
     }
   },
   "story_confession": {
-    "week": 20,
+    "week": 29,
     "name": "바나나우유와 편지",
     "description": "같은 학교 후배가 매점에서 바나나우유와 편지를 건넸다. 고백을 받았다!",
     "kind": "choice",
@@ -241,7 +276,7 @@
     }
   },
   "story_rejection": {
-    "week": 21,
+    "week": 29,
     "name": "답장을 쓰는 밤",
     "description": "상처를 덜 주고 내 마음을 전할 말을 고른다.",
     "kind": "choice",

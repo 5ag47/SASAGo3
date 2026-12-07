@@ -8,7 +8,7 @@ import { balance } from '../../src/domain/balance.js';
 import { courseLoad } from '../../src/domain/course-load.js';
 import { activityPreview } from '../../src/domain/activity-preview.js';
 import { weekForecast } from '../../src/domain/week-forecast.js';
-import { beginWeek } from '../../src/domain/events.js';
+import { beginWeek, offerPoolEvent } from '../../src/domain/events.js';
 import { events } from '../../src/domain/catalog.js';
 import { lastWinter, runPlannedWeek } from '../helpers/task-games.js';
 
@@ -75,8 +75,10 @@ test('ported events are delivered once and chemistry events stay course-specific
   );
   state.week = 6;
   beginWeek(state);
+  offerPoolEvent(state, 'testdy_lost_property');
   const reputation = state.stats.reputation;
   beginWeek(state);
+  assert.equal(offerPoolEvent(state, 'testdy_lost_property'), null);
   assert.equal(state.stats.reputation, reputation);
   assert.equal(
     state.notices.filter((notice) => notice.title === events.testdy_lost_property.name).length,
