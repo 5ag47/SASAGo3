@@ -64,27 +64,27 @@ export function Progress({ value, max = 100, min = 0, color, label }) {
     </div>
   );
 }
-const STAT_ICONS = {
-  hp: Heart,
-  focus: Target,
-  stress: Flame,
-  reputation: Star,
-  math: Sigma,
-  science: FlaskConical,
-};
-export function StatIcon({ stat, size = 16 }) {
-  const Icon = STAT_ICONS[stat];
-  return Icon ? <Icon size={size} strokeWidth={2.2} /> : null;
-}
+// const STAT_ICONS = {
+//   hp: Heart,
+//   focus: Target,
+//   stress: Flame,
+//   reputation: Star,
+//   math: Sigma,
+//   science: FlaskConical,
+// };
+// export function StatIcon({ stat, size = 16 }) {
+//   const Icon = STAT_ICONS[stat];
+//   return Icon ? <Icon size={size} strokeWidth={2.2} /> : null;
+// }
 export function StatList({ stats, keys = PUBLIC_STATS, compact = false }) {
   return (
     <div className={`stat-list ${compact ? 'compact' : ''}`}>
       {keys.map((key) => (
         <div className="stat-line" data-stat={key} key={key}>
           <span>
-            <i className="stat-icon" aria-hidden="true">
+            {/* <i className="stat-icon" aria-hidden="true">
               <StatIcon stat={key} size={14} />
-            </i>
+            </i> */}
             {STATS[key].name}
           </span>
           <Progress

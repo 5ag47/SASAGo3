@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { dialogueLines, lineAt } from './dialogue.js';
-import { ArrowUpRight, Check, ClipboardList, Heart } from 'lucide-react';
+import { ArrowUpRight, Check, ClipboardList } from 'lucide-react';
 import { characterImage, dayRoom, nightRoom } from '../../assets.js';
 import { activeTasks } from '../../domain/catalog.js';
 import { Progress, StatList } from './ui.jsx';
@@ -82,7 +82,7 @@ export default function Scene({ state, night, onOpen, onTask }) {
         <section className="condition-card">
           <div>
             <h2>
-              <Heart size={14} /> 능력치{' '}
+              능력치{' '}
               {state.fatigue ? (
                 <small className={`fatigue-tag stage-${state.fatigue}`}>
                   {STRAIN_STAGES[state.fatigue].name}
