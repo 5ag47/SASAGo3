@@ -36,7 +36,7 @@ import Planner from './Planner.jsx';
 import SettingsPanel from './SettingsPanel.jsx';
 import EventScene, { AftermathScene } from './EventScene.jsx';
 import { GamePanel, panelDefinition, NAV } from './panels/index.jsx';
-import { IdleReset, ResultReveal, SouvenirCard, WeekCards } from './Exhibition.jsx';
+import { IdleReset, ResultReveal, SouvenirCard } from './Exhibition.jsx';
 
 export default function YearGame() {
   const game = useGame();
@@ -192,15 +192,8 @@ export default function YearGame() {
     if (stage === 'results') booth ? close() : open('admissions');
     else close();
   }
-  // 전시 모드 flow: March cards, the result envelope, a souvenir card, and a fresh start.
-  const [cardsDone, setCardsDone] = useState(null);
+  // 전시 모드 flow: the result envelope, a souvenir card, and a fresh start.
   const [souvenir, setSouvenir] = useState(false);
-  async function pickWeek(preset) {
-    if (await send({ type: 'preset', preset })) {
-      setCardsDone(weekKey);
-      open('planner');
-    }
-  }
   async function chooseEnding(ending) {
     if (await send({ type: 'ending', ending })) close();
   }
@@ -213,7 +206,6 @@ export default function YearGame() {
     setPlaced(0);
     setEndingSeen(null);
     setSouvenir(false);
-    setCardsDone(null);
   }
   const openEvent = (eventId) => setModal({ type: 'events', eventId });
   const assign = () => open('planner');
@@ -264,13 +256,6 @@ export default function YearGame() {
   const room = roomImage(vacation, night);
   const openSlots = state.plan.filter((slot) => slot.activity === 'free').length;
   const quiet = !modal && !newEvent && !aftermath;
-  const showCards =
-    booth &&
-    quiet &&
-    state.week === 1 &&
-    !state.weekRun &&
-    cardsDone !== weekKey &&
-    !state.plan.some((slot) => !slot.fixed && !['free', 'skip'].includes(slot.activity));
   const showReveal = booth && quiet && state.week > 40 && !state.ending;
   const coaching = state.week <= 2 && !state.weekRun && !state.ending && !coach;
   const nextAction = !coaching ? null : openSlots > 6 ? 'planner' : 'start';
@@ -490,9 +475,6 @@ export default function YearGame() {
             open('yearReport');
           }}
         />
-      )}
-      {showCards && (
-        <WeekCards busy={busy} onPick={pickWeek} onCustom={() => setCardsDone(weekKey)} />
       )}
       {showReveal && <ResultReveal state={state} busy={busy} onEnding={chooseEnding} />}
       <IdleReset active={booth} onReset={handOff} />

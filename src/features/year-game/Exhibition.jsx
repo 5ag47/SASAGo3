@@ -8,42 +8,6 @@ import './exhibition.css';
 // 전시 모드 (?exhibition=1) only: the booth flow around the normal game screens.
 // Every result here comes from the engine; these components only show it and send commands.
 
-// The March week as three big cards; each fills the timetable with an engine preset.
-const CARDS = [
-  { preset: 'math', icon: '📚', title: '열공', text: '수학세미나 위주로 빡빡하게' },
-  { preset: 'balanced', icon: '⚖️', title: '균형', text: '공부하고, 과제하고, 쉬기도' },
-  { preset: 'play', icon: '🎮', title: '놀기', text: '게임하고 나가 놀기' },
-];
-export function WeekCards({ busy, onPick, onCustom }) {
-  return (
-    <div className="ex-cards-overlay" role="dialog" aria-modal="true" aria-label="이번 주 고르기">
-      <section className="ex-cards">
-        <h2>3월 첫 주, 어떻게 보낼까?</h2>
-        <p>
-          이번 주에 <b>수학 실력이 오르는 속도</b>로 11월 서울대 면접 결과가 정해져요.
-        </p>
-        <div className="ex-card-row">
-          {CARDS.map((card) => (
-            <button
-              key={card.preset}
-              className={`ex-card ${card.preset}`}
-              disabled={busy}
-              onClick={() => onPick(card.preset)}
-            >
-              <span aria-hidden="true">{card.icon}</span>
-              <b>{card.title}</b>
-              <small>{card.text}</small>
-            </button>
-          ))}
-        </div>
-        <button className="ex-custom" disabled={busy} onClick={onCustom}>
-          시간표를 직접 짤래요
-        </button>
-      </section>
-    </div>
-  );
-}
-
 // 합격 발표: an envelope the visitor opens, then the stamp (or a funny 불합격) and why.
 export function ResultReveal({ state, busy, onEnding }) {
   const [opened, setOpened] = useState(false);

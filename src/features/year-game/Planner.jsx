@@ -140,6 +140,16 @@ export default function Planner({
         nights: next.campaign.nights.map((s) => ({ ...s })),
       });
   }
+  // 전시 모드: ready-made weeks the engine fills in (열공·균형·휴식·놀기).
+  async function applyPreset(preset) {
+    dirty.current = false;
+    const next = await send({ type: 'preset', preset });
+    if (next)
+      setDraft({
+        slots: effectivePlan(next).map((s) => ({ ...s })),
+        nights: next.campaign.nights.map((s) => ({ ...s })),
+      });
+  }
   async function savePreset(slot) {
     if (!(await commit())) return;
     await send({ type: 'save_preset', slot, name: `시간표 ${slot + 1}` });
@@ -219,6 +229,21 @@ export default function Planner({
 
   return (
     <section className="planner2" aria-label="자습 신청">
+      {state.flags.exhibition && (
+        <div className="planner2-presets ready-presets" aria-label="추천 시간표">
+          <b>추천 시간표</b>
+          {READY_PRESETS.map(([preset, icon, label]) => (
+            <button
+              key={preset}
+              className={`ready-preset ${preset}`}
+              disabled={closed}
+              onClick={() => applyPreset(preset)}
+            >
+              <span aria-hidden="true">{icon}</span> {label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="planner2-presets" aria-label="저장한 시간표">
         <b>내 시간표</b>
         {[0, 1, 2].map((slot) =>
@@ -448,3 +473,10 @@ export default function Planner({
     </section>
   );
 }
+
+const READY_PRESETS = [
+  ['math', '📚', '열공'],
+  ['balanced', '⚖️', '균형'],
+  ['rest', '🛌', '휴식'],
+  ['play', '🎮', '놀기'],
+];
