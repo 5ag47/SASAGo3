@@ -5,16 +5,17 @@ import './aim-interview.css';
 // runs along the bar. Stop it at the centre to send the answer straight to the professor's heart.
 // The player's timing picks one of the event's options; the engine scores the interview.
 export const AIM_ROUNDS = 3;
-const HIT = 0.85,
-  NEAR = 0.55;
+const HIT = 0.88,
+  NEAR = 0.6;
 const verdict = (accuracy) => (accuracy >= HIT ? 'hit' : accuracy >= NEAR ? 'near' : 'miss');
 const LABEL = { hit: '명중!', near: '아깝다!', miss: '빗나감…' };
 export function aimOption(accuracies) {
   const mean = accuracies.reduce((sum, value) => sum + value, 0) / accuracies.length;
-  return mean >= 0.8 ? 'aim_perfect' : mean >= 0.5 ? 'aim_good' : 'aim_miss';
+  return mean >= 0.83 ? 'aim_perfect' : mean >= 0.55 ? 'aim_good' : 'aim_miss';
 }
 // One sweep across the bar takes longer with more 수학 능력 (수세 공부가 심층면접을 돕는다).
-const sweepSeconds = (math) => 0.9 + Math.max(0, Math.min(100, math)) / 100;
+// 12-08: a little harder (about 15% faster, slightly tighter marks).
+const sweepSeconds = (math) => 0.78 + (0.85 * Math.max(0, Math.min(100, math))) / 100;
 // 전시 모드 연출: the professor asks out loud and reacts to every answer.
 const QUESTIONS = [
   '자네, 왜 이 학과에 오고 싶나?',
