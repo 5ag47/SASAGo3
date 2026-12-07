@@ -1,16 +1,15 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { authProvider } from './auth-env.mjs';
+import { supabasePublicSettings } from '../src/platform/supabase-config.js';
 const root = fileURLToPath(new URL('../', import.meta.url));
-const env = { ...process.env, VITE_SERVER_MODE: 'true' };
-if (
-  !env.VITE_FIREBASE_PROJECT_ID ||
-  !env.VITE_FIREBASE_API_KEY ||
-  !env.VITE_FIREBASE_AUTH_DOMAIN ||
-  !env.VITE_FIREBASE_APP_ID
-) {
-  console.error(
-    '먼저 .env.example을 .env.local로 복사하고 Firebase 공개 설정 4개를 입력하세요. docs/firebase-setup.md에 단계별 안내가 있어요.',
-  );
+const provider = authProvider((key) => Boolean(process.env[key]));
+const env = { ...process.env, VITE_SERVER_MODE: 'true', VITE_AUTH_PROVIDER: provider };
+try {
+  if (!provider) throw new Error('먼저 .env.local에 Google 로그인 설정을 입력하세요.');
+  if (provider === 'supabase') supabasePublicSettings(env);
+} catch (error) {
+  console.error(`${error.message} docs/supabase-vercel.md를 확인하세요.`);
   process.exit(1);
 }
 const api = spawn(process.execPath, ['--watch', 'server/node.mjs'], {

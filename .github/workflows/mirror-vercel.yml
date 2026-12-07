@@ -1,0 +1,47 @@
+name: Sync Vercel repository
+
+on:
+  push:
+    branches: [integrated_1201]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-mirror-integrated-1201
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    if: github.repository == '5ag47/SASAGo3' && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/heads/integrated_1201
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Push integrated_1201 to the Vercel repository
+        env:
+          MIRROR_REPOSITORY: ${{ vars.VERCEL_MIRROR_REPOSITORY }}
+          GH_TOKEN: ${{ secrets.VERCEL_MIRROR_TOKEN }}
+          SOURCE_PRIVATE: ${{ github.event.repository.private }}
+          GIT_TERMINAL_PROMPT: '0'
+        shell: bash
+        run: |
+          if [[ ! "$MIRROR_REPOSITORY" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9_.-]+$ || "${MIRROR_REPOSITORY,,}" == "${GITHUB_REPOSITORY,,}" ]]; then
+            echo '::error::Set VERCEL_MIRROR_REPOSITORY to the separate Vercel repository (owner/name).'
+            exit 1
+          fi
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo '::error::Set VERCEL_MIRROR_TOKEN in the source repository Actions secrets.'
+            exit 1
+          fi
+          mirror_private="$(gh api "repos/$MIRROR_REPOSITORY" --jq .private)"
+          if [[ "$SOURCE_PRIVATE" == true && "$mirror_private" != true ]]; then
+            echo '::error::The destination must be private when the source repository is private.'
+            exit 1
+          fi
+          gh auth setup-git --hostname github.com
+          git push "https://github.com/$MIRROR_REPOSITORY.git" HEAD:refs/heads/integrated_1201

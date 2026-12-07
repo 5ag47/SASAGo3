@@ -1,4 +1,6 @@
-# 공개 서버 배포와 운영
+# 기존 Cloudflare 공개 서버 배포와 운영
+
+새 Vercel 배포는 [Supabase·Vercel 설정](supabase-vercel.md)을 따릅니다.
 
 공개 주소는 **https://sasago3-play-20261027.sasago3.workers.dev/** 입니다. Workers + D1 `sasago3-game`을 배포했고 Google 로그인·저장·새로고침 복구를 사용자 브라우저로 확인했습니다. 기존 `sasago3-prod`, `sasago3-dev` DB는 변경하지 않았습니다. 로컬 개발의 `.local/game.sqlite`는 별도 기록이며 Firestore에는 게임 상태를 저장하지 않습니다.
 
@@ -9,7 +11,7 @@
 ## 현재 환경 갱신
 
 1. 현재 개발 브랜치를 확인합니다. main에서 개발하지 않습니다.
-2. `npm ci`로 잠긴 의존성을 설치합니다. Wrangler는 4.131.0으로 고정합니다.
+2. `npm ci`로 잠긴 의존성을 설치합니다. Wrangler 버전은 `package.json`에 고정되어 있습니다.
 3. `npm run verify`를 실행해 콘텐츠·구조·ESLint·전체 테스트·보안/편집기 빌드·의존성을 확인합니다. 배포 전 `npm run cloud:backup`으로 기존 기록을 암호화 보존하고 복원 검증 결과를 확인합니다.
 4. `npm run cloud:deploy`를 실행합니다. 이 명령은 서버 모드로 다시 빌드하고 설정된 같은 Worker를 갱신합니다.
 5. 공개 화면에서 새로고침하고 로그인·일정 수정·새로고침 복구를 확인합니다. 오래된 탭은 갱신 안내를 받을 수 있습니다.
@@ -36,7 +38,7 @@
 6. `npx wrangler d1 execute sasago3-game --remote --file server/schema.sql`로 빈 운영 DB의 테이블을 만듭니다. 이미 운영 중인 DB를 삭제·초기화하지 않습니다.
 7. `npm run cloud:secret`으로 서버 식별 비밀값을 등록합니다. 원격에 이미 있으면 교체하지 않습니다. 최초 사본은 Git에서 제외된 `.local/cloudflare-player-secret`에 보관되며 화면에는 출력되지 않습니다.
 
-8. `npm run build:secure`를 실행합니다. `.env.local`에 Firebase 공개 설정 네 개가 있어야 합니다.
+8. `npm run build:cloudflare`를 실행합니다. `.env.local`에 Firebase 공개 설정 네 개가 있어야 합니다.
 9. Cloudflare 대시보드의 Workers 주소를 확인하고 `wrangler.toml`의 PUBLIC_ORIGIN을 실제 `https://...workers.dev` 주소로 바꿉니다. 경로·마지막 슬래시는 넣지 않습니다. 주소가 아직 정해지지 않았다면 초기 배포로 주소를 만든 뒤 실제 주소를 넣어 다시 배포합니다. 설정 전 API는 정상 플레이를 허용하지 않습니다.
 10. `npx wrangler deploy`를 실행합니다. 출력된 HTTPS 주소를 확인합니다.
 11. Firebase 콘솔 → Authentication → 설정 → 승인된 도메인 → 도메인 추가에서 배포 호스트만 입력합니다. 예: `sasago3-game.계정이름.workers.dev`. `https://`는 넣지 않습니다.

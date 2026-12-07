@@ -22,6 +22,7 @@ export function createApi({
   now = Date.now,
   logger = console.log,
   nextSeed = () => crypto.getRandomValues(new Uint32Array(1))[0],
+  getIp = (request) => request.headers.get('cf-connecting-ip') ?? 'local',
 }) {
   if (!secret || secret.length < 32 || !/^https?:\/\//.test(origin ?? ''))
     throw new Error('API requires an exact public origin and a secret of at least 32 characters.');
@@ -51,7 +52,7 @@ export function createApi({
       const url = new URL(request.url);
       if (request.headers.get('sec-fetch-site') === 'cross-site')
         throw new ApiError(403, 'CROSS_SITE', '다른 사이트의 요청을 허용하지 않아요.');
-      const ip = request.headers.get('cf-connecting-ip') ?? 'local';
+      const ip = getIp(request);
       const ipKey = await hmac(secret, `rate-ip:${ip}`);
       if (!(await store.takeRate(ipKey, Math.floor(now() / 60000), 180)))
         throw new ApiError(429, 'RATE_LIMIT', '요청이 너무 많아요. 잠시 뒤 다시 시도하세요.');
