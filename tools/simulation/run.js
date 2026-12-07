@@ -120,7 +120,9 @@ export function simulateYear({
         });
     }
     if (['essay', 'overwork'].includes(strategy)) {
-      const math = state.courses.find((id) => courses[id].ability === 'math');
+      const math = state.courses.find(
+        (id) => courses[id].ability === 'math' && !courses[id].gradeOnly,
+      );
       const writing = state.courses.filter((id) => courses[id].ability === 'writing');
       let count = 0;
       for (const [index, slot] of state.plan.entries()) {

@@ -264,18 +264,26 @@ export function campaignChoiceEffects(state, id, option) {
       'event',
     );
   if (id.startsWith('story_interview_')) {
+    // 심층면접: 수학 능력(수세 공부) matters most, then how well the answer landed in the
+    // aim mini-game. Older saves answered with explain/ask/rush and keep those values.
+    const bonus = INTERVIEW_AIM_BONUS[option.id] ?? 5;
     const score = Math.round(
       Math.min(
         100,
-        state.interviewScore * 0.5 +
-          state.stats.speech * 0.3 +
-          (option.id === 'explain' ? 20 : option.id === 'ask' ? 16 : 5),
+        state.stats.math * 0.45 + state.stats.speech * 0.15 + state.interviewScore * 0.2 + bonus,
       ),
     );
     state.flags[id + '_score'] = score;
     notice(state, events[id].name + ' 결과', `면접 ${score}점. 최종 결과에 반영됩니다.`, 'event');
   }
 }
+const INTERVIEW_AIM_BONUS = {
+  aim_perfect: 30,
+  aim_good: 20,
+  aim_miss: 8,
+  explain: 20,
+  ask: 16,
+};
 export function closeCampaignWeek(state, messages) {
   const c = state.campaign;
   if (c.relationship !== 'dating') return;

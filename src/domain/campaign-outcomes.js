@@ -2,6 +2,7 @@ import { gpa } from './academic-grades.js';
 import { notice } from './notifications.js';
 import { events } from './catalog.js';
 import { balance } from './balance.js';
+import { exhibitionPasses } from './exhibition-rules.js';
 // 3-1 weighs more than any single earlier term, but five earlier terms still count.
 export function cumulativeGpa(state) {
   const current = gpa(state, 1);
@@ -41,10 +42,10 @@ export function firstRoundResults(state) {
     state.documents &&
     cutoff !== null &&
     grade >= cutoff &&
-    state.stats.reputation > 20,
+    state.stats.reputation > 15,
   );
   state.flags.hannah_first_round_kaist = Boolean(
-    apps.kaist && state.documents && grade > 3.75 && state.stats.reputation > 60,
+    apps.kaist && state.documents && grade > 3.6 && state.stats.reputation > 45,
   );
   const line = (school, applied, passed) =>
     `${school} ${!applied ? '미지원' : passed ? '1차 합격' : '1차 불합격'}`;
@@ -62,16 +63,18 @@ export function finalCampaignResults(state) {
       'top_interview',
       '서울대',
       apps.snu,
-      (state.flags.hannah_first_round_snu ?? (snuCut !== null && grade >= snuCut)) &&
-        s.hp > 10 &&
-        s.reputation > 20 &&
-        s.math > 70 &&
-        (state.flags.story_interview_snu_score ?? state.interviewScore) >= 60,
+      state.flags.exhibition
+        ? exhibitionPasses(state)
+        : (state.flags.hannah_first_round_snu ?? (snuCut !== null && grade >= snuCut)) &&
+          s.hp > 10 &&
+          s.reputation > 15 &&
+          s.math > 60 &&
+          (state.flags.story_interview_snu_score ?? state.interviewScore) >= 50,
       !state.flags.hannah_first_round_snu
         ? '1차 불합격'
-        : s.math <= 70
+        : s.math <= 60
           ? '수학 부족'
-          : s.reputation <= 20
+          : s.reputation <= 15
             ? '평판 부족'
             : s.hp <= 10
               ? '건강 악화'
@@ -81,17 +84,17 @@ export function finalCampaignResults(state) {
       'kaist_postech',
       '카이스트',
       apps.kaist,
-      (state.flags.hannah_first_round_kaist ?? grade > 3.75) &&
+      (state.flags.hannah_first_round_kaist ?? grade > 3.6) &&
         s.hp > 20 &&
-        s.reputation > 60 &&
-        s.math > 60 &&
-        s.science > 40 &&
-        (state.flags.story_interview_kaist_score ?? state.interviewScore) >= 60,
+        s.reputation > 45 &&
+        s.math > 55 &&
+        s.science > 35 &&
+        (state.flags.story_interview_kaist_score ?? state.interviewScore) >= 50,
       !state.flags.hannah_first_round_kaist
         ? '1차 불합격'
-        : s.math <= 60
+        : s.math <= 55
           ? '수학 부족'
-          : s.science <= 40
+          : s.science <= 35
             ? '과학 부족'
             : s.hp <= 20
               ? '건강 악화'
@@ -101,7 +104,7 @@ export function finalCampaignResults(state) {
       'yonsei',
       '연세대',
       apps.yonsei,
-      s.math > 70 && state.flags.ai_glasses_caught !== true,
+      s.math > 60 && state.flags.ai_glasses_caught !== true,
       state.flags.ai_glasses_caught ? '부정행위 적발' : '수학 부족',
     ],
   ];
@@ -116,19 +119,21 @@ export function finalCampaignResults(state) {
       school,
       department: department ?? null,
       applied: Boolean(department),
-      accepted: Boolean(department && passes && state.documents),
+      accepted: Boolean(department && passes && (state.documents || state.flags.exhibition)),
       score: previous?.score ?? Math.round(s.math),
       week: 37,
       reason: !department
         ? '미지원'
-        : !state.documents
+        : !state.documents && !state.flags.exhibition
           ? '서류 미제출'
           : passes
             ? department
             : reason,
     });
   }
+  // The exhibition ending is SNU or another year, nothing in between.
   const mit =
+    !state.flags.exhibition &&
     s.reputation > 80 &&
     s.math > 70 &&
     grade > 4.2 &&
@@ -142,7 +147,7 @@ export function finalCampaignResults(state) {
     applied: mit,
     reason: mit ? '평판·수학·학점·저축 모두 충족' : '',
   });
-  const middle = s.reputation > 20 && s.math > 50 && grade > 3.4;
+  const middle = !state.flags.exhibition && s.reputation > 15 && s.math > 40 && grade > 3.2;
   state.admissions.push({
     name: '중간대학',
     score: Math.round((grade / 4.3) * 100),
@@ -150,7 +155,7 @@ export function finalCampaignResults(state) {
     week: 37,
     special: true,
     applied: true,
-    reason: middle ? '' : grade <= 3.4 ? '학점 부족' : s.math <= 50 ? '수학 부족' : '평판 부족',
+    reason: middle ? '' : grade <= 3.2 ? '학점 부족' : s.math <= 40 ? '수학 부족' : '평판 부족',
   });
   notice(state, '수고하셨습니다', '입시 결과가 도착했습니다.', 'event');
 }

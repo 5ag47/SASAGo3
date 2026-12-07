@@ -2748,79 +2748,82 @@
   "story_interview_kaist": {
     "week": 33,
     "name": "카이스트 면접",
-    "description": "제시문을 읽고 풀이를 설명한다. 앞선 면접 기록과 이번 답변을 함께 평가한다.",
+    "description": "교수님이 나를 바라보고 있다. 제시문 풀이를 설명할 차례. 교수님의 마음 한가운데를 노려 답변을 꽂아 넣자!",
     "kind": "choice",
     "options": [
       {
-        "id": "explain",
-        "label": "근거를 짚으며 풀이를 설명한다",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다."
+        "id": "aim_perfect",
+        "label": "교수님의 마음 한가운데를 맞혔다",
+        "detail": "면접 화살 게임 결과"
       },
       {
-        "id": "rush",
-        "label": "답만 빠르게 말한다",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다."
+        "id": "aim_good",
+        "label": "교수님의 마음 근처를 맞혔다",
+        "detail": "면접 화살 게임 결과"
       },
       {
-        "id": "ask",
-        "label": "가정을 확인하고 다시 정리한다",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다."
+        "id": "aim_miss",
+        "label": "교수님의 마음을 빗나갔다",
+        "detail": "면접 화살 게임 결과"
       }
     ],
     "when": {
       "flag": "hannah_first_round_kaist",
       "equals": true
-    }
+    },
+    "minigame": "aim"
   },
   "story_interview_snu": {
     "week": 35,
     "name": "서울대 면접",
-    "description": "제시문을 읽고 풀이를 설명한다. 앞선 면접 기록과 이번 답변을 함께 평가한다.",
+    "description": "교수님이 나를 바라보고 있다. 제시문 풀이를 설명할 차례. 교수님의 마음 한가운데를 노려 답변을 꽂아 넣자!",
     "kind": "choice",
     "options": [
       {
-        "id": "explain",
-        "label": "근거를 짚으며 풀이를 설명한다",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다."
+        "id": "aim_perfect",
+        "label": "교수님의 마음 한가운데를 맞혔다",
+        "detail": "면접 화살 게임 결과"
       },
       {
-        "id": "rush",
-        "label": "답만 빠르게 말한다",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다."
+        "id": "aim_good",
+        "label": "교수님의 마음 근처를 맞혔다",
+        "detail": "면접 화살 게임 결과"
       },
       {
-        "id": "ask",
-        "label": "가정을 확인하고 다시 정리한다",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다."
+        "id": "aim_miss",
+        "label": "교수님의 마음을 빗나갔다",
+        "detail": "면접 화살 게임 결과"
       }
     ],
     "when": {
       "flag": "hannah_first_round_snu",
       "equals": true
-    }
+    },
+    "minigame": "aim"
   },
   "story_interview_postech": {
     "week": 36,
     "name": "포스텍 면접",
-    "description": "제시문을 읽고 풀이를 설명한다. 앞선 면접 기록과 이번 답변을 함께 평가한다.",
+    "description": "교수님이 나를 바라보고 있다. 제시문 풀이를 설명할 차례. 교수님의 마음 한가운데를 노려 답변을 꽂아 넣자!",
     "kind": "choice",
     "options": [
       {
-        "id": "explain",
-        "label": "근거를 짚으며 풀이를 설명한다",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다."
+        "id": "aim_perfect",
+        "label": "교수님의 마음 한가운데를 맞혔다",
+        "detail": "면접 화살 게임 결과"
       },
       {
-        "id": "rush",
-        "label": "답만 빠르게 말한다",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다."
+        "id": "aim_good",
+        "label": "교수님의 마음 근처를 맞혔다",
+        "detail": "면접 화살 게임 결과"
       },
       {
-        "id": "ask",
-        "label": "가정을 확인하고 다시 정리한다",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다."
+        "id": "aim_miss",
+        "label": "교수님의 마음을 빗나갔다",
+        "detail": "면접 화살 게임 결과"
       }
-    ]
+    ],
+    "minigame": "aim"
   },
   "story_contest_ai": {
     "week": 20,

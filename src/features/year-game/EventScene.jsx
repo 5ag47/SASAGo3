@@ -85,12 +85,19 @@ function EventFlow({ state, busy, eventId, onChoose, onDone }) {
 }
 
 // The outcome of a choice, read like the next lines of the scene.
-export function AftermathScene({ state, night, vacation = false, lines, onDone }) {
+export function AftermathScene({
+  state,
+  night,
+  vacation = false,
+  label = '선택의 결과',
+  lines,
+  onDone,
+}) {
   const [index, setIndex] = useState(0);
   const line = lines[index];
   const last = index === lines.length - 1;
   return (
-    <NarrativeStage state={state} night={night} vacation={vacation} label="선택의 결과">
+    <NarrativeStage state={state} night={night} vacation={vacation} label={label}>
       <button
         type="button"
         className="event-intro"

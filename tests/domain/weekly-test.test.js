@@ -40,7 +40,7 @@ test('the Sunday weekly test shows score and rank, and rewards a week of math st
       type: 'plan',
       index,
       activity: 'study',
-      target: 'linear_algebra',
+      target: 'math_seminar',
     });
   studied = untilTest(studied);
   studied = transition(studied, { type: 'choose', event: 'story_initial_test', option: 'take' });
@@ -55,7 +55,7 @@ test('the Sunday weekly test shows score and rank, and rewards a week of math st
   assert.equal(rested.flags.weekly_test_pass, false);
 });
 
-test('winter break plays several weeks with their own chapters before school starts', () => {
+test('the winter prologue is one week, then school starts in March', () => {
   let state = createGame(profile);
   const titles = [];
   for (let w = 0; w < WINTER_WEEKS; w++) {
@@ -65,8 +65,8 @@ test('winter break plays several weeks with their own chapters before school sta
   }
   assert.equal(state.week, 1);
   assert.equal(state.history.length, WINTER_WEEKS);
-  assert.ok(state.history[0].label.startsWith('겨울방학 · 1월'));
-  assert.deepEqual(titles, ['겨울방학의 시작', '방학 숙제', '멍한 오후', '방학의 끝']);
+  assert.ok(state.history[0].label.startsWith('겨울방학 · '));
+  assert.deepEqual(titles, ['겨울방학의 시작']);
   assert.deepEqual(
     currentChapters(state).map((c) => c.title),
     ['개학'],

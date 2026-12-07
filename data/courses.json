@@ -41,7 +41,8 @@
     "id": "urban_planning",
     "description": "도시 환경과 도시 계획 수업과 평가. 2학점.",
     "prerequisites": [],
-    "graduationRequirement": null
+    "graduationRequirement": null,
+    "studyable": false
   },
   "linear_algebra": {
     "name": "선형대수",
@@ -63,7 +64,8 @@
     "id": "linear_algebra",
     "description": "선형대수 수업과 평가. 3학점.",
     "prerequisites": [],
-    "graduationRequirement": null
+    "graduationRequirement": null,
+    "gradeOnly": true
   },
   "general_physics": {
     "name": "일반물리",
@@ -261,14 +263,15 @@
     "id": "tech_english",
     "description": "과학기술시사영어 수업과 평가. 2학점.",
     "prerequisites": [],
-    "graduationRequirement": null
+    "graduationRequirement": null,
+    "studyable": false
   },
   "visual_communication": {
     "name": "비주얼커뮤니케이션",
     "short": "비커",
     "ability": "writing",
     "credits": 2,
-    "category": "교양필수",
+    "category": "교양선택",
     "assessments": {
       "quiz": 0.2,
       "midterm": 0.3,
@@ -283,7 +286,8 @@
     "id": "visual_communication",
     "description": "비주얼커뮤니케이션 수업과 평가. 2학점.",
     "prerequisites": [],
-    "graduationRequirement": null
+    "graduationRequirement": null,
+    "studyable": false
   },
   "math_seminar": {
     "name": "수학세미나",
@@ -327,7 +331,8 @@
     "id": "foreign_language",
     "description": "외국어 수업과 평가. 2학점.",
     "prerequisites": [],
-    "graduationRequirement": null
+    "graduationRequirement": null,
+    "studyable": false
   },
   "biodiversity": {
     "name": "생물다양성의이해",
@@ -393,7 +398,8 @@
     "id": "world_history",
     "description": "세계문화와역사 수업과 평가. 2학점.",
     "prerequisites": [],
-    "graduationRequirement": null
+    "graduationRequirement": null,
+    "studyable": false
   },
   "reading": {
     "name": "융합독서",
@@ -415,7 +421,8 @@
     "id": "reading",
     "description": "융합독서 수업과 평가. 2학점.",
     "prerequisites": [],
-    "graduationRequirement": null
+    "graduationRequirement": null,
+    "studyable": false
   },
   "ideation": {
     "name": "3D아이데이션",
@@ -437,7 +444,8 @@
     "id": "ideation",
     "description": "3D아이데이션 수업과 평가. 2학점.",
     "prerequisites": [],
-    "graduationRequirement": null
+    "graduationRequirement": null,
+    "studyable": false
   },
   "music_tech": {
     "name": "음악과테크놀로지",
@@ -459,6 +467,7 @@
     "id": "music_tech",
     "description": "음악과테크놀로지 수업과 평가. 2학점.",
     "prerequisites": [],
-    "graduationRequirement": null
+    "graduationRequirement": null,
+    "studyable": false
   }
 }

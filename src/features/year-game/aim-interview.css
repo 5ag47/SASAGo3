@@ -1,0 +1,185 @@
+/* 최종 면접 화살 미니게임: an Undertale-like timing bar under a swaying professor. */
+.aim-interview {
+  display: grid;
+  gap: 12px;
+  color: #fff;
+}
+.aim-interview header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: inherit;
+}
+.aim-interview header b {
+  font-size: 20px;
+}
+.aim-interview header span {
+  font-size: 14px;
+  opacity: 0.8;
+}
+.aim-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 210px;
+  overflow: hidden;
+  padding: 0;
+  background: radial-gradient(circle at 50% 70%, #3b2f45 0%, #14111c 75%);
+  border: 4px solid #fff;
+  border-radius: 6px;
+  cursor: crosshair;
+}
+.aim-stage:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.aim-professor {
+  position: relative;
+  display: block;
+  width: 120px;
+  height: 150px;
+  margin-top: 30px;
+  transition: transform 0.05s linear;
+}
+.aim-heart {
+  position: absolute;
+  left: 50%;
+  top: 112px;
+  transform: translateX(-50%);
+  font-style: normal;
+  font-size: 22px;
+  color: #ff3b5c;
+  text-shadow: 0 0 8px #ff3b5c;
+  animation: aim-beat 0.7s ease-in-out infinite;
+}
+.aim-heart.hit {
+  color: #ffe14d;
+  text-shadow: 0 0 18px #ffe14d;
+  animation: none;
+  transform: translateX(-50%) scale(1.6);
+}
+@keyframes aim-beat {
+  50% {
+    transform: translateX(-50%) scale(1.25);
+  }
+}
+.aim-arrow {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 6px;
+  height: 46px;
+  margin-left: -3px;
+  background: linear-gradient(#fff 0 70%, #ffcf3d 70%);
+  clip-path: polygon(50% 0, 100% 18%, 70% 18%, 70% 100%, 30% 100%, 30% 18%, 0 18%);
+  animation: aim-fly 0.35s ease-out forwards;
+}
+.aim-arrow.miss {
+  animation-name: aim-fly-miss;
+}
+@keyframes aim-fly {
+  to {
+    transform: translateY(-120px);
+  }
+}
+@keyframes aim-fly-miss {
+  to {
+    transform: translate(90px, -170px) rotate(25deg);
+  }
+}
+.aim-verdict {
+  position: absolute;
+  top: 14px;
+  font-style: normal;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+.aim-verdict.hit {
+  color: #ffe14d;
+}
+.aim-verdict.near {
+  color: #9be37a;
+}
+.aim-verdict.miss {
+  color: #ff7b7b;
+}
+.aim-bar {
+  position: relative;
+  height: 58px;
+  background: linear-gradient(
+    90deg,
+    #c8352e 0 12%,
+    #e7a934 12% 27.5%,
+    #1d1a24 27.5% 72.5%,
+    #e7a934 72.5% 88%,
+    #c8352e 88%
+  );
+  border: 4px solid #fff;
+  border-radius: 4px;
+}
+.aim-bar .zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.aim-bar .zone.near {
+  left: 27.5%;
+  right: 27.5%;
+  background: #f2dd5b;
+}
+.aim-bar .zone.hit {
+  left: 42.5%;
+  right: 42.5%;
+  background: #3fc65a;
+  box-shadow: 0 0 12px #3fc65a;
+}
+.aim-cursor {
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  width: 8px;
+  margin-left: -4px;
+  background: #fff;
+  border: 2px solid #111;
+}
+.aim-shots {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.aim-shots li {
+  flex: 1;
+  padding: 6px;
+  text-align: center;
+  font-weight: 700;
+  color: #cfd3dc;
+  border: 2px solid #5b6070;
+  border-radius: 6px;
+}
+.aim-shots li.hit {
+  color: #2b2100;
+  background: #ffe14d;
+  border-color: #ffe14d;
+}
+.aim-shots li.near {
+  color: #102b0a;
+  background: #9be37a;
+  border-color: #9be37a;
+}
+.aim-shots li.miss {
+  color: #fff;
+  background: #8a2c2c;
+  border-color: #8a2c2c;
+}
+.event-dialogue .aim-help {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  color: #f4f0ff;
+}
+.event-dialogue:has(.aim-interview) {
+  background: #0d0b12f2;
+}

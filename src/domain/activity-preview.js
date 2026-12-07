@@ -2,7 +2,7 @@ import { courseLoad } from './course-load.js';
 import { activities, courses, GROUPS } from './catalog.js';
 import { applyEffects } from './random.js';
 import { learningEfficiency } from './week.js';
-import { learnCourse } from './course-progress.js';
+import { GRADE_ONLY_AMOUNT, learnCourse } from './course-progress.js';
 import { seasonAt, slotEffectParts } from './senior-year.js';
 
 // One slot at the current stats and season, before repetition, recovery limits and weekly events.
@@ -23,8 +23,12 @@ export function activityPreview(state, id, target) {
   applyEffects(next, courseLoad(state, id, target));
   let courseGain = null;
   if (id === 'study' && state.courses.includes(target)) {
-    applyEffects(next, { [courses[target].ability]: definition.gain * efficiency });
-    courseGain = learnCourse(next, target, efficiency);
+    if (courses[target].gradeOnly)
+      courseGain = learnCourse(next, target, efficiency, GRADE_ONLY_AMOUNT);
+    else {
+      applyEffects(next, { [courses[target].ability]: definition.gain * efficiency });
+      courseGain = learnCourse(next, target, efficiency);
+    }
   }
   if (id === 'study_group' && state.group)
     applyEffects(next, GROUPS[state.group].effect, state.group === 'focused' ? efficiency : 1);

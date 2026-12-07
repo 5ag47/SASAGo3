@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Eraser, Moon, Play, Save, TriangleAlert } from 'lucide-react';
-import { activities, courses, DAYS, STATS, TEACHERS } from '../../domain/catalog.js';
+import { activities, courses, DAYS, STATS, studyCourses, TEACHERS } from '../../domain/catalog.js';
 import { effectivePlan, lockedSlots } from '../../domain/week.js';
 import { nightLocked } from '../../domain/schedule.js';
 import { activityLock, MORNING_ACTIVITIES, STRAIN_STAGES } from '../../domain/senior-year.js';
@@ -74,7 +74,7 @@ export default function Planner({
   });
   const [draft, setDraft] = useState(fromState);
   const [brush, setBrush] = useState(
-    state.courses[0] ? { activity: 'study', target: state.courses[0] } : null,
+    studyCourses(state)[0] ? { activity: 'study', target: studyCourses(state)[0] } : null,
   );
   const [tab, setTab] = useState(initialTab);
   const painting = useRef(false);
@@ -166,11 +166,16 @@ export default function Planner({
         </i>
       ),
     })),
-    study: state.courses.map((id) => ({
+    study: studyCourses(state).map((id) => ({
       key: `study:${id}`,
       value: { activity: 'study', target: id },
       title: courses[id].name,
-      meta: effectChips(activityPreview(state, 'study', id).effects),
+      meta: (
+        <>
+          {courses[id].gradeOnly && <i className="up">내신 ▲▲</i>}
+          {effectChips(activityPreview(state, 'study', id).effects)}
+        </>
+      ),
     })),
     rest: [
       'sleep',
@@ -344,7 +349,8 @@ export default function Planner({
                 key={item.key}
                 data-math={
                   (item.value.activity === 'study' &&
-                    courses[item.value.target]?.ability === 'math') ||
+                    courses[item.value.target]?.ability === 'math' &&
+                    !courses[item.value.target]?.gradeOnly) ||
                   undefined
                 }
                 className={brushKey(brush) === brushKey(item.value) ? 'active' : ''}

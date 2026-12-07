@@ -13,6 +13,8 @@ export function courseAbility(state, id) {
   // Course-specific study matters as much as general ability: what you studied shows on the exam.
   return state.stats[courses[id].ability] * 0.5 + courseMastery(state, id) * 0.5;
 }
+// Study amount for grade-only courses: no ability gain, so the course itself grows faster.
+export const GRADE_ONLY_AMOUNT = 8;
 export function learnCourse(state, id, efficiency = 1, amount = 5) {
   if (!state.courses.includes(id)) return 0;
   enrollCourses(state);

@@ -52,6 +52,12 @@ export function createGame(profile, seed = 20261013) {
   state.campaign.priorGpa = Math.round(priorGpa * 100) / 100;
   state.flags.testGoal = Math.round(state.stats.math) + TEST_GOAL_GAIN;
   state.flags.winterWeek = 0;
+  requireRule(
+    profile.exhibition === undefined || typeof profile.exhibition === 'boolean',
+    'PROFILE_OPTION',
+    '체험판 설정을 다시 확인해 주세요.',
+  );
+  if (profile.exhibition) state.flags.exhibition = true;
   enrollCourses(state);
   // The first week starts empty: the tutorial asks the player to plan it themselves.
   beginWeek(state);
@@ -63,7 +69,7 @@ export const profileCommands = {
     fields: ['type', 'profile'],
     profileShape: {
       required: ['name', 'character', 'role', 'major'],
-      optional: ['electives', 'priorGpa'],
+      optional: ['electives', 'priorGpa', 'exhibition'],
     },
     startsGame: true,
     apply(state, command) {

@@ -16,7 +16,7 @@ import { abandonMinigame } from './minigames.js';
 import { expireTasks, workTask } from './tasks.js';
 import { assessmentsOnDay } from './school-calendar.js';
 import { dateOrdinal, weekDate } from './calendar-date.js';
-import { enrollCourses, learnCourse } from './course-progress.js';
+import { enrollCourses, GRADE_ONLY_AMOUNT, learnCourse } from './course-progress.js';
 import { effectivePlan } from './schedule.js';
 import { taskModule, taskGameStatus } from './task-modules/registry.js';
 import { finishTaskAttempt, beginTaskAttempt, attemptLimitReached } from './task-attempts.js';
@@ -265,8 +265,13 @@ function executeSlot(state) {
   if (id === 'study') {
     const courseId = state.courses.includes(slot.target) ? slot.target : state.courses[0];
     const ability = courses[courseId].ability;
-    applyEffects(state, { [ability]: definition.gain * efficiency });
-    learnCourse(state, courseId, efficiency);
+    // 선대-type courses only count for school grades: no general ability (심층면접) gain,
+    // but the course itself is learned faster (2026-12 plan report).
+    if (courses[courseId].gradeOnly) learnCourse(state, courseId, efficiency, GRADE_ONLY_AMOUNT);
+    else {
+      applyEffects(state, { [ability]: definition.gain * efficiency });
+      learnCourse(state, courseId, efficiency);
+    }
     workTask(state, `quiz-prep-${state.week}`, messages);
     if (ability === 'math') workTask(state, 'first-study', messages);
     note = courses[courseId].name;

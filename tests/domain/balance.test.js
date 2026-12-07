@@ -65,32 +65,32 @@ test('the same study slot yields less progress near the ability and course maste
     high = fresh();
   for (const s of [low, high]) {
     s.plan = Array.from({ length: 21 }, () => ({ activity: 'sleep', target: null }));
-    s.plan[0] = { activity: 'study', target: 'linear_algebra' };
+    s.plan[0] = { activity: 'study', target: 'math_seminar' };
   }
-  low.stats.math = low.courseMastery.linear_algebra = 20;
-  high.stats.math = high.courseMastery.linear_algebra = 90;
+  low.stats.math = low.courseMastery.math_seminar = 20;
+  high.stats.math = high.courseMastery.math_seminar = 90;
   const a = resolveWeek(low),
     b = resolveWeek(high);
   assert.ok(a.stats.math - 20 > b.stats.math - 90);
-  assert.ok(a.courseMastery.linear_algebra - 20 > b.courseMastery.linear_algebra - 90);
+  assert.ok(a.courseMastery.math_seminar - 20 > b.courseMastery.math_seminar - 90);
 });
 test('the activity estimate matches the first executed slot and does not mutate a public state', () => {
   const state = fresh();
   state.stats.math = 85;
   state.plan = Array.from({ length: 21 }, () => ({ activity: 'sleep', target: null }));
-  state.plan[0] = { activity: 'study', target: 'linear_algebra' };
+  state.plan[0] = { activity: 'study', target: 'math_seminar' };
   const before = structuredClone(state),
-    preview = activityPreview(state, 'study', 'linear_algebra');
+    preview = activityPreview(state, 'study', 'math_seminar');
   const executed = resolveWeek(state).history[0].actions[0];
   assert.equal(preview.effects.math, executed.delta.math);
-  assert.equal(preview.courseGain, executed.courseDelta.linear_algebra);
+  assert.equal(preview.courseGain, executed.courseDelta.math_seminar);
   assert.deepEqual(state, before);
 });
 test('puzzle mistakes reduce a project mark without blocking completion or paying money', () => {
   let perfect = fresh();
   addTask(perfect, 'quality_task', {
     name: '채점 검사',
-    course: 'linear_algebra',
+    course: 'math_seminar',
     target: 1,
     deadline: 3,
     module: { id: 'order_v1', params: {} },
@@ -164,7 +164,7 @@ test('balance updates preserve past marks, stats and task results rather than re
   const old = fresh();
   old.contentVersion = '2026.10.27-7';
   old.assessments = [
-    { id: 'past', course: 'linear_algebra', kind: 'quiz', score: 98, term: 1, week: 6 },
+    { id: 'past', course: 'math_seminar', kind: 'quiz', score: 98, term: 1, week: 6 },
   ];
   const before = structuredClone(old);
   const restored = migrateState(old);

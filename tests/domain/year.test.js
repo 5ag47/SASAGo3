@@ -81,7 +81,7 @@ test('a player can study or advance before responding to optional events', () =>
     type: 'plan',
     index: 0,
     activity: 'study',
-    target: 'linear_algebra',
+    target: 'math_seminar',
   });
   const after = resolveWeek(edited);
   assert.equal(after.week, 1);
@@ -114,14 +114,14 @@ test('failed study applications exclude only that team and preserve another choi
 test('a planned morning skip is shown as rest, not as a failed activity', () => {
   const state = fill(ready(), 'sleep');
   state.plan[0] = { activity: 'skip', target: null };
-  state.plan[1] = { activity: 'study', target: 'linear_algebra' };
+  state.plan[1] = { activity: 'study', target: 'math_seminar' };
   const actions = resolveWeek(state).history[0].actions;
   assert.equal(actions.find((a) => a.index === 0).outcome, 'rest');
   assert.equal(actions.find((a) => a.index === 1).outcome, 'success');
 });
 test('a math study slot automatically checks off the first tutorial task', () => {
   const state = fill(ready(), 'sleep');
-  state.plan[0] = { activity: 'study', target: 'linear_algebra' };
+  state.plan[0] = { activity: 'study', target: 'math_seminar' };
   const after = resolveWeek(state);
   assert.equal(after.tasks['first-study'].status, 'completed');
   assert.ok(after.stats.math > state.stats.math);
@@ -130,7 +130,7 @@ test('a math study slot automatically checks off the first tutorial task', () =>
 });
 test('completing a task grants no extra money', () => {
   const s = fill(ready(), 'sleep');
-  s.plan[0] = { activity: 'study', target: 'linear_algebra' };
+  s.plan[0] = { activity: 'study', target: 'math_seminar' };
   const completed = resolveWeek(s);
   const baseline = resolveWeek(fill(ready(), 'sleep'));
   assert.equal(completed.money, baseline.money);
@@ -157,13 +157,13 @@ test('a new week opens an empty form without reassigning completed tasks', () =>
   assert.ok(after.plan.every((slot) => ['free', 'skip'].includes(slot.activity) || slot.fixed));
 });
 test('workload adds stress and a fatigue debuff applies to the following week', () => {
-  const state = fill(ready(), 'study', 'linear_algebra');
+  const state = fill(ready(), 'study', 'math_seminar');
   state.stats.hp = 40;
   state.stats.stress = 75;
   const after = resolveWeek(state);
   assert.ok(after.fatigue >= 2);
   assert.ok(after.history[0].messages.some((m) => m.includes('피로') || m.includes('번아웃')));
-  const normal = fill(ready(), 'study', 'linear_algebra');
+  const normal = fill(ready(), 'study', 'math_seminar');
   normal.stats.math = 0;
   const tired = { ...structuredClone(normal), fatigue: 2 };
   assert.ok(resolveWeek(normal).stats.math > resolveWeek(tired).stats.math);
@@ -239,10 +239,10 @@ test('an unaffordable activity substitutes rest instead of negative money', () =
 test('course grades use assessment weights and credit weighted GPA', () => {
   const state = ready();
   state.assessments = [
-    { course: 'linear_algebra', term: 1, kind: 'quiz', score: 80 },
-    { course: 'linear_algebra', term: 1, kind: 'midterm', score: 100 },
-    { course: 'linear_algebra', term: 1, kind: 'final', score: 90 },
-    { course: 'linear_algebra', term: 1, kind: 'project', score: 100 },
+    { course: 'math_seminar', term: 1, kind: 'quiz', score: 80 },
+    { course: 'math_seminar', term: 1, kind: 'midterm', score: 100 },
+    { course: 'math_seminar', term: 1, kind: 'final', score: 90 },
+    { course: 'math_seminar', term: 1, kind: 'project', score: 100 },
   ];
   assert.equal(courseGrades(state)[0].score, 93);
   assert.equal(gpa(state), 4);

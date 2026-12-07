@@ -1,4 +1,4 @@
-import { activeTasks, courses } from './catalog.js';
+import { activeTasks, courses, studyCourses } from './catalog.js';
 import { lockedSlots } from './schedule.js';
 import { taskEstimate } from './task-modules/registry.js';
 import { courseMastery } from './course-progress.js';
@@ -66,10 +66,12 @@ export function buildPreset(state, preset = 'balanced') {
     preset === 'tasks'
       ? workSlots.length
       : Math.min(workSlots.length, balance.presets.balancedTaskSlots);
-  const subjectOrder = [...state.courses].sort(
+  const subjectOrder = [...studyCourses(state)].sort(
     (a, b) => courseMastery(state, a) - courseMastery(state, b),
   );
-  const math = state.courses.find((id) => courses[id].ability === 'math');
+  // 수학 능력 grows from math courses that are not grade-only (수세 rather than 선대).
+  const mathCourses = studyCourses(state).filter((id) => courses[id].ability === 'math');
+  const math = mathCourses.find((id) => !courses[id].gradeOnly) ?? mathCourses[0];
   let taskCount = 0,
     studyCount = 0;
   for (const index of workSlots) {

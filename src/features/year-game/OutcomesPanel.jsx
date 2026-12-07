@@ -79,7 +79,7 @@ export default function OutcomesPanel({ state, busy, onEnding }) {
               <dl className="outcome-gpa">
                 <div>
                   <dt>1학기</dt>
-                  <dd>{gpa(state, 1).toFixed(2)}</dd>
+                  <dd>{gpa(state, 1) ? gpa(state, 1).toFixed(2) : '—'}</dd>
                 </div>
                 <div>
                   <dt>2학기</dt>

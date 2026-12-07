@@ -41,6 +41,7 @@ export default function Setup({
     role: 'steady',
     major: 'math',
     electives: [],
+    exhibition: false,
   });
   const preview = createGame({ ...profile, name: profile.name.trim() || '사사' }, seed);
   const change = (key, value) => setProfile((previous) => ({ ...previous, [key]: value }));
@@ -181,7 +182,14 @@ export default function Setup({
                       key={id}
                       className={profile.electives.includes(id) ? 'selected' : ''}
                       aria-pressed={profile.electives.includes(id)}
-                      onClick={() => change('electives', [id])}
+                      onClick={() =>
+                        change(
+                          'electives',
+                          profile.electives.includes(id)
+                            ? profile.electives.filter((c) => c !== id)
+                            : [...profile.electives, id],
+                        )
+                      }
                     >
                       <b>{courses[id].name}</b>
                       <span>{courses[id].credits}학점</span>
@@ -189,6 +197,18 @@ export default function Setup({
                     </button>
                   ))}
                 </fieldset>
+                <label className="exhibition-toggle">
+                  <input
+                    type="checkbox"
+                    checked={profile.exhibition}
+                    disabled={busy}
+                    onChange={(e) => change('exhibition', e.target.checked)}
+                  />
+                  <span>
+                    <b>전시용 체험판</b>
+                    <small>앞부분만 플레이하고 타임슬립으로 최종 면접과 엔딩까지</small>
+                  </span>
+                </label>
               </>
             )}
             <div className="setup-submit">

@@ -5,6 +5,7 @@ import {
   CalendarDays,
   ChevronRight,
   Code2,
+  FastForward,
   Maximize2,
   PencilLine,
   Play,
@@ -14,12 +15,13 @@ import {
 import Modal from '../../components/Modal.jsx';
 import { roomImage } from '../../assets.js';
 import { isVacation } from '../../domain/senior-year.js';
-import { cumulativeGpa, snuCutoff } from '../../domain/campaign-outcomes.js';
+import { cumulativeGpa, finalOutcome, snuCutoff } from '../../domain/campaign-outcomes.js';
 import { gpa } from '../../domain/grades.js';
 import StoryPanel from './StoryPanel.jsx';
 import WinterWindow from './WinterWindow.jsx';
 import { choiceDeadline, DAYS, period } from '../../domain/catalog.js';
 import { ENDINGS } from '../../domain/engine.js';
+import { timeSlipStage } from '../../domain/exhibition.js';
 import { availableChapters, chapterProgress, currentChapters } from '../../domain/story.js';
 import { winterDate, winterIndex, winterLabel } from '../../domain/winter.js';
 import { weekDate } from '../../domain/calendar-date.js';
@@ -157,6 +159,35 @@ export default function YearGame() {
     const resume = aftermath?.resume;
     setAftermath(null);
     resume ? open('running') : close();
+  }
+  // The ending plays once as a short scene, then the year report opens.
+  const [endingSeen, setEndingSeen] = useState(null);
+  const outcome = state.ending ? finalOutcome(state) : null;
+  const endingPlace = outcome
+    ? state.ending.id === 'university'
+      ? [outcome.school, outcome.department].filter(Boolean).join(' ')
+      : ENDINGS[state.ending.id].subtitle
+    : '';
+  const endingLines = state.ending
+    ? [
+        {
+          id: 'ending-title',
+          title: '엔딩',
+          text: `${ENDINGS[state.ending.id].title} · ${endingPlace}`,
+        },
+        { id: 'ending-text', title: state.name, text: ENDINGS[state.ending.id].description },
+        { id: 'ending-life', title: '그리고', text: outcome.life.replace(' · ', ' — ') },
+      ]
+    : [];
+  // 전시용 체험판: jump to the final interview, then to the results.
+  const slipStage = timeSlipStage(state);
+  async function slip() {
+    const stage = slipStage;
+    const next = await send({ type: 'time_slip' });
+    if (!next) return;
+    audio.cue();
+    if (stage === 'results') open('admissions');
+    else close();
   }
   const openEvent = (eventId) => setModal({ type: 'events', eventId });
   const assign = () => open('planner');
@@ -343,6 +374,15 @@ export default function YearGame() {
                 <CalendarDays size={24} />
                 <span>학사 달력</span>
               </button>
+              {slipStage && (
+                <button className="time-slip" disabled={busy} onClick={slip}>
+                  <FastForward size={24} />
+                  <span>
+                    타임슬립
+                    <small>{slipStage === 'interview' ? '서울대 면접 날로' : '결과 발표로'}</small>
+                  </span>
+                </button>
+              )}
               <div className="lobby-space" />
               <button
                 className={`week-start ${nextAction === 'start' ? 'ds-next' : ''}`}
@@ -386,9 +426,22 @@ export default function YearGame() {
       {state.ending && !modal && (
         <section className="ending-ribbon">
           <strong>{ENDINGS[state.ending.id].title}</strong>
-          <span>{state.ending.school}</span>
+          <span>{endingPlace}</span>
           <button onClick={() => open('yearReport')}>결산 보기</button>
         </section>
+      )}
+      {state.ending && endingSeen !== state.ending.id && !modal && (
+        <AftermathScene
+          state={state}
+          night={night}
+          vacation={vacation}
+          label="엔딩"
+          lines={endingLines}
+          onDone={() => {
+            setEndingSeen(state.ending.id);
+            open('yearReport');
+          }}
+        />
       )}
       {aftermath && (
         <AftermathScene
@@ -494,7 +547,7 @@ export default function YearGame() {
 
 const COACH = {
   open: { n: 1, lobby: true, text: '자습 신청을 눌러 이번 주 계획을 짜 보자!' },
-  fill: { n: 2, text: '과목 목록에서 수학을 고르고 칸을 눌러 직접 채워 보자!' },
+  fill: { n: 2, text: '과목 목록에서 수학세미나를 고르고 칸을 눌러 직접 채워 보자!' },
   start: { n: 3, text: '준비 끝! 한 주 시작!' },
   result: { n: 4, text: '+, − 가 이번 주 능력치 변화예요.' },
 };

@@ -80,13 +80,12 @@ export const MAJORS = {
     courses: ['linear_algebra', 'cs_project', 'algorithms', 'physics_seminar', 'ai_project'],
   },
 };
-export const ELECTIVES = ['urban_planning'];
-export const REQUIRED = [
-  'tech_english',
-  'visual_communication',
-  'math_seminar',
-  'foreign_language',
-];
+export const ELECTIVES = ['urban_planning', 'visual_communication'];
+export const REQUIRED = ['tech_english', 'math_seminar', 'foreign_language'];
+// Courses the player studies in the planner. 교양 courses without exams are graded from
+// general ability and assignments only (2026-12 plan report: keep the study list to exam subjects).
+export const studyCourses = (state) =>
+  state.courses.filter((id) => courses[id]?.studyable !== false);
 export const STATS = {
   hp: { name: '건강', color: '#8aa789' },
   focus: { name: '집중력', color: '#80a8ba' },

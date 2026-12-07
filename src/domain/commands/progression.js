@@ -4,6 +4,7 @@ import { applyEffects } from '../random.js';
 import { resolveWeek, skipRunTask } from '../week.js';
 import { progressChapter } from '../story.js';
 import { requireRule } from '../errors.js';
+import { timeSlip } from '../exhibition.js';
 
 export const progressionCommands = {
   advance: {
@@ -56,6 +57,13 @@ export const progressionCommands = {
       applyEffects(state, item.effect);
 
       return state;
+    },
+  },
+  // 전시용 체험판: jump to the final interview, then to the results.
+  time_slip: {
+    fields: ['type'],
+    apply(state) {
+      return timeSlip(state);
     },
   },
   ending: {

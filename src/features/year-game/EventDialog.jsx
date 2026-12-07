@@ -4,6 +4,7 @@ import { choiceOptions } from '../../domain/choices.js';
 import { ChoiceButton, Empty } from './ui.jsx';
 import InterviewPanel from './InterviewPanel.jsx';
 import CardGamePanel from './CardGamePanel.jsx';
+import AimInterview from './AimInterview.jsx';
 import { publicText } from './public-text.js';
 
 // Generic filler some option details carry; it says nothing, so it is not shown.
@@ -38,6 +39,15 @@ export default function EventDialog({ state, busy, onChoose, onDone, eventId, hi
         busy={busy}
         onChoose={(option) => onChoose({ event: id, option })}
         onDone={onDone}
+      />
+    );
+  if (event.minigame === 'aim')
+    return (
+      <AimInterview
+        state={state}
+        event={event}
+        busy={busy}
+        onFinish={(option) => onChoose({ event: id, option })}
       />
     );
   const options = choiceOptions(state, id);

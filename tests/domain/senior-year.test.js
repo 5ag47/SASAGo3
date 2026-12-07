@@ -62,7 +62,7 @@ test('the same study week is harder in exam season than at the start of term', (
     ...state,
     plan: Array.from({ length: 21 }, (_, i) =>
       i % 3 === 0 || i === 1
-        ? { activity: 'study', target: 'linear_algebra' }
+        ? { activity: 'study', target: 'math_seminar' }
         : { activity: 'sleep', target: null },
     ),
   });
@@ -96,7 +96,7 @@ test('strain has three stages and eases by at most one stage a week', () => {
   assert.equal(strainStage({ hp: 10, stress: 20 }), 3);
   assert.equal(strainStage(calm, null, 3), 2, 'a burnout lingers');
   assert.equal(strainStage(calm, { minHealth: 3, peakStress: 20 }), 2, 'running empty mid-week');
-  const tired = fill(atWeek(3), 'study', 'linear_algebra');
+  const tired = fill(atWeek(3), 'study', 'math_seminar');
   const rested = { ...structuredClone(tired), fatigue: 0 };
   tired.fatigue = 3;
   tired.stats.math = rested.stats.math = 20;
@@ -231,7 +231,7 @@ test('old saves map binary fatigue to a strain stage once and keep taking the CS
 });
 
 test('the plan forecast moves the same way as the real week', () => {
-  const heavy = fill(atWeek(14), 'study', 'linear_algebra');
+  const heavy = fill(atWeek(14), 'study', 'math_seminar');
   const light = fill(atWeek(14), 'sleep');
   const heavyForecast = weekForecast(heavy),
     lightForecast = weekForecast(light);
