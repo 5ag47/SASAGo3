@@ -331,6 +331,25 @@ export const SAVE_MIGRATIONS = Object.freeze([
   },
   { id: 'weekly-planner-1117', apply: migratePlanner },
   {
+    // 연세대 학과 이름: 화공생명공학부 → 화학생명공학부.
+    id: 'yonsei-department-name-1208',
+    apply(next) {
+      const rename = (name) => (name === '화공생명공학부' ? '화학생명공학부' : name);
+      const apps = next.campaign?.applications;
+      const renamed = (next.admissions ?? []).some((a) => a.department === '화공생명공학부');
+      if (apps?.yonsei !== '화공생명공학부' && !renamed) return next;
+      return {
+        ...next,
+        campaign: { ...next.campaign, applications: { ...apps, yonsei: rename(apps?.yonsei) } },
+        admissions: (next.admissions ?? []).map((a) =>
+          a.department === '화공생명공학부'
+            ? { ...a, department: '화학생명공학부', reason: rename(a.reason) }
+            : a,
+        ),
+      };
+    },
+  },
+  {
     // A 12-08 test build had invented fun_* events; they were removed again.
     id: 'remove-fun-events-1208',
     apply(next) {
