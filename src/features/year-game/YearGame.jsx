@@ -235,7 +235,7 @@ export default function YearGame() {
   // until March (it stays answerable from 알림, and its deadline is week 4).
   const deferred = (id) => state.week === 0 && id === 'winter_study';
   const spaced = (id) =>
-    !autoShown[weekKey] || autoShown[weekKey] === id || choiceDeadline(id) <= state.week;
+    !autoShown[weekKey] || autoShown[weekKey] === id || choiceDeadline(id, state) <= state.week;
   const firstEvent = state.pending.find((id) => !deferred(id) && spaced(id));
   const newEvent =
     !game.developer &&

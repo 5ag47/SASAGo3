@@ -11,7 +11,7 @@ import {
 } from './catalog.js';
 import { applyEffects, clamp, random } from './random.js';
 import { assess } from './grades.js';
-import { beginWeek, notice, dispatchDayEvents } from './events.js';
+import { beginWeek, notice, dispatchDayEvents, weeklyEvent } from './events.js';
 import { abandonMinigame } from './minigames.js';
 import { expireTasks, workTask } from './tasks.js';
 import { assessmentsOnDay } from './school-calendar.js';
@@ -506,7 +506,7 @@ export function resolveWeek(source, { automatic = false, until } = {}) {
     );
   else if (previousStage) messages.push('컨디션 회복 · 학습 효율 정상');
   for (const id of [...state.pending])
-    if (choiceDeadline(id) <= state.week) {
+    if (choiceDeadline(id, state) <= state.week) {
       if (id.startsWith('story_quiz_crisis_') && state.campaign.quiz) {
         for (const course of state.campaign.quiz.courses)
           state.assessments.push({
@@ -598,6 +598,8 @@ function closeRunDay(state, day) {
   expireTasks(state, run.messages, day);
   const beforePending = new Set(state.pending);
   dispatchDayEvents(state, day, 'end');
+  // The week's one pool event comes after the whole schedule has run.
+  const pooled = day === 6 ? weeklyEvent(state) : null;
   for (const event of state.pending.filter((id) => !beforePending.has(id)))
     run.alerts.push({
       kind: 'notice',
@@ -605,6 +607,8 @@ function closeRunDay(state, day) {
       text: events[event].description,
       event,
     });
+  if (pooled && !state.pending.includes(pooled))
+    run.alerts.push({ kind: 'notice', title: events[pooled].name, text: state.notices[0].text });
   for (const exam of assessmentsOnDay(state.week, day)) {
     if (
       exam.kind === 'quiz' &&

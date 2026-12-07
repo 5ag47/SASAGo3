@@ -4,7 +4,7 @@ import { solveActiveTaskGames } from '../helpers/task-games.js';
 import assert from 'node:assert/strict';
 import { createGame, transition, planPreset, ENDINGS } from '../../src/domain/engine.js';
 import { baseState, migrateState, validateState } from '../../src/domain/state.js';
-import { beginWeek } from '../../src/domain/events.js';
+import { beginWeek, offerPoolEvent } from '../../src/domain/events.js';
 import { courseAbility } from '../../src/domain/course-progress.js';
 import { assess, resolveAdmission } from '../../src/domain/grades.js';
 import { effectivePlan, lockedSlots } from '../../src/domain/week.js';
@@ -144,6 +144,7 @@ test('a life quiz changes no marks or cash and cannot be answered twice', () => 
   state.week = 6;
   state.pending = [];
   beginWeek(state);
+  offerPoolEvent(state, 'common_knowledge');
   const after = transition(state, {
     type: 'choose',
     event: 'common_knowledge',
@@ -161,6 +162,7 @@ test('dorm rule decisions reduce reputation without a separate discipline stat',
   state.week = 3;
   state.pending = [];
   beginWeek(state);
+  offerPoolEvent(state, 'dorm_delivery');
   assert.equal(
     transition(state, { type: 'choose', event: 'dorm_delivery', option: 'room' }).stats.reputation,
     state.stats.reputation - 3,

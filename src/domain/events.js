@@ -17,6 +17,8 @@ import { deliverClassmateNews } from './classmates.js';
 import { effectMap, scenarioScore } from './scenarios.js';
 import { emptyPlan } from './auto-plan.js';
 import { exhibitionTiming } from './exhibition-rules.js';
+import { isVacation } from './senior-year.js';
+import pacing from '../../data/event-pacing.json' with { type: 'json' };
 export { notice } from './notifications.js';
 export function beginWeek(state) {
   announceChapters(state);
@@ -61,10 +63,14 @@ export function beginWeek(state) {
   state.plan = emptyPlan(state);
 }
 
+// Fun and story moments are not tied to a date: one of them comes after the week's
+// schedule (see weeklyEvent), so the player plays the week, then gets one event.
+export const EVENT_POOL = pacing.weights;
 export function dispatchDayEvents(state, day, phase = 'start', definitions = events) {
   for (const [id, event] of Object.entries(definitions)) {
     const special = exhibitionTiming(state, id);
     if (special === null) continue;
+    if (special === undefined && Object.hasOwn(EVENT_POOL, id)) continue;
     const timing = special ?? calendarTiming('event:' + id, event.week, event.day ?? 0);
     if (
       event.manual ||
@@ -84,71 +90,115 @@ export function dispatchDayEvents(state, day, phase = 'start', definitions = eve
         (event.chance <= 0 || random(state) >= event.chance))
     )
       continue;
-    if (event.kind === 'task') {
-      applyEffects(state, event.effect);
-      addTask(state, id, event);
-    } else if (['notice', 'birthday', 'admission', 'creative'].includes(event.kind)) {
-      applyEffects(state, event.effect);
-      Object.assign(state.flags, event.flags);
-      state.money += event.income ?? 0;
-      state.campaign.lateRisk = Math.min(1, state.campaign.lateRisk + (event.lateRisk ?? 0));
-      let text = id === 'story_first_round' ? firstRoundResults(state) : event.description;
-      if (event.scenarioKind === 'exam') {
-        const score = scenarioScore(state, event, () => random(state));
-        state.assessments.push({
-          id: `${id}:${event.grade.assessmentId}`,
-          course: event.course,
-          kind: event.grade.kind,
-          score,
-          term: state.week <= 16 ? 1 : 2,
-          week: state.week,
-        });
-        text = `${event.description} ${score}점.`;
-      }
-      if (event.outcomes) {
-        const outcome = event.outcomes.find((o) => matchesCondition(state, o.when));
-        if (outcome) {
-          applyEffects(state, effectMap(outcome.effects));
-          text = outcome.description;
-        }
-      }
-      if (event.kind === 'birthday') {
-        const popular = state.stats.charm + state.stats.reputation >= 100;
-        applyEffects(state, { stress: popular ? -15 : -6, reputation: popular ? 3 : 1 });
-        text = popular
-          ? '친구들이 작은 케이크를 준비했어요. 스트레스 -15, 평판 +3.'
-          : '조용하지만 따뜻한 축하를 받았어요. 스트레스 -6, 평판 +1.';
-      }
-      if (['top_interview', 'kaist_postech', 'yonsei'].includes(id)) {
-        notice(
-          state,
-          event.name,
-          '전형 일정을 마쳤습니다. 최종 결과는 12월에 발표됩니다.',
-          'event',
-        );
-        continue;
-      }
-      if (['admission', 'creative'].includes(event.kind)) {
-        const accepted = resolveAdmission(state, event);
-        const record = state.admissions.at(-1);
-        const applied = record.applied !== false;
-        if (record.exam && applied) {
-          applyEffects(state, { stress: record.grade <= 3 ? -6 : 6 });
-          text = `수능 ${record.grade}등급. 고대 최저와 정시 결과에 반영돼요.`;
-        } else {
-          if (applied) applyEffects(state, { stress: accepted ? -8 : 8 });
-          text = applied
-            ? `${accepted ? '합격 기준 통과!' : '아쉬운 결과예요.'} 결과 알림에서 점수와 평가 기준을 확인하세요.`
-            : record.exam
-              ? '수능에 응시하지 않았어요.'
-              : '지원하지 않은 전형입니다.';
-        }
-      }
-      notice(state, event.name, text, event.kind === 'notice' ? 'info' : 'event');
-    } else if (!Object.hasOwn(state.choices, id)) {
-      applyEffects(state, event.effect);
-      state.pending.push(id);
-      notice(state, event.name, event.description, 'choice');
-    }
+    deliverEvent(state, id, event);
   }
+}
+
+function deliverEvent(state, id, event) {
+  if (event.kind === 'task') {
+    applyEffects(state, event.effect);
+    addTask(state, id, event);
+  } else if (['notice', 'birthday', 'admission', 'creative'].includes(event.kind)) {
+    applyEffects(state, event.effect);
+    Object.assign(state.flags, event.flags);
+    state.money += event.income ?? 0;
+    state.campaign.lateRisk = Math.min(1, state.campaign.lateRisk + (event.lateRisk ?? 0));
+    let text = id === 'story_first_round' ? firstRoundResults(state) : event.description;
+    if (event.scenarioKind === 'exam') {
+      const score = scenarioScore(state, event, () => random(state));
+      state.assessments.push({
+        id: `${id}:${event.grade.assessmentId}`,
+        course: event.course,
+        kind: event.grade.kind,
+        score,
+        term: state.week <= 16 ? 1 : 2,
+        week: state.week,
+      });
+      text = `${event.description} ${score}점.`;
+    }
+    if (event.outcomes) {
+      const outcome = event.outcomes.find((o) => matchesCondition(state, o.when));
+      if (outcome) {
+        applyEffects(state, effectMap(outcome.effects));
+        text = outcome.description;
+      }
+    }
+    if (event.kind === 'birthday') {
+      const popular = state.stats.charm + state.stats.reputation >= 100;
+      applyEffects(state, { stress: popular ? -15 : -6, reputation: popular ? 3 : 1 });
+      text = popular
+        ? '친구들이 작은 케이크를 준비했어요. 스트레스 -15, 평판 +3.'
+        : '조용하지만 따뜻한 축하를 받았어요. 스트레스 -6, 평판 +1.';
+    }
+    if (['top_interview', 'kaist_postech', 'yonsei'].includes(id)) {
+      notice(state, event.name, '전형 일정을 마쳤습니다. 최종 결과는 12월에 발표됩니다.', 'event');
+      return;
+    }
+    if (['admission', 'creative'].includes(event.kind)) {
+      const accepted = resolveAdmission(state, event);
+      const record = state.admissions.at(-1);
+      const applied = record.applied !== false;
+      if (record.exam && applied) {
+        applyEffects(state, { stress: record.grade <= 3 ? -6 : 6 });
+        text = `수능 ${record.grade}등급. 고대 최저와 정시 결과에 반영돼요.`;
+      } else {
+        if (applied) applyEffects(state, { stress: accepted ? -8 : 8 });
+        text = applied
+          ? `${accepted ? '합격 기준 통과!' : '아쉬운 결과예요.'} 결과 알림에서 점수와 평가 기준을 확인하세요.`
+          : record.exam
+            ? '수능에 응시하지 않았어요.'
+            : '지원하지 않은 전형입니다.';
+      }
+    }
+    notice(state, event.name, text, event.kind === 'notice' ? 'info' : 'event');
+  } else if (!Object.hasOwn(state.choices, id)) {
+    applyEffects(state, event.effect);
+    state.pending.push(id);
+    state.flags.choicesThisWeek =
+      state.flags.choiceWeek === state.week ? (state.flags.choicesThisWeek ?? 0) + 1 : 1;
+    state.flags.choiceWeek = state.week;
+    notice(state, event.name, event.description, 'choice');
+  }
+}
+
+// After the week's schedule: one event from the pool, weighted toward the fun ones,
+// never the same one twice, drawn with the save's seed. A week that already asked the
+// player to decide two things or more gets none, and so do vacations (the player is home).
+export function weeklyEvent(state) {
+  if (state.week < pacing.firstWeek || state.week > 39 || isVacation(state.week)) return null;
+  if (state.flags.choiceWeek === state.week && state.flags.choicesThisWeek >= 2) return null;
+  const ready = Object.entries(EVENT_POOL).filter(([id]) => {
+    const event = events[id];
+    return (
+      event &&
+      event.week <= state.week &&
+      exhibitionTiming(state, id) === undefined &&
+      !state.flags.eventDeliveries?.[id] &&
+      !Object.hasOwn(state.choices, id) &&
+      !state.pending.includes(id) &&
+      (!event.course || state.courses.includes(event.course)) &&
+      matchesCondition(state, event.when)
+    );
+  });
+  if (!ready.length) return null;
+  let roll = random(state) * ready.reduce((sum, [, weight]) => sum + weight, 0);
+  const [id] = ready.find(([, weight]) => (roll -= weight) < 0) ?? ready.at(-1);
+  return offerPoolEvent(state, id);
+}
+
+// Delivers one pool event now (once per game). Returns its id, or null if it cannot come.
+export function offerPoolEvent(state, id) {
+  const event = events[id];
+  if (
+    !event ||
+    state.flags.eventDeliveries?.[id] ||
+    Object.hasOwn(state.choices, id) ||
+    !matchesCondition(state, event.when)
+  )
+    return null;
+  state.flags.eventDeliveries ??= {};
+  state.flags.eventDeliveries[id] = true;
+  state.flags.poolDeadlines = { ...state.flags.poolDeadlines, [id]: Math.min(40, state.week + 1) };
+  deliverEvent(state, id, event);
+  return id;
 }

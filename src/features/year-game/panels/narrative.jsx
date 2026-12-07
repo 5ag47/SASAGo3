@@ -39,9 +39,9 @@ export default function NarrativePanels(context) {
                   <span>
                     <b>{events[id].name}</b>
                     <small>
-                      {choiceDeadline(id) === state.week
+                      {choiceDeadline(id, state) === state.week
                         ? '이번 주 마감'
-                        : `${choiceDeadline(id) - state.week}주 남음`}
+                        : `${choiceDeadline(id, state) - state.week}주 남음`}
                     </small>
                   </span>
                   <ChevronRight size={16} />

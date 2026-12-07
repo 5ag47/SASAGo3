@@ -135,6 +135,8 @@ test('unfinished mini-games expire at their deadline without blocking week progr
     let state = choose(atEvent(id), id, option);
     state.week = choiceDeadline(id);
     state = transition(state, { type: 'advance' });
+    // The week's pool event may pause the replay once more before the week closes.
+    while (state.weekRun) state = transition(state, { type: 'advance' });
     assert.equal(state.choices[id], 'skipped');
     assert.equal(state.minigames[key].phase, 'abandoned');
     assert.ok(!state.pending.includes(id));

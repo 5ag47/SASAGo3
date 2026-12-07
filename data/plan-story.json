@@ -2,15 +2,24 @@
   "story_crush": {
     "week": 2,
     "name": "좋아하는 애가 생겼다",
-    "description": "자습실에서 자꾸 눈길이 가는 사람이 생겼다.",
+    "description": "정독실에서 자꾸 눈길이 가는 사람이 생겼다. 지정석이라 자리는 멀기만 하다.",
     "kind": "choice",
     "options": [
       {
         "id": "continue",
-        "label": "조금씩 알아가 보기",
-        "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다.",
+        "label": "그 애 정독실 자리에 몰래 간식을 둔다",
+        "detail": "들키지 않게, 하지만 알아채게…",
         "flags": {
           "romance_open": true
+        },
+        "chanceResult": {
+          "chance": 0.3,
+          "success": {
+            "stress": -5
+          },
+          "failure": {
+            "stress": 5
+          }
         }
       },
       {
@@ -37,7 +46,7 @@
         "label": "눈웃음을 짓는다",
         "detail": "선택 결과는 이야기와 다음 일정에 반영됩니다.",
         "chanceResult": {
-          "chance": 0.5,
+          "chance": 0.3,
           "success": {
             "hp": 18
           },
@@ -81,7 +90,16 @@
         "flags": {
           "romance_drink": true
         },
-        "lateRisk": 0.2
+        "lateRisk": 0.2,
+        "chanceResult": {
+          "chance": 0.3,
+          "success": {
+            "stress": -6
+          },
+          "failure": {
+            "stress": 4
+          }
+        }
       },
       {
         "id": "greet",
@@ -124,6 +142,15 @@
         "cost": 1500,
         "flags": {
           "romance_snack": true
+        },
+        "chanceResult": {
+          "chance": 0.3,
+          "success": {
+            "stress": -5
+          },
+          "failure": {
+            "stress": 6
+          }
         }
       },
       {
@@ -185,6 +212,15 @@
         "cost": 1000,
         "flags": {
           "romance_snack": true
+        },
+        "chanceResult": {
+          "chance": 0.4,
+          "success": {
+            "reputation": 2
+          },
+          "failure": {
+            "stress": 5
+          }
         }
       }
     ],
