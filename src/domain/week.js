@@ -382,6 +382,34 @@ export function skipRunTask(state) {
   run.waiting = null;
   return true;
 }
+// 전시 모드: studying with no regard for health ends in the 보건실. The rest of the week's
+// slots become rest, and the visitor sees it as a scene (the event is answered in one click).
+const COLLAPSE_EVENT = 'story_collapse';
+function collapseIfDrained(state) {
+  const run = state.weekRun;
+  if (
+    !state.flags.exhibition ||
+    state.stats.hp > 0 ||
+    state.flags.exhibitionCollapsed === state.week
+  )
+    return false;
+  state.flags.exhibitionCollapsed = state.week;
+  for (let index = run.cursor; index < 21; index++)
+    if (!run.plan[index].fixed)
+      run.plan[index] = { activity: index % 3 === 0 ? 'skip' : 'sleep', target: null };
+  run.messages.push('체력이 바닥나 쓰러짐 · 이번 주 남은 자습은 휴식');
+  if (!state.pending.includes(COLLAPSE_EVENT)) {
+    delete state.choices[COLLAPSE_EVENT];
+    state.pending.push(COLLAPSE_EVENT);
+    run.alerts.push({
+      kind: 'notice',
+      title: events[COLLAPSE_EVENT].name,
+      text: events[COLLAPSE_EVENT].description,
+      event: COLLAPSE_EVENT,
+    });
+  }
+  return true;
+}
 function pauseForNotice(run, automatic) {
   if (automatic) run.alerts.length = 0;
   if (!run.alerts.length) return false;
@@ -434,6 +462,7 @@ export function resolveWeek(source, { automatic = false, until } = {}) {
       if (!automatic) return state;
       skipRunTask(state);
     }
+    if (collapseIfDrained(state) && pauseForNotice(run, automatic)) return state;
   }
   if (until && !until.afterNight) return state;
   closeRunDay(state, 6);

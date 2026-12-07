@@ -239,3 +239,9 @@ html .setup-card p.exhibition-mode-label {
   background: #7b4bd6;
   border-radius: 999px;
 }
+.ex-condition.tired,
+.ex-condition.burnout,
+.ex-condition.collapsed {
+  font-weight: 700;
+  color: #c8352e;
+}

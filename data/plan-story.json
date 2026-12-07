@@ -2922,5 +2922,23 @@
         }
       }
     ]
+  },
+  "story_collapse": {
+    "week": 40,
+    "name": "쓰러졌다",
+    "description": "공부만 하다가 눈앞이 캄캄해졌다. 눈을 떠 보니 보건실 침대 위. 선생님이 이번 주는 무조건 쉬라고 하신다.",
+    "kind": "choice",
+    "options": [
+      {
+        "id": "rest",
+        "label": "보건실에서 푹 쉰다",
+        "detail": "체력 +25 · 스트레스 −10 · 이번 주 남은 자습은 모두 휴식",
+        "effect": {
+          "hp": 25,
+          "stress": -10
+        }
+      }
+    ],
+    "manual": true
   }
 }

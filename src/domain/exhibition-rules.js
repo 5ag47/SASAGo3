@@ -31,11 +31,29 @@ export function exhibitionTiming(state, id) {
   return at ? { week: at[0], day: at[1] } : undefined;
 }
 
+// "이대로 하면": a pace that ends the week worn out cannot be kept up for a year.
+// Ending the week 피로 or 번아웃 means the same plan collapses the next week (measured:
+// a crammed week leaves health ~40 and stress 75+, the next one ends in the 보건실), so
+// the visitor's math stops growing. A little strain only slows it.
+const KEEP_BY_STRAIN = [1, 0.5, 0, 0];
+export function conditionKeep(state) {
+  const last = state.history.at(-1)?.week;
+  if (state.flags.exhibitionCollapsed !== undefined && state.flags.exhibitionCollapsed === last)
+    return { keep: 0, condition: 'collapsed' };
+  const stage = state.fatigue ?? 0;
+  return {
+    keep: KEEP_BY_STRAIN[stage] ?? 1,
+    condition: ['good', 'strain', 'tired', 'burnout'][stage],
+  };
+}
+
 // Math trend over the weeks played since March, projected to the interview week.
 export function academicTrend(state) {
   const played = state.history.filter((entry) => entry.week >= 1);
   const now = state.stats.math;
-  if (!played.length) return { start: now, now, perWeek: 0, weeks: 0, projected: Math.round(now) };
+  const { keep, condition } = conditionKeep(state);
+  if (!played.length)
+    return { start: now, now, perWeek: 0, weeks: 0, keep, condition, projected: Math.round(now) };
   const start = played[0].beforeStats.math;
   const perWeek = (now - start) / played.length;
   const remaining = Math.max(0, EXHIBITION_INTERVIEW_WEEK - state.week);
@@ -45,20 +63,29 @@ export function academicTrend(state) {
     perWeek: Math.round(perWeek * 10) / 10,
     weeks: played.length,
     stress: Math.round(state.stats.stress),
-    projected: Math.round(clamp(now + perWeek * remaining * TREND_KEEP)),
+    keep,
+    condition,
+    // A falling trend keeps falling; only growth is held back by a worn-out body.
+    projected: Math.round(clamp(now + perWeek * remaining * TREND_KEEP * (perWeek > 0 ? keep : 1))),
   };
 }
 
 const trendOf = (state) => state.flags.exhibitionTrend ?? academicTrend(state);
 const interviewOf = (state) => state.flags[`${EXHIBITION_INTERVIEW_EVENT}_score`] ?? 0;
 export function exhibitionPasses(state) {
-  const { projected } = trendOf(state),
+  const { projected, keep = 1 } = trendOf(state),
     score = interviewOf(state);
   if (projected >= PASS_PROJECTION) return score >= MIN_INTERVIEW;
-  return projected >= BORDER_PROJECTION && score >= BORDER_INTERVIEW;
+  // A great interview cannot rescue a body that has already given out.
+  return keep > 0 && projected >= BORDER_PROJECTION && score >= BORDER_INTERVIEW;
 }
 export function exhibitionReason(state) {
-  const { projected } = trendOf(state);
+  const { projected, condition } = trendOf(state);
+  if (projected < PASS_PROJECTION && condition === 'collapsed')
+    return '공부만 하다 쓰러짐 · 이대로면 1년을 못 버팀';
+  if (projected < PASS_PROJECTION && condition === 'burnout')
+    return '번아웃 · 이대로면 실력이 더 오르지 않음';
+  if (projected < PASS_PROJECTION && condition === 'tired') return '피로 누적 · 이대로면 곧 쓰러짐';
   if (projected < BORDER_PROJECTION) return `이대로면 11월 수학 ${projected} · 학업 부족`;
   if (projected < PASS_PROJECTION) return `11월 수학 ${projected} · 면접으로 뒤집기 실패`;
   return '면접 부족';

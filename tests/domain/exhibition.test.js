@@ -61,13 +61,25 @@ test('exhibition: the full winter prologue, then March', () => {
   assert.equal(state.history.length, WINTER_WEEKS);
 });
 
+// A week from one of the planner's ready-made timetables, finished in one go.
+function presetWeek(state, preset) {
+  state = transition(state, { type: 'preset', preset });
+  state.pending = [];
+  state = transition(state, { type: 'advance' });
+  while (state.weekRun) {
+    state.pending = [];
+    state = transition(state, { type: 'advance', skipTask: true });
+  }
+  state.pending = [];
+  return state;
+}
+const mathCourse = (state) =>
+  studyCourses(state).find((id) => courses[id].ability === 'math' && !courses[id].gradeOnly);
+
 test('exhibition: a rising math trend passes SNU after the interview mini-game', () => {
-  let state = prologue(createGame(profile(true)));
-  const math = studyCourses(state).find(
-    (id) => courses[id].ability === 'math' && !courses[id].gradeOnly,
-  );
-  state = playWeek(state, { activity: 'study', target: math });
+  let state = presetWeek(prologue(createGame(profile(true))), 'math');
   const trend = academicTrend(state);
+  assert.equal(trend.condition, 'good');
   assert.ok(trend.perWeek > 0);
   assert.ok(trend.projected >= PASS_PROJECTION);
   state = slipAndInterview(state, 'aim_good');
@@ -124,4 +136,53 @@ test('exhibition: the 놀기 card preset exists only in the exhibition build', (
     () => transition(createGame(profile(false)), { type: 'preset', preset: 'play' }),
     /프리셋/,
   );
+});
+
+test('exhibition: cramming every slot burns out, so the trend stops and the visitor fails', () => {
+  let state = prologue(createGame(profile(true)));
+  state = playWeek(state, { activity: 'study', target: mathCourse(state) });
+  const trend = academicTrend(state);
+  assert.ok(trend.perWeek > 0, 'the cram week itself still raised math');
+  assert.ok(['tired', 'burnout'].includes(trend.condition));
+  assert.equal(trend.keep, 0);
+  assert.ok(trend.projected < PASS_PROJECTION);
+  state = slipAndInterview(state, 'aim_perfect');
+  assert.equal(finalOutcome(state).best, null);
+  const snu = state.admissions.find((a) => a.profile === 'top_interview');
+  assert.match(snu.reason, /피로|번아웃|쓰러짐/);
+});
+
+test('exhibition: running out of health sends the visitor to the 보건실 for the rest of the week', () => {
+  let state = prologue(createGame(profile(true)));
+  const math = mathCourse(state);
+  state = playWeek(state, { activity: 'study', target: math });
+  state = transition(state, {
+    type: 'plan_week',
+    slots: state.plan.map((s) => (s.fixed ? s : { activity: 'study', target: math })),
+    nights: state.campaign.nights,
+  });
+  state.pending = [];
+  state = transition(state, { type: 'advance' });
+  let collapsed = false;
+  while (state.weekRun) {
+    if (state.pending.includes('story_collapse')) {
+      collapsed = true;
+      const rest = state.weekRun.plan.slice(state.weekRun.cursor);
+      assert.ok(rest.every((s) => s.fixed || ['sleep', 'skip'].includes(s.activity)));
+      state = transition(state, { type: 'choose', event: 'story_collapse', option: 'rest' });
+    }
+    state.pending = state.pending.filter((id) => id === 'story_collapse');
+    state = transition(state, { type: 'advance', skipTask: true });
+  }
+  assert.ok(collapsed);
+  assert.equal(state.flags.exhibitionCollapsed, state.history.at(-1).week);
+  assert.equal(academicTrend(state).condition, 'collapsed');
+});
+
+test('the 보건실 collapse never happens outside the exhibition', () => {
+  let state = prologue(createGame(profile(false)));
+  state.stats.hp = 1;
+  state = playWeek(state, { activity: 'study', target: mathCourse(state) });
+  state = playWeek(state, { activity: 'study', target: mathCourse(state) });
+  assert.equal(state.flags.exhibitionCollapsed, undefined);
 });

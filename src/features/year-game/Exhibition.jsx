@@ -8,6 +8,13 @@ import './exhibition.css';
 // 전시 모드 (?exhibition=1) only: the booth flow around the normal game screens.
 // Every result here comes from the engine; these components only show it and send commands.
 
+const CONDITION = {
+  good: '좋음 · 끝까지 버틸 수 있는 계획',
+  strain: '조금 지침 · 성장 속도 절반',
+  tired: '피로 누적 · 이대로면 곧 쓰러짐 (성장 멈춤)',
+  burnout: '번아웃 · 이대로면 더 오르지 않음 (성장 멈춤)',
+  collapsed: '공부만 하다 쓰러짐 · 보건실행 (성장 멈춤)',
+};
 // 합격 발표: an envelope the visitor opens, then the stamp (or a funny 불합격) and why.
 export function ResultReveal({ state, busy, onEnding }) {
   const [opened, setOpened] = useState(false);
@@ -50,13 +57,19 @@ export function ResultReveal({ state, busy, onEnding }) {
                 </dd>
               </>
             )}
+            {trend?.condition && (
+              <>
+                <dt>컨디션</dt>
+                <dd className={`ex-condition ${trend.condition}`}>{CONDITION[trend.condition]}</dd>
+              </>
+            )}
             {score !== undefined && (
               <>
                 <dt>면접</dt>
                 <dd>{score}점</dd>
               </>
             )}
-            {!passed && snu?.reason && (
+            {!passed && snu?.reason && (trend?.keep ?? 1) > 0 && (
               <>
                 <dt>이유</dt>
                 <dd>{snu.reason}</dd>
