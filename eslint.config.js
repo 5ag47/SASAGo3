@@ -1,13 +1,14 @@
 import globals from 'globals';
 import js from '@eslint/js';
 export default [
-  { ignores: ['node_modules/**', 'dist/**', '.local/**', '.wrangler/**'] },
+  { ignores: ['node_modules/**', 'dist/**', '.local/**', '.wrangler/**', '.vercel/**'] },
   {
     files: [
       'src/domain/**/*.js',
       'src/platform/**/*.js',
       'src/features/year-game/**/*.{js,jsx}',
       'server/**/*.{js,mjs}',
+      'api/**/*.js',
       'tools/**/*.mjs',
       'tools/**/*.js',
       'tools/task-editor/**/*.jsx',
