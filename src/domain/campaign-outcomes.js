@@ -2,7 +2,7 @@ import { gpa } from './academic-grades.js';
 import { notice } from './notifications.js';
 import { events } from './catalog.js';
 import { balance } from './balance.js';
-import { exhibitionPasses } from './exhibition-rules.js';
+import { exhibitionPasses, exhibitionReason } from './exhibition-rules.js';
 // 3-1 weighs more than any single earlier term, but five earlier terms still count.
 export function cumulativeGpa(state) {
   const current = gpa(state, 1);
@@ -70,15 +70,17 @@ export function finalCampaignResults(state) {
           s.reputation > 15 &&
           s.math > 60 &&
           (state.flags.story_interview_snu_score ?? state.interviewScore) >= 50,
-      !state.flags.hannah_first_round_snu
-        ? '1차 불합격'
-        : s.math <= 60
-          ? '수학 부족'
-          : s.reputation <= 15
-            ? '평판 부족'
-            : s.hp <= 10
-              ? '건강 악화'
-              : '면접 부족',
+      state.flags.exhibition
+        ? exhibitionReason(state)
+        : !state.flags.hannah_first_round_snu
+          ? '1차 불합격'
+          : s.math <= 60
+            ? '수학 부족'
+            : s.reputation <= 15
+              ? '평판 부족'
+              : s.hp <= 10
+                ? '건강 악화'
+                : '면접 부족',
     ],
     [
       'kaist_postech',

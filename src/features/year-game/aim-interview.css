@@ -183,3 +183,87 @@
 .event-dialogue:has(.aim-interview) {
   background: #0d0b12f2;
 }
+/* 전시 모드 연출: speech bubble, heart burst on a hit, a shake on a miss. */
+.aim-interview.showy .aim-stage {
+  height: 250px;
+}
+.aim-interview.showy .aim-professor {
+  margin-top: 60px;
+}
+.aim-bubble {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  max-width: 86%;
+  padding: 8px 14px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1c1824;
+  background: #fff;
+  border-radius: 14px;
+  transform: translateX(-50%);
+  animation: aim-pop 0.25s ease-out;
+}
+.aim-bubble::after {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  border: 8px solid transparent;
+  border-top-color: #fff;
+  border-bottom: 0;
+  content: '';
+  transform: translateX(-50%);
+}
+.aim-interview.showy .aim-verdict {
+  top: auto;
+  bottom: 52px;
+  font-size: 34px;
+  text-shadow: 0 3px 0 #000;
+  animation: aim-pop 0.3s ease-out;
+}
+@keyframes aim-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.6);
+  }
+}
+.aim-interview.showy .aim-verdict {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.aim-burst {
+  position: absolute;
+  top: 58%;
+  left: 50%;
+  pointer-events: none;
+}
+.aim-burst i {
+  position: absolute;
+  font-style: normal;
+  font-size: 22px;
+  color: #ff5c7a;
+  animation: aim-burst 0.8s ease-out forwards;
+  transform: rotate(var(--a)) translateY(0);
+}
+@keyframes aim-burst {
+  to {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-110px) scale(1.4);
+  }
+}
+.aim-stage.react-miss {
+  animation: aim-shake 0.4s ease-in-out;
+}
+.aim-stage.react-hit {
+  box-shadow: 0 0 30px #ffe14d inset;
+}
+@keyframes aim-shake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}

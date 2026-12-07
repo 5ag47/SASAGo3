@@ -15,6 +15,7 @@ export default function Setup({
   mode,
   developer,
   developerAvailable,
+  exhibition = false,
   seed = 20261013,
 }) {
   const [step, setStep] = useState(0);
@@ -41,7 +42,6 @@ export default function Setup({
     role: 'steady',
     major: 'math',
     electives: [],
-    exhibition: false,
   });
   const preview = createGame({ ...profile, name: profile.name.trim() || '사사' }, seed);
   const change = (key, value) => setProfile((previous) => ({ ...previous, [key]: value }));
@@ -197,18 +197,6 @@ export default function Setup({
                     </button>
                   ))}
                 </fieldset>
-                <label className="exhibition-toggle">
-                  <input
-                    type="checkbox"
-                    checked={profile.exhibition}
-                    disabled={busy}
-                    onChange={(e) => change('exhibition', e.target.checked)}
-                  />
-                  <span>
-                    <b>전시용 체험판</b>
-                    <small>앞부분만 플레이하고 타임슬립으로 최종 면접과 엔딩까지</small>
-                  </span>
-                </label>
               </>
             )}
             <div className="setup-submit">
@@ -229,7 +217,9 @@ export default function Setup({
                 <button
                   className="primary"
                   disabled={busy || !gpaValid}
-                  onClick={() => onCreate({ ...profile, priorGpa })}
+                  onClick={() =>
+                    onCreate({ ...profile, priorGpa, ...(exhibition ? { exhibition: true } : {}) })
+                  }
                 >
                   수강신청 완료 <ArrowRight size={17} />
                 </button>
@@ -238,7 +228,8 @@ export default function Setup({
           </>
         )}
         {developer && <p className="test-mode-label">테스트 모드</p>}
-        {developerAvailable && (
+        {exhibition && <p className="test-mode-label exhibition-mode-label">전시 모드</p>}
+        {developerAvailable && !exhibition && (
           <a className="developer-entry" href={developer ? '/' : '?developer=1'}>
             {developer ? '일반 모드로 돌아가기' : '개발자 테스트 모드'}
           </a>

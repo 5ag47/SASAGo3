@@ -347,28 +347,6 @@
   margin: 0;
 }
 /* 전시용 체험판 */
-.exhibition-toggle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 14px;
-  padding: 10px 14px;
-  background: #fff7dc;
-  border: 2px dashed #d6a93a;
-  border-radius: 10px;
-  cursor: pointer;
-}
-.exhibition-toggle input {
-  width: 20px;
-  height: 20px;
-}
-.exhibition-toggle span {
-  display: grid;
-  gap: 2px;
-}
-.exhibition-toggle small {
-  color: #7a6230;
-}
 .lobby-actions .time-slip {
   color: #fff;
   background: linear-gradient(135deg, #7b4bd6, #c04fd0);

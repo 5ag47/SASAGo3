@@ -4,6 +4,8 @@ import { developerTransition, DEVELOPER_ACTIONS } from '../domain/developer.js';
 
 export const BACKUP_KEY = `${SAVE_KEY}-backup`;
 export const DEVELOPER_SAVE_KEY = `${SAVE_KEY}-developer`;
+// 전시 모드 keeps its own save so a booth never touches a player's real game.
+export const EXHIBITION_SAVE_KEY = `${SAVE_KEY}-exhibition`;
 export const MAX_SAVE_BYTES = 1500000;
 export function resetLocal(
   source,

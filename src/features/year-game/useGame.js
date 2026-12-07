@@ -5,6 +5,7 @@ import { progressSummary } from '../../platform/command-log.js';
 import {
   commitLocal,
   DEVELOPER_SAVE_KEY,
+  EXHIBITION_SAVE_KEY,
   loadLocal,
   replaceLocal,
   resetLocal,
@@ -28,7 +29,11 @@ import {
 async function withSaveLock(saveKey, fn) {
   if (navigator.locks)
     return navigator.locks.request(
-      saveKey === DEVELOPER_SAVE_KEY ? 'sasago3-year-save-developer' : 'sasago3-year-save',
+      saveKey === DEVELOPER_SAVE_KEY
+        ? 'sasago3-year-save-developer'
+        : saveKey === EXHIBITION_SAVE_KEY
+          ? 'sasago3-year-save-exhibition'
+          : 'sasago3-year-save',
       fn,
     );
   return fn();
@@ -45,7 +50,14 @@ export default function useGame({
     () =>
       developerAvailable && new URLSearchParams(window.location.search).get('developer') === '1',
   );
-  const saveKey = developer ? DEVELOPER_SAVE_KEY : SAVE_KEY;
+  // 전시 모드: opened like the developer mode, by address (?exhibition=1), never from a menu.
+  const [exhibition] = useState(
+    () =>
+      !serverMode &&
+      !developer &&
+      new URLSearchParams(window.location.search).get('exhibition') === '1',
+  );
+  const saveKey = developer ? DEVELOPER_SAVE_KEY : exhibition ? EXHIBITION_SAVE_KEY : SAVE_KEY;
   const [loaded] = useState(() =>
     serverMode ? { state: baseState(), issue: null } : loadLocal(undefined, saveKey),
   );
@@ -353,6 +365,7 @@ export default function useGame({
     mode: serverMode ? 'server' : 'local',
     developer,
     developerAvailable,
+    exhibition,
     user,
     login,
     logout,

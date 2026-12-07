@@ -16,6 +16,7 @@ import { activityLock } from './senior-year.js';
 import { deliverClassmateNews } from './classmates.js';
 import { effectMap, scenarioScore } from './scenarios.js';
 import { emptyPlan } from './auto-plan.js';
+import { exhibitionTiming } from './exhibition-rules.js';
 export { notice } from './notifications.js';
 export function beginWeek(state) {
   announceChapters(state);
@@ -62,7 +63,9 @@ export function beginWeek(state) {
 
 export function dispatchDayEvents(state, day, phase = 'start', definitions = events) {
   for (const [id, event] of Object.entries(definitions)) {
-    const timing = calendarTiming('event:' + id, event.week, event.day ?? 0);
+    const special = exhibitionTiming(state, id);
+    if (special === null) continue;
+    const timing = special ?? calendarTiming('event:' + id, event.week, event.day ?? 0);
     if (
       event.manual ||
       (event.phase ?? 'start') !== phase ||

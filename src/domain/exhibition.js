@@ -1,9 +1,14 @@
 // 전시용 체험판 (2026-12 plan report): play the start and a few fun events, then a time-slip
 // button jumps to the final SNU interview and, after it, straight to the results and ending.
-// The result follows how the visitor played: lots of math study → almost always accepted,
-// lots of games → almost always not. Pure rules over the state; the UI only sends `time_slip`.
+// The result follows the visitor's stat trend (exhibition-rules.js): the jump plays the year
+// out at that pace. Pure rules over the state; the UI only sends `time_slip`.
 import { events, LAST_WEEK } from './catalog.js';
-import { EXHIBITION_INTERVIEW_EVENT, playStyle } from './exhibition-rules.js';
+import {
+  academicTrend,
+  EXHIBITION_FIRST_SLIP_WEEK,
+  EXHIBITION_INTERVIEW_EVENT,
+  EXHIBITION_INTERVIEW_WEEK,
+} from './exhibition-rules.js';
 import { beginWeek } from './events.js';
 import { finalCampaignResults } from './campaign-outcomes.js';
 import { secondSemesterCourses } from './enrollment.js';
@@ -11,10 +16,9 @@ import { enrollCourses } from './course-progress.js';
 import { emptyPlan } from './auto-plan.js';
 import { notice } from './notifications.js';
 import { announceChapters } from './story.js';
-import { clamp } from './random.js';
 import { requireRule } from './errors.js';
 
-export const EXHIBITION_INTERVIEW_WEEK = 35;
+export { EXHIBITION_INTERVIEW_WEEK };
 const INTERVIEW_EVENT = EXHIBITION_INTERVIEW_EVENT;
 const DEPARTMENT = {
   math: '수리과학부',
@@ -26,7 +30,8 @@ const DEPARTMENT = {
 // Which jump the button makes right now, or null when there is none.
 export function timeSlipStage(state) {
   if (!state.flags.exhibition || state.ending || state.weekRun) return null;
-  if (state.week >= 1 && state.week < EXHIBITION_INTERVIEW_WEEK) return 'interview';
+  if (state.week >= EXHIBITION_FIRST_SLIP_WEEK && state.week < EXHIBITION_INTERVIEW_WEEK)
+    return 'interview';
   if (
     state.week >= EXHIBITION_INTERVIEW_WEEK &&
     state.week <= LAST_WEEK &&
@@ -48,19 +53,14 @@ function closeTasks(state) {
 }
 
 function slipToInterview(state) {
-  const style = playStyle(state);
-  state.flags.exhibitionStyle = style;
-  const s = state.stats;
-  if (style === 'math') s.math = Math.max(s.math, 72);
-  else if (style === 'balanced') s.math = Math.max(s.math, 62);
-  else {
-    s.math = Math.min(s.math, 48);
-    s.stress = clamp(s.stress + 15);
-  }
+  // The months in between pass at the visitor's own pace.
+  const trend = academicTrend(state);
+  state.flags.exhibitionTrend = trend;
+  state.stats.math = trend.projected;
   state.courses = secondSemesterCourses(state.major, state.electives);
   enrollCourses(state);
   state.campaign.applications.snu = DEPARTMENT[state.major];
-  // Every visitor gets to play the interview; the interview and play style decide the result.
+  // Every visitor gets to play the interview; the interview and the stat trend decide the result.
   state.flags.hannah_first_round_snu = true;
   skipEventsBefore(state, EXHIBITION_INTERVIEW_WEEK + 1, [INTERVIEW_EVENT]);
   state.pending = [];

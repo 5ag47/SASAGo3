@@ -36,6 +36,13 @@ import Planner from './Planner.jsx';
 import SettingsPanel from './SettingsPanel.jsx';
 import EventScene, { AftermathScene } from './EventScene.jsx';
 import { GamePanel, panelDefinition, NAV } from './panels/index.jsx';
+import {
+  ExhibitionSteps,
+  IdleReset,
+  ResultReveal,
+  SouvenirCard,
+  WeekCards,
+} from './Exhibition.jsx';
 
 export default function YearGame() {
   const game = useGame();
@@ -45,6 +52,8 @@ export default function YearGame() {
   const testHour = Number(developerTime(state).slice(11, 13));
   const night = game.developer ? testHour < 7 || testHour >= 19 : clock.night;
   const tutorial = useTutorial(state, game.user);
+  // 전시 모드 (?exhibition=1): booth screens around the normal game, never in a real save.
+  const booth = game.exhibition && Boolean(state.flags.exhibition);
   const [modal, setModal] = useState(null);
   // First-week coach: each step advances when the player actually does it, never through
   // a "next" button. `undefined` means "not decided yet": a fresh game starts the coach.
@@ -180,14 +189,37 @@ export default function YearGame() {
       ]
     : [];
   // 전시용 체험판: jump to the final interview, then to the results.
-  const slipStage = timeSlipStage(state);
+  const slipStage = game.exhibition ? timeSlipStage(state) : null;
   async function slip() {
     const stage = slipStage;
     const next = await send({ type: 'time_slip' });
     if (!next) return;
     audio.cue();
-    if (stage === 'results') open('admissions');
+    if (stage === 'results') booth ? close() : open('admissions');
     else close();
+  }
+  // 전시 모드 flow: March cards, the result envelope, a souvenir card, and a fresh start.
+  const [cardsDone, setCardsDone] = useState(null);
+  const [souvenir, setSouvenir] = useState(false);
+  async function pickWeek(preset) {
+    if (await send({ type: 'preset', preset })) {
+      setCardsDone(weekKey);
+      open('planner');
+    }
+  }
+  async function chooseEnding(ending) {
+    if (await send({ type: 'ending', ending })) close();
+  }
+  async function handOff() {
+    if (!(await game.reset())) return;
+    setModal(null);
+    setAftermath(null);
+    setAutoShown({});
+    setCoachStep(undefined);
+    setPlaced(0);
+    setEndingSeen(null);
+    setSouvenir(false);
+    setCardsDone(null);
   }
   const openEvent = (eventId) => setModal({ type: 'events', eventId });
   const assign = () => open('planner');
@@ -237,6 +269,15 @@ export default function YearGame() {
   const vacation = isVacation(Math.min(state.week, 40));
   const room = roomImage(vacation, night);
   const openSlots = state.plan.filter((slot) => slot.activity === 'free').length;
+  const quiet = !modal && !newEvent && !aftermath;
+  const showCards =
+    booth &&
+    quiet &&
+    state.week === 1 &&
+    !state.weekRun &&
+    cardsDone !== weekKey &&
+    !state.plan.some((slot) => !slot.fixed && !['free', 'skip'].includes(slot.activity));
+  const showReveal = booth && quiet && state.week > 40 && !state.ending;
   const coaching = state.week <= 2 && !state.weekRun && !state.ending && !coach;
   const nextAction = !coaching ? null : openSlots > 6 ? 'planner' : 'start';
   const term1 = gpa(state);
@@ -264,6 +305,7 @@ export default function YearGame() {
           loginRequired={game.mode === 'server' && !game.user}
           developer={game.developer}
           developerAvailable={game.developerAvailable}
+          exhibition={game.exhibition}
         />
         {game.issue && (
           <div className="boot-issue" role="alert">
@@ -299,7 +341,8 @@ export default function YearGame() {
                 {gameDate} {DAYS[gameDay]}
               </b>
               {game.developer && <em>TEST · {developerTime(state).slice(11)}</em>}
-              {!state.ending && state.week <= 40 && (
+              {booth && <ExhibitionSteps state={state} />}
+              {!booth && !state.ending && state.week <= 40 && (
                 <span className="goal-chip" title="목표">
                   <em>{goal.label}</em>
                   {goal.have ? goal.have.toFixed(2) : '—'}
@@ -423,11 +466,12 @@ export default function YearGame() {
           {game.message}
         </div>
       )}
-      {state.ending && !modal && (
+      {state.ending && !modal && !(booth && souvenir) && (
         <section className="ending-ribbon">
           <strong>{ENDINGS[state.ending.id].title}</strong>
           <span>{endingPlace}</span>
           <button onClick={() => open('yearReport')}>결산 보기</button>
+          {booth && <button onClick={handOff}>다음 사람에게 넘기기</button>}
         </section>
       )}
       {state.ending && endingSeen !== state.ending.id && !modal && (
@@ -439,10 +483,26 @@ export default function YearGame() {
           lines={endingLines}
           onDone={() => {
             setEndingSeen(state.ending.id);
+            booth ? setSouvenir(true) : open('yearReport');
+          }}
+        />
+      )}
+      {booth && souvenir && state.ending && !modal && (
+        <SouvenirCard
+          state={state}
+          place={endingPlace}
+          onHandOff={handOff}
+          onReport={() => {
+            setSouvenir(false);
             open('yearReport');
           }}
         />
       )}
+      {showCards && (
+        <WeekCards busy={busy} onPick={pickWeek} onCustom={() => setCardsDone(weekKey)} />
+      )}
+      {showReveal && <ResultReveal state={state} busy={busy} onEnding={chooseEnding} />}
+      <IdleReset active={booth} onReset={handOff} />
       {aftermath && (
         <AftermathScene
           state={state}

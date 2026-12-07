@@ -15,6 +15,19 @@ export function aimOption(accuracies) {
 }
 // One sweep across the bar takes longer with more 수학 능력 (수세 공부가 심층면접을 돕는다).
 const sweepSeconds = (math) => 0.9 + Math.max(0, Math.min(100, math)) / 100;
+// 전시 모드 연출: the professor asks out loud and reacts to every answer.
+const QUESTIONS = [
+  '자네, 왜 이 학과에 오고 싶나?',
+  '이 문제, 칠판에 한번 풀어 보겠나?',
+  '마지막으로… 수학은 왜 좋아하나?',
+];
+const MOOD = { hit: 'happy', near: 'hmm', miss: 'sweat' };
+const REACTION = {
+  hit: '오호, 훌륭하군!',
+  near: '음… 나쁘지 않네.',
+  miss: '흠흠… 다음 질문.',
+};
+const BURST = Array.from({ length: 8 }, (_, i) => i);
 
 export default function AimInterview({ state, event, busy, onFinish }) {
   const [shots, setShots] = useState([]);
@@ -25,6 +38,9 @@ export default function AimInterview({ state, event, busy, onFinish }) {
   const started = useRef(performance.now());
   const done = shots.length >= AIM_ROUNDS;
   const sweep = sweepSeconds(state.stats.math);
+  const showy = Boolean(state.flags.exhibition);
+  const last = shots.length ? verdict(shots.at(-1)) : null;
+  const mood = showy ? (MOOD[flash ?? last] ?? 'calm') : 'calm';
 
   useEffect(() => {
     if (done) return;
@@ -66,7 +82,7 @@ export default function AimInterview({ state, event, busy, onFinish }) {
 
   const result = done ? aimOption(shots) : null;
   return (
-    <section className="aim-interview" aria-label={event.name}>
+    <section className={`aim-interview ${showy ? 'showy' : ''}`} aria-label={event.name}>
       <header>
         <b>{event.name}</b>
         <span>
@@ -75,19 +91,37 @@ export default function AimInterview({ state, event, busy, onFinish }) {
       </header>
       <button
         type="button"
-        className="aim-stage"
+        className={`aim-stage ${showy && flash ? `react-${flash}` : ''}`}
         onClick={shoot}
         disabled={done || busy}
         aria-label="지금 답변하기"
       >
         <span className="aim-professor" style={{ transform: `translateX(${sway * 34}%)` }}>
-          <Professor />
+          <Professor mood={mood} />
           <i className={`aim-heart ${flash ?? ''}`} aria-hidden="true">
             ♥
           </i>
         </span>
         {flash && <span className={`aim-arrow ${flash}`} aria-hidden="true" />}
         {flash && <em className={`aim-verdict ${flash}`}>{LABEL[flash]}</em>}
+        {showy && (
+          <span className="aim-bubble" aria-live="polite">
+            {flash
+              ? REACTION[flash]
+              : done
+                ? '수고했네. 결과는 곧 알려 주지.'
+                : QUESTIONS[shots.length]}
+          </span>
+        )}
+        {showy && flash === 'hit' && (
+          <span className="aim-burst" aria-hidden="true">
+            {BURST.map((i) => (
+              <i key={i} style={{ '--a': `${i * 45}deg` }}>
+                ♥
+              </i>
+            ))}
+          </span>
+        )}
       </button>
       <div className="aim-bar" aria-hidden="true">
         <span className="zone near" />
@@ -117,7 +151,7 @@ export default function AimInterview({ state, event, busy, onFinish }) {
 }
 
 // A placeholder professor until the illustrated one arrives.
-function Professor() {
+function Professor({ mood = 'calm' }) {
   return (
     <svg viewBox="0 0 120 150" width="120" height="150" aria-hidden="true">
       <path d="M18 150 Q20 100 60 96 Q100 100 102 150Z" fill="#3a3f4b" />
@@ -130,8 +164,25 @@ function Professor() {
       <circle cx="48" cy="60" r="9" fill="none" stroke="#2b2b2b" strokeWidth="3" />
       <circle cx="72" cy="60" r="9" fill="none" stroke="#2b2b2b" strokeWidth="3" />
       <path d="M57 60 H63" stroke="#2b2b2b" strokeWidth="3" />
-      <path d="M40 48 L55 51 M80 48 L65 51" stroke="#5a5048" strokeWidth="3" />
-      <path d="M50 80 Q60 76 70 80" stroke="#7a4b3a" strokeWidth="3" fill="none" />
+      <path
+        d={mood === 'happy' ? 'M40 45 L55 47 M80 45 L65 47' : 'M40 48 L55 51 M80 48 L65 51'}
+        stroke="#5a5048"
+        strokeWidth="3"
+      />
+      <path d={MOUTH[mood] ?? MOUTH.calm} stroke="#7a4b3a" strokeWidth="3" fill="none" />
+      {mood === 'happy' && (
+        <>
+          <ellipse cx="40" cy="74" rx="6" ry="3" fill="#f39a9a" opacity="0.8" />
+          <ellipse cx="80" cy="74" rx="6" ry="3" fill="#f39a9a" opacity="0.8" />
+        </>
+      )}
+      {mood === 'sweat' && <path d="M90 34 Q96 44 90 48 Q84 44 90 34Z" fill="#8fd3ff" />}
     </svg>
   );
 }
+const MOUTH = {
+  calm: 'M50 80 Q60 76 70 80',
+  happy: 'M48 78 Q60 90 72 78',
+  hmm: 'M50 80 H70',
+  sweat: 'M50 82 Q55 78 60 82 Q65 86 70 82',
+};

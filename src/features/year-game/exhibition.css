@@ -1,0 +1,357 @@
+/* 전시 모드 (?exhibition=1) booth screens. */
+.ex-steps {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.ex-steps li {
+  display: flex;
+  flex: none;
+  white-space: nowrap;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 4px 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #8a8a99;
+  background: #ffffffb0;
+  border-radius: 999px;
+}
+.ex-steps li i {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font-style: normal;
+  color: #fff;
+  background: #c4c4d0;
+  border-radius: 50%;
+}
+.ex-steps li.done i {
+  background: #4caf6a;
+}
+.ex-steps li.now {
+  color: #3b2a7a;
+  background: #fff;
+  box-shadow: 0 0 0 2px #7b4bd6;
+}
+.ex-steps li.now i {
+  background: #7b4bd6;
+}
+
+.ex-cards-overlay,
+.ex-souvenir-overlay,
+.ex-idle,
+.ex-reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #140f24cc;
+}
+.ex-cards {
+  display: grid;
+  gap: 14px;
+  width: min(760px, 100%);
+  padding: 28px;
+  text-align: center;
+  background: #fffaf0;
+  border: 4px solid #2a2140;
+  border-radius: 18px;
+  box-shadow: 0 10px 0 #2a2140;
+}
+.ex-cards h2 {
+  margin: 0;
+  font-size: 30px;
+}
+.ex-cards p {
+  margin: 0;
+  font-size: 17px;
+}
+.ex-card-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.ex-card {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 22px 12px;
+  background: #fff;
+  border: 3px solid #2a2140;
+  border-radius: 14px;
+  box-shadow: 0 6px 0 #2a2140;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.ex-card:hover:not(:disabled) {
+  transform: translateY(-6px) rotate(-1deg);
+}
+.ex-card span {
+  font-size: 54px;
+}
+.ex-card b {
+  font-size: 26px;
+}
+.ex-card small {
+  font-size: 14px;
+  color: #5a5470;
+}
+.ex-card.math {
+  background: #e7f0ff;
+}
+.ex-card.balanced {
+  background: #f0fbe8;
+}
+.ex-card.play {
+  background: #fff0f4;
+}
+.ex-custom {
+  justify-self: center;
+  padding: 6px 14px;
+  color: #5a5470;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* 합격 발표 */
+.ex-reveal {
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #3a2a66, #120c22 75%);
+}
+.ex-reveal.pass {
+  background: radial-gradient(circle at 50% 40%, #ffe7f0, #f7a8c4 80%);
+}
+.ex-envelope {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  width: min(440px, 90vw);
+  padding: 90px 24px 34px;
+  color: #3b2a1a;
+  background: #f4e3c3;
+  border: 4px solid #3b2a1a;
+  border-radius: 10px;
+  cursor: pointer;
+  animation: ex-wobble 1.6s ease-in-out infinite;
+}
+.ex-envelope .flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 80px;
+  background: #e5cd9f;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.ex-envelope .flap::after {
+  position: absolute;
+  top: 46px;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  background: #b3262d;
+  border-radius: 50%;
+  content: '';
+  transform: translateX(-50%);
+}
+.ex-envelope b {
+  font-size: 24px;
+}
+.ex-envelope em {
+  margin-top: 10px;
+  font-style: normal;
+  font-weight: 700;
+  color: #b3262d;
+}
+@keyframes ex-wobble {
+  50% {
+    transform: rotate(-2deg) scale(1.03);
+  }
+}
+.ex-letter {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  width: min(480px, 92vw);
+  padding: 30px 28px;
+  text-align: center;
+  background: #fffdf7;
+  border: 4px solid #2a2140;
+  border-radius: 12px;
+  animation: ex-rise 0.5s ease-out;
+}
+.ex-letter h2 {
+  margin: 0;
+  font-size: 26px;
+}
+@keyframes ex-rise {
+  from {
+    opacity: 0;
+    transform: translateY(80px);
+  }
+}
+.ex-stamp {
+  padding: 6px 26px;
+  font-size: 46px;
+  font-weight: 900;
+  letter-spacing: 6px;
+  border: 6px solid currentColor;
+  border-radius: 12px;
+  transform: rotate(-12deg);
+  animation: ex-stamp 0.45s 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.ex-stamp.pass {
+  color: #d32f45;
+}
+.ex-stamp.fail {
+  color: #5a6170;
+}
+@keyframes ex-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-12deg) scale(3);
+  }
+}
+.ex-joke {
+  margin: 0;
+  font-weight: 700;
+}
+.ex-why {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  text-align: left;
+}
+.ex-why dt {
+  font-weight: 700;
+  color: #6a6480;
+}
+.ex-why dd {
+  margin: 0;
+}
+.ex-reveal.fail .ex-letter {
+  animation:
+    ex-rise 0.5s ease-out,
+    ex-droop 0.6s 0.9s ease-in-out both;
+}
+@keyframes ex-droop {
+  50% {
+    transform: rotate(2deg) translateY(6px);
+  }
+}
+.ex-petals i {
+  position: absolute;
+  top: -30px;
+  left: var(--x);
+  font-style: normal;
+  font-size: 26px;
+  color: #fff;
+  text-shadow: 0 0 4px #f48fb1;
+  animation: ex-fall 4s var(--d) linear infinite;
+}
+@keyframes ex-fall {
+  to {
+    transform: translate(60px, 110vh) rotate(540deg);
+  }
+}
+
+/* 기념 카드 */
+.ex-souvenir {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  width: min(380px, 92vw);
+  padding: 22px 22px 18px;
+  text-align: center;
+  background: linear-gradient(180deg, #fff6d8, #ffe0ec);
+  border: 5px solid #2a2140;
+  border-radius: 20px;
+  box-shadow: 0 12px 0 #2a2140;
+  animation: ex-rise 0.5s ease-out;
+}
+.ex-souvenir.retry {
+  background: linear-gradient(180deg, #e8f0ff, #f2e8ff);
+}
+.ex-souvenir header {
+  display: grid;
+  font-size: 28px;
+  font-weight: 900;
+}
+.ex-souvenir header span {
+  display: inline;
+  color: #7b4bd6;
+}
+.ex-souvenir header small {
+  font-size: 12px;
+  font-weight: 600;
+  color: #6a6480;
+}
+.ex-souvenir img {
+  width: 150px;
+  height: 190px;
+  object-fit: contain;
+}
+.ex-souvenir h2 {
+  margin: 0;
+  font-size: 24px;
+}
+.ex-souvenir-ending {
+  display: grid;
+  margin: 0;
+  font-size: 16px;
+}
+.ex-souvenir-ending b {
+  font-size: 22px;
+  color: #d32f45;
+}
+.ex-souvenir-trend {
+  margin: 0;
+  font-size: 13px;
+  color: #5a5470;
+}
+.ex-souvenir footer {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.ex-idle section {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  padding: 26px 34px;
+  background: #fff;
+  border: 4px solid #2a2140;
+  border-radius: 14px;
+}
+.ex-idle b {
+  font-size: 22px;
+}
+.exhibition-mode-label {
+  background: #7b4bd6;
+}
+html .setup-card .exhibition-mode-label {
+  justify-self: center;
+  padding: 2px 12px;
+  color: #fff;
+  background: #7b4bd6;
+  border-radius: 999px;
+}
+@media (max-width: 1100px) {
+  .ex-steps li:not(.now) span {
+    display: none;
+  }
+}

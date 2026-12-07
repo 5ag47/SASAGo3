@@ -26,6 +26,13 @@ export function buildPreset(state, preset = 'balanced') {
   );
   // Each week starts empty (2026-12 feedback): only school-fixed slots, the rest free.
   if (preset === 'empty') return plan;
+  if (preset === 'play') {
+    // 전시 「놀기」 card: evenings of games and outings, mornings left empty.
+    for (const index of free)
+      if (index % 3 !== 0)
+        plan[index] = { activity: index % 3 === 2 ? 'game' : 'out', target: null };
+    return plan;
+  }
   if (preset === 'rest') {
     // Recovery deliberately leaves room for sleep rather than seven late game nights.
     for (const [index, activity] of [

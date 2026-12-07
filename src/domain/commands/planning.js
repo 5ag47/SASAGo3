@@ -173,7 +173,8 @@ export const planningCommands = {
       requireRule(state.week <= LAST_WEEK, 'YEAR_FINISHED', '한 해의 일정이 끝났어요.');
 
       requireRule(
-        ['balanced', 'tasks', 'rest', 'math'].includes(command.preset),
+        ['balanced', 'tasks', 'rest', 'math'].includes(command.preset) ||
+          (command.preset === 'play' && state.flags.exhibition),
         'PRESET_INVALID',
         '일정 프리셋을 다시 골라 주세요.',
       );
