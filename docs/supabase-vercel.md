@@ -48,3 +48,5 @@ Vercel 빌드는 `npm run build:vercel`을 실행합니다. 배포 후 운영 �
 ## 로컬 실행
 
 `.env.local`에 `VITE_SUPABASE_URL`과 `VITE_SUPABASE_PUBLISHABLE_KEY`를 설정하고 `npm run dev:secure`를 실행합니다. 접속 주소는 `http://localhost:5173/`입니다. Google 로그인은 Supabase 프로젝트를 사용하고, 로컬 게임 기록은 `.local/game-supabase.sqlite`에 저장됩니다. 로그인 없이 플레이하려면 `npm run play`를 실행합니다.
+
+<!-- GitHub mirror sync smoke test. -->
