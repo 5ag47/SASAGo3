@@ -13,7 +13,9 @@ export default function WeekRunPanel({
 }) {
   const run = state.weekRun;
   if (!run) return null;
-  const waiting = run.waiting;
+  // An event alert the player has already answered has nothing left to show.
+  const waiting =
+    run.waiting?.event && !state.pending.includes(run.waiting.event) ? null : run.waiting;
   const actions = [...run.actions, ...(run.nightActions ?? [])].sort((a, b) => a.index - b.index);
   return (
     <section className="week-run-panel">

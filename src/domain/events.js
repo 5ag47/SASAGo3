@@ -63,9 +63,10 @@ export function beginWeek(state) {
   state.plan = emptyPlan(state);
 }
 
-// Fun and story moments are not tied to a date: one of them comes after the week's
-// schedule (see weeklyEvent), so the player plays the week, then gets one event.
-export const EVENT_POOL = pacing.weights;
+// Random events (the 기획 문서 list and everyday dorm life) are not tied to a date: at most
+// one comes after the week's schedule (see weeklyEvent), so the player plays the week first.
+const SERIES = pacing.series;
+export const EVENT_POOL = { ...Object.fromEntries(SERIES.map((id) => [id, 0])), ...pacing.weights };
 export function dispatchDayEvents(state, day, phase = 'start', definitions = events) {
   for (const [id, event] of Object.entries(definitions)) {
     const special = exhibitionTiming(state, id);
@@ -161,28 +162,42 @@ function deliverEvent(state, id, event) {
   }
 }
 
-// After the week's schedule: one event from the pool, weighted toward the fun ones,
-// never the same one twice, drawn with the save's seed. A week that already asked the
-// player to decide two things or more gets none, and so do vacations (the player is home).
+// After the week's schedule: at most one random event, drawn with the save's seed and never
+// the same one twice. 좋아하는 애 series: in order, from each event's week, at most one per
+// seriesGap weeks (March to October). Others spread evenly to December: the chance is the
+// events left over the weeks left. Weeks with two decisions already, and vacations, get none.
 export function weeklyEvent(state) {
   if (state.week < pacing.firstWeek || state.week > 39 || isVacation(state.week)) return null;
   if (state.flags.choiceWeek === state.week && state.flags.choicesThisWeek >= 2) return null;
-  const ready = Object.entries(EVENT_POOL).filter(([id]) => {
+  const open = (id) => {
     const event = events[id];
     return (
       event &&
-      event.week <= state.week &&
       exhibitionTiming(state, id) === undefined &&
       !state.flags.eventDeliveries?.[id] &&
       !Object.hasOwn(state.choices, id) &&
       !state.pending.includes(id) &&
-      (!event.course || state.courses.includes(event.course)) &&
-      matchesCondition(state, event.when)
+      (!event.course || state.courses.includes(event.course))
     );
-  });
-  if (!ready.length) return null;
-  let roll = random(state) * ready.reduce((sum, [, weight]) => sum + weight, 0);
-  const [id] = ready.find(([, weight]) => (roll -= weight) < 0) ?? ready.at(-1);
+  };
+  const ready = (id) =>
+    open(id) && events[id].week <= state.week && matchesCondition(state, events[id].when);
+  const story = SERIES.find(ready);
+  if (story && state.week - (state.flags.seriesWeek ?? -99) >= pacing.seriesGap) {
+    state.flags.seriesWeek = state.week;
+    return offerPoolEvent(state, story);
+  }
+  const others = Object.entries(pacing.weights);
+  const left = others.filter(
+    ([id]) =>
+      open(id) && (events[id].week > state.week || matchesCondition(state, events[id].when)),
+  ).length;
+  let weeksLeft = 0;
+  for (let week = state.week; week <= 39; week++) if (!isVacation(week)) weeksLeft++;
+  const choices = others.filter(([id]) => ready(id));
+  if (!choices.length || random(state) >= left / weeksLeft) return null;
+  let roll = random(state) * choices.reduce((sum, [, weight]) => sum + weight, 0);
+  const [id] = choices.find(([, weight]) => (roll -= weight) < 0) ?? choices.at(-1);
   return offerPoolEvent(state, id);
 }
 

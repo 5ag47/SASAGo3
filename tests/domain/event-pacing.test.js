@@ -14,13 +14,16 @@ const at = (state, week) => {
   return state;
 };
 
-test('every pool event exists and every fun choice has written results', () => {
-  for (const [id, weight] of Object.entries(EVENT_POOL)) {
-    assert.ok(events[id], `${id} is not an event`);
-    assert.ok(weight > 0);
-  }
-  for (const [id, event] of Object.entries(events))
-    if (id.startsWith('fun_') && event.kind === 'choice') assert.ok(CHOICE_RESULTS[id], id);
+test('every pool event exists and the 좋아하는 애 series runs March to October in order', () => {
+  for (const id of Object.keys(EVENT_POOL)) assert.ok(events[id], `${id} is not an event`);
+  assert.ok(!Object.keys(events).some((id) => id.startsWith('fun_')), 'no invented fun events');
+  const series = ['story_crush', 'story_smile', 'story_drink', 'story_rival', 'story_avoid'];
+  const weeks = series.map((id) => events[id].week);
+  assert.deepEqual(
+    [...weeks].sort((a, b) => a - b),
+    weeks,
+  );
+  assert.ok(weeks[0] <= 4 && events.story_confession.week <= 32);
 });
 
 test('pool events never arrive on their calendar day, only one after the week', () => {
@@ -69,4 +72,11 @@ test('romance moves fail more often than not', () => {
     assert.ok(chance < 0.5, `${id}.${option}`);
   }
   assert.ok(!/옆자리|옆에 앉/.test(JSON.stringify(CHOICE_RESULTS.story_crush)));
+});
+
+test('saves from the test build drop the removed fun events', async () => {
+  const { migrateState } = await import('../../src/domain/state.js');
+  const old = createGame(profile, 4);
+  old.pending = ['fun_bug', 'academy_offer'];
+  assert.deepEqual(migrateState(old).pending, ['academy_offer']);
 });

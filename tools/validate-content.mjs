@@ -14,7 +14,6 @@ import {
   quizzes,
   storyEvents,
   planStory,
-  funEvents,
   lifeEvents,
   resources,
   ELECTIVES,
@@ -119,7 +118,6 @@ assert.equal(
   Object.keys(storyEvents).length +
     Object.keys(lifeEvents).length +
     Object.keys(planStory).length +
-    Object.keys(funEvents).length +
     Object.keys(assignmentEvents).length +
     Object.keys(scenarioEvents).length,
   'Duplicate story/life event ID',

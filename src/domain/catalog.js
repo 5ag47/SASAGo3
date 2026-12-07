@@ -1,5 +1,4 @@
 import planStory from '../../data/plan-story.json' with { type: 'json' };
-import funEvents from '../../data/fun-events.json' with { type: 'json' };
 import courses from '../../data/courses.json' with { type: 'json' };
 import roles from '../../data/roles.json' with { type: 'json' };
 import activities from '../../data/activities.json' with { type: 'json' };
@@ -21,7 +20,6 @@ const events = {
   ...lifeEvents,
   ...assignmentEvents,
   ...planStory,
-  ...funEvents,
   ...scenarioEvents,
 };
 export { scenarios, scenarioEvents };
@@ -36,7 +34,6 @@ export {
   quizzes,
   storyEvents,
   planStory,
-  funEvents,
   lifeEvents,
   resources,
   assignments,
