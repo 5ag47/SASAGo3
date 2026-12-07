@@ -32,6 +32,19 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 Vercel 빌드는 `npm run build:vercel`을 실행합니다. 배포 후 운영 주소의 `/api/health`가 `200`을 반환하는지, Google 로그인 후 새 게임을 열어 진행하고 새로고침해도 기록이 복구되는지 확인합니다. 다른 Google 계정으로 로그인했을 때 각자 자신의 기록을 불러오는지도 확인합니다.
 
+### Vercel에 복제본을 연결한 경우
+
+원본 `5ag47/SASAGo3`의 `integrated_1201`에 푸시되면 [Sync Vercel repository](../.github/workflows/mirror-vercel.yml)가 복제본의 같은 브랜치를 업데이트합니다. Vercel 프로젝트의 **Connected Git Repository**에 복제본을 연결하고 Production의 Branch Tracking을 `integrated_1201`로 지정합니다.
+
+원본 저장소 관리자에게 **Settings → Secrets and variables → Actions**에서 아래 두 항목의 등록을 요청합니다. [GitHub Actions 비밀값 안내](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)
+
+| 종류 | 이름 | 값 |
+| --- | --- | --- |
+| Repository variable | `VERCEL_MIRROR_REPOSITORY` | Vercel의 Connected Git Repository에 표시되는 복제본의 `owner/name` |
+| Repository secret | `VERCEL_MIRROR_TOKEN` | 복제본만 선택한 fine-grained PAT. Repository permissions에서 **Contents**와 **Workflows**에 **Read and write** 권한을 부여합니다. |
+
+두 값을 등록한 뒤 이 워크플로가 포함된 변경을 원본의 `integrated_1201`에 반영합니다. 원본의 **Actions → Sync Vercel repository**와 Vercel의 **Deployments**에서 같은 커밋이 배포되는지 확인합니다. 복제본에만 있는 커밋 때문에 푸시가 거부되면 두 브랜치 이력을 확인하고 차이를 해결한 뒤 재시도합니다.
+
 ## 로컬 실행
 
 `.env.local`에 `VITE_SUPABASE_URL`과 `VITE_SUPABASE_PUBLISHABLE_KEY`를 설정하고 `npm run dev:secure`를 실행합니다. 접속 주소는 `http://localhost:5173/`입니다. Google 로그인은 Supabase 프로젝트를 사용하고, 로컬 게임 기록은 `.local/game-supabase.sqlite`에 저장됩니다. 로그인 없이 플레이하려면 `npm run play`를 실행합니다.
