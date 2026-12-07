@@ -331,6 +331,16 @@ export const SAVE_MIGRATIONS = Object.freeze([
   },
   { id: 'weekly-planner-1117', apply: migratePlanner },
   {
+    // 2026-12-08: the thesis task is just 「졸업논문」 (no "첫 질문부터 …" subtitle).
+    id: 'thesis-name-1208',
+    apply(next) {
+      const task = next.tasks?.thesis;
+      if (!task || task.name === '졸업논문' || !String(task.name).startsWith('졸업논문'))
+        return next;
+      return { ...next, tasks: { ...next.tasks, thesis: { ...task, name: '졸업논문' } } };
+    },
+  },
+  {
     id: 'scenario-contract-v1',
     apply(next) {
       if (next.flags?.scenarioVersion === 1) return next;

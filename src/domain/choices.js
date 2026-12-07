@@ -29,6 +29,7 @@ import {
   interviewSpec,
 } from './interview.js';
 import { submitStudyApplication } from './study-applications.js';
+import { choiceResultText, statChangeText } from './choice-results.js';
 export { INTERVIEW_QUESTIONS, INTERVIEW_LENGTH } from './interview.js';
 
 export function choiceOptions(state, id) {
@@ -170,7 +171,10 @@ export function applyChoice(state, id, selected, answers) {
     applyEffects(state, { reputation: 2 });
   } else {
     const option = event.options.find((o) => o.id === selected);
-    campaignChoiceEffects(state, id, option);
+    const before = { ...state.stats },
+      moneyBefore = state.money,
+      seen = new Set(state.notices.map((n) => n.id));
+    const outcome = campaignChoiceEffects(state, id, option);
     state.money += (option.income ?? 0) - (option.cost ?? 0);
     applyEffects(state, option.effect);
     Object.assign(state.flags, option.flags);
@@ -205,6 +209,18 @@ export function applyChoice(state, id, selected, answers) {
         reward: { science: 4, writing: 3 },
         penalty: { stress: 4 },
       });
+    // Show what happened right away; events that already reported a result keep theirs.
+    const text = choiceResultText(id, option.id, outcome?.success);
+    const reported = state.notices.some((n) => !seen.has(n.id) && n.kind === 'event');
+    if (text || outcome || !reported) {
+      const changes = statChangeText(before, state.stats, moneyBefore, state.money);
+      notice(
+        state,
+        outcome ? `${event.name} · ${outcome.success ? '성공!' : '실패…'}` : event.name,
+        [text ?? `‘${option.label}’`, changes && `(${changes})`].filter(Boolean).join(' '),
+        'event',
+      );
+    }
     notice(state, event.name, `선택 · ${option.label}`, 'event');
   }
   state.choices[id] =

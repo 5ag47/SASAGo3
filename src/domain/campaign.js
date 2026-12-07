@@ -203,7 +203,9 @@ function finishChoice(state, id, selected) {
   state.choices[id] = selected;
   state.pending = state.pending.filter((k) => k !== id);
 }
+// Returns { success } for a chance option so the caller can show the right result line.
 export function campaignChoiceEffects(state, id, option) {
+  let outcome;
   if (option.chanceResult) {
     const r = option.chanceResult,
       success = random(state) < r.chance;
@@ -215,14 +217,7 @@ export function campaignChoiceEffects(state, id, option) {
     }
     if (!success && id === 'story_smile')
       state.campaign.lateRisk = Math.min(1, state.campaign.lateRisk + 0.5);
-    notice(
-      state,
-      events[id].name,
-      success
-        ? '성공! 선택의 결과가 반영되었습니다.'
-        : '실패. 이번 선택의 결과를 받아들이고 다음 일정을 준비합니다.',
-      'event',
-    );
+    outcome = { success };
   }
   state.campaign.lateRisk = Math.min(1, state.campaign.lateRisk + (option.lateRisk ?? 0));
   if (id === 'story_initial_test') {
@@ -276,6 +271,7 @@ export function campaignChoiceEffects(state, id, option) {
     state.flags[id + '_score'] = score;
     notice(state, events[id].name + ' 결과', `면접 ${score}점. 최종 결과에 반영됩니다.`, 'event');
   }
+  return outcome;
 }
 const INTERVIEW_AIM_BONUS = {
   aim_perfect: 30,

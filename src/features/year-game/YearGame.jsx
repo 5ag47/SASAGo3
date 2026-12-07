@@ -19,7 +19,7 @@ import { cumulativeGpa, finalOutcome, snuCutoff } from '../../domain/campaign-ou
 import { gpa } from '../../domain/grades.js';
 import StoryPanel from './StoryPanel.jsx';
 import WinterWindow from './WinterWindow.jsx';
-import { choiceDeadline, DAYS, period } from '../../domain/catalog.js';
+import { choiceDeadline, DAYS, events, period } from '../../domain/catalog.js';
 import { ENDINGS } from '../../domain/engine.js';
 import { timeSlipStage } from '../../domain/exhibition.js';
 import { availableChapters, chapterProgress, currentChapters } from '../../domain/story.js';
@@ -28,7 +28,6 @@ import { weekDate } from '../../domain/calendar-date.js';
 import { developerTime } from '../../domain/game-time.js';
 import useGame from './useGame.js';
 import useAudio from './useAudio.js';
-import useWorldClock from './useWorldClock.js';
 import useTutorial from './useTutorial.js';
 import Setup from './Setup.jsx';
 import Scene from './Scene.jsx';
@@ -42,9 +41,7 @@ export default function YearGame() {
   const game = useGame();
   const { state, busy, send, notify } = game;
   const audio = useAudio();
-  const clock = useWorldClock();
   const testHour = Number(developerTime(state).slice(11, 13));
-  const night = game.developer ? testHour < 7 || testHour >= 19 : clock.night;
   const tutorial = useTutorial(state, game.user);
   // 전시 모드 (?exhibition=1): booth screens around the normal game, never in a real save.
   const booth = game.exhibition && Boolean(state.flags.exhibition);
@@ -154,7 +151,7 @@ export default function YearGame() {
     const results = next.notices.filter(
       (n) => !seen.has(n.id) && n.kind === 'event' && !n.text.startsWith('선택 · '),
     );
-    if (results.length) setAftermath({ lines: results, resume: Boolean(next.weekRun) });
+    if (results.length) setAftermath({ lines: results, resume: Boolean(next.weekRun), night });
     else if (next.weekRun) open('running');
     else close();
   }
@@ -252,6 +249,15 @@ export default function YearGame() {
     if (newEvent && !autoShown[weekKey])
       setAutoShown((shown) => ({ ...shown, [weekKey]: newEvent }));
   }, [newEvent, weekKey, autoShown]);
+  // The room follows the game's own day, not the real clock: morning while planning and
+  // playing the week, night for late-evening events and the week's result.
+  const lateEvent = Boolean(newEvent && events[newEvent]?.phase === 'end');
+  const night = game.developer
+    ? testHour < 7 || testHour >= 19
+    : modal?.type === 'result' ||
+      lateEvent ||
+      Boolean(aftermath?.night) ||
+      Boolean(state.weekRun && state.weekRun.cursor >= 21);
   const vacation = isVacation(Math.min(state.week, 40));
   const room = roomImage(vacation, night);
   const openSlots = state.plan.filter((slot) => slot.activity === 'free').length;
@@ -512,7 +518,7 @@ export default function YearGame() {
             onClose={close}
           />
         )}
-      {modal && modal.type !== 'story' && !newEvent && (
+      {modal && modal.type !== 'story' && !newEvent && !aftermath && (
         <div className={['story', 'events'].includes(modal.type) ? 'narrative-overlay' : ''}>
           <Modal
             title={modal.type === 'planner' ? '자습 신청' : panelDefinition(modal.type).title}
