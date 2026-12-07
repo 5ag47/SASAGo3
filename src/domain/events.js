@@ -167,6 +167,7 @@ function deliverEvent(state, id, event) {
 // seriesGap weeks (March to October). Others spread evenly to December: the chance is the
 // events left over the weeks left. Weeks with two decisions already, and vacations, get none.
 export function weeklyEvent(state) {
+  if (state.flags.exhibition) return boothEvent(state);
   if (state.week < pacing.firstWeek || state.week > 39 || isVacation(state.week)) return null;
   if (state.flags.choiceWeek === state.week && state.flags.choicesThisWeek >= 2) return null;
   const open = (id) => {
@@ -196,6 +197,31 @@ export function weeklyEvent(state) {
   for (let week = state.week; week <= 39; week++) if (!isVacation(week)) weeksLeft++;
   const choices = others.filter(([id]) => ready(id));
   if (!choices.length || random(state) >= left / weeksLeft) return null;
+  let roll = random(state) * choices.reduce((sum, [, weight]) => sum + weight, 0);
+  const [id] = choices.find(([, weight]) => (roll -= weight) < 0) ?? choices.at(-1);
+  return offerPoolEvent(state, id);
+}
+
+// 전시 모드: a visitor plays only a few March weeks, so the year-long spread does not apply.
+// Every week from the first gets one event after the schedule, any of them, weighted to the
+// fun ones; the 좋아하는 애 series still goes in order (its next step joins the draw).
+function boothEvent(state) {
+  if (state.week < 1 || state.week > 39) return null;
+  if (state.flags.choiceWeek === state.week && state.flags.choicesThisWeek >= 2) return null;
+  const ready = (id) =>
+    events[id] &&
+    exhibitionTiming(state, id) === undefined &&
+    !state.flags.eventDeliveries?.[id] &&
+    !Object.hasOwn(state.choices, id) &&
+    !state.pending.includes(id) &&
+    (!events[id].course || state.courses.includes(events[id].course)) &&
+    matchesCondition(state, events[id].when);
+  const story = SERIES.find(ready);
+  const choices = [
+    ...(story ? [[story, pacing.boothSeriesWeight]] : []),
+    ...Object.entries(pacing.weights).filter(([id]) => ready(id)),
+  ];
+  if (!choices.length) return null;
   let roll = random(state) * choices.reduce((sum, [, weight]) => sum + weight, 0);
   const [id] = choices.find(([, weight]) => (roll -= weight) < 0) ?? choices.at(-1);
   return offerPoolEvent(state, id);
