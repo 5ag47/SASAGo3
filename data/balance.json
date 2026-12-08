@@ -17,8 +17,8 @@
     "longProjectSlots": 2
   },
   "exams": {
-    "base": 50,
-    "abilityWeight": 0.62,
+    "base": 58,
+    "abilityWeight": 0.6,
     "hardChance": 0.1,
     "hardPenalty": -8,
     "easyBonus": 4,

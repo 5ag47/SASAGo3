@@ -53,7 +53,9 @@ export function examBaseScore(ability, week = balance.exams.reliefEnds) {
 }
 export function assess(state, kind, sourceId) {
   const term = state.week <= 16 ? 1 : 2;
-  const result = state.courses.map((id) => {
+  // 교양 courses with no exams (studyable: false) are not tested, so they never get a mark.
+  const tested = state.courses.filter((id) => courses[id]?.studyable !== false);
+  const result = tested.map((id) => {
     const ability = courseAbility(state, id);
     const roll = random(state);
     const config = balance.exams;

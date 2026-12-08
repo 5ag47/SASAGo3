@@ -16,6 +16,7 @@ import { choiceOptions, INTERVIEW_QUESTIONS } from '../../src/domain/choices.js'
 import { beginWeek } from '../../src/domain/events.js';
 import { courseGrades, gpa, assess } from '../../src/domain/grades.js';
 import { effectivePlan } from '../../src/domain/week.js';
+import { studyCourses } from '../../src/domain/catalog.js';
 import { lastWinter, solveActiveTaskGames } from '../helpers/task-games.js';
 import { WINTER_WEEKS } from '../../src/domain/winter.js';
 const profile = { name: '테스트', character: 'boy', role: 'steady', major: 'math' };
@@ -266,7 +267,8 @@ test('exam randomness is bounded and persists in marks', () => {
   const state = ready();
   state.week = 7;
   assess(state, 'midterm');
-  assert.equal(state.assessments.length, state.courses.length);
+  // 교양 courses with no exams (studyable: false) get no marks.
+  assert.equal(state.assessments.length, studyCourses(state).length);
   assert.ok(
     state.assessments.every((a) => a.score >= 0 && a.score <= 100 && Number.isFinite(a.difficulty)),
   );

@@ -130,14 +130,15 @@ export function departmentOptions(state, school) {
     ];
   const rank = state.campaign.rank ?? schoolRank(state);
   const tier = Math.max(Math.floor((rank - 1) / 20), state.campaign.snuMinimumTier);
+  // Every department is open: above your rank is a 소신 지원, and the 1차 cut decides.
   return [
     ...departments.snu.flatMap((names, t) =>
       names.map((name, i) => ({
         id: `${t}:${i}`,
         label: name,
-        detail: `작년 1차 컷 약 ${(balance.admissions.snuFirstRound.cutoffs[name] ?? 0).toFixed(2)}`,
-        locked: t < tier,
-        requirement: `현재 ${rank}위 · 지원 범위 밖`,
+        detail:
+          `작년 1차 컷 약 ${(balance.admissions.snuFirstRound.cutoffs[name] ?? 0).toFixed(2)}` +
+          (t < tier ? ` · 소신 지원 (현재 ${rank}위)` : ''),
       })),
     ),
     // 전시 모드: the booth ends in the SNU interview, so SNU always gets an application.
@@ -157,7 +158,7 @@ export function applyCampaignChoice(state, id, selected) {
         notice(
           state,
           '지원 학과 재선택',
-          `상위권 동기들이 학과를 내려 지원하여 ${departments.snu[tier][index]}에서 밀려났습니다. 다음 단계 학과부터 다시 선택해 주세요.`,
+          `상위권 동기들이 학과를 내려 지원하여 ${departments.snu[tier][index]}에서 밀려났습니다. 다음 단계 학과를 고르거나, 그대로 소신 지원해도 됩니다.`,
           'event',
         );
         return true;

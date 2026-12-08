@@ -626,7 +626,7 @@ function closeRunDay(state, day) {
       !state.flags.next_quiz_perfect
     ) {
       state.campaign.quiz = {
-        courses: [...state.courses],
+        courses: state.courses.filter((id) => courses[id]?.studyable !== false),
         week: state.week,
         sourceId: exam.sourceId,
       };

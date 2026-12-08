@@ -253,18 +253,11 @@ test('regular dates unlock handholding and later kiss only once', () => {
   assert.ok(s.pending.includes('story_kiss'));
   assert.equal(s.campaign.totalDates, 6);
 });
-test('rank gates every SNU tier and bottom-five applicants must reselect', () => {
+test('every SNU tier stays open (소신 지원) and bottom-five applicants are asked to reselect', () => {
   for (const [rank, expected] of [
     [1, 4],
-    [20, 4],
-    [21, 3],
-    [40, 3],
-    [41, 2],
-    [60, 2],
-    [61, 1],
-    [80, 1],
-    [81, 0],
-    [90, 0],
+    [40, 4],
+    [90, 4],
   ]) {
     const s = fresh();
     s.campaign.rank = rank;
@@ -278,9 +271,9 @@ test('rank gates every SNU tier and bottom-five applicants must reselect', () =>
   s = choose(s, 'story_apply_snu', '0:0');
   assert.ok(s.pending.includes('story_apply_snu'));
   assert.equal(s.campaign.snuMinimumTier, 1);
-  assert.throws(() => choose(s, 'story_apply_snu', '0:0'), { code: 'OPTION_LOCKED' });
-  s = choose(s, 'story_apply_snu', '1:0');
-  assert.equal(s.campaign.applications.snu, '기계공학부');
+  assert.match(choiceOptions(s, 'story_apply_snu').find((o) => o.id === '0:0').detail, /소신 지원/);
+  s = choose(s, 'story_apply_snu', '0:0');
+  assert.ok(!s.pending.includes('story_apply_snu'));
 });
 test('rank depends on weighted recorded grades and counselling preserves it', () => {
   const a = fresh(),

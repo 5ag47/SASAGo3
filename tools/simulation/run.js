@@ -70,7 +70,10 @@ function chooseWeek(state, strategy, target) {
         });
         continue;
       }
-      const available = choiceOptions(state, id);
+      // Simulated students apply within their rank (no 소신 지원), so SNU results stay comparable.
+      const available = choiceOptions(state, id).filter(
+        (item) => !/소신 지원/.test(item.detail ?? ''),
+      );
       option =
         available.find(
           (item) => !item.locked && item.id === option && (item.cost ?? 0) <= state.money,
