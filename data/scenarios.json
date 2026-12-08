@@ -48,8 +48,8 @@
         "rule": "report_score",
         "params": {
           "ability": "science",
-          "base": 65,
-          "abilityWeight": 0.35,
+          "base": 85,
+          "abilityWeight": 0.2,
           "randomness": 4,
           "maxScore": 100,
           "expireScore": 55
@@ -189,9 +189,9 @@
         "rule": "ability_score",
         "params": {
           "ability": "science",
-          "base": 50,
-          "abilityWeight": 0.5,
-          "randomness": 12,
+          "base": 78,
+          "abilityWeight": 0.3,
+          "randomness": 6,
           "maxScore": 100,
           "expireScore": 0
         }

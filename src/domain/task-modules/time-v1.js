@@ -21,12 +21,13 @@ export default {
   estimate({ task, workAmount = 1 }) {
     return Math.ceil((task.target - task.progress) / workAmount);
   },
+  // A finished 수행 is graded generously (영재학교 curve); only unfinished work drags the GPA.
   complete({ task, abilityAfter, roll }) {
     const difficulty = task.course ? Math.round((roll() - 0.5) * 8) : 0;
     return {
       effects: task.reward ?? {},
       score: task.course
-        ? Math.round(clamp(65 + abilityAfter(task.reward) * 0.35 + difficulty))
+        ? Math.round(clamp(80 + abilityAfter(task.reward) * 0.25 + difficulty))
         : null,
       difficulty,
     };

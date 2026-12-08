@@ -19,8 +19,8 @@
   "exams": {
     "base": 58,
     "abilityWeight": 0.6,
-    "hardChance": 0.1,
-    "hardPenalty": -8,
+    "hardChance": 0.06,
+    "hardPenalty": -5,
     "easyBonus": 4,
     "normalSpread": 6,
     "introRelief": 9,
